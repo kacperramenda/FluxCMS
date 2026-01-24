@@ -2,6 +2,11 @@
 
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
+use App\Models\Page;
+use Inertia\Inertia;
+
+Route::get('/{page:slug}', function (Page $page) {
+    return Inertia::render('PageTemplate', [
+        'page' => $page
+    ]);
 });
