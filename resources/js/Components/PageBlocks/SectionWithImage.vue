@@ -18,7 +18,7 @@ const imageUrl = computed(() => {
 
 <template>
     <section class="container mx-auto py-16 flex gap-16">
-        <div class="flex flex-col gap-8">
+        <div class="flex flex-col gap-8 w-1/2">
             <div class="flex flex-col gap-2">
                 <h2 class="text-4xl font-bold">{{ title }}</h2>
                 <p class="text-xl">{{ subtitle }}</p>
@@ -26,7 +26,7 @@ const imageUrl = computed(() => {
             <div v-html="content"></div>
         </div>
 
-        <div class="flex-1">
+        <div class="w-1/2">
             <img :src="imageUrl" alt="" class="w-full h-auto shadow-lg" />
         </div>
     </section>

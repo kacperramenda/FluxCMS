@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from "vue";
-import { usePage } from "@inertiajs/vue3";
+import { Link, usePage } from "@inertiajs/vue3";
 
 const props = defineProps({
     handle: String,
@@ -16,14 +16,14 @@ console.log(menuItems.value);
 </script>
 
 <template>
-    <nav v-if="menuItems.length > 0">
-        <ul>
+    <nav v-if="menuItems.length > 0" class="container mx-auto flex">
+        <ul class="flex gap-6 py-6 ml-auto">
             <li v-for="(item, index) in menuItems" :key="index">
-                <a :href="item.url">{{ item.label }}</a>
+                <Link :href="item.url">{{ item.label }}</Link>
 
                 <ul v-if="item.children">
                     <li v-for="child in item.children" :key="child.url">
-                        <a :href="child.url">{{ child.label }}</a>
+                        <Link :href="child.url">{{ child.label }}</Link>
                     </li>
                 </ul>
             </li>

@@ -51,7 +51,7 @@ const submit = () => {
 
     <div
         v-else-if="formData"
-        class="form-container bg-white p-6 rounded-2xl border border-zinc-200 shadow-sm"
+        class="container mx-auto bg-white p-6 rounded-2xl border border-zinc-200 shadow-sm"
     >
         <h3 class="text-xl font-bold mb-4">{{ formData.name }}</h3>
 

@@ -1,0 +1,53 @@
+<script setup>
+import { Head } from "@inertiajs/vue3";
+import MainLayout from "@/Layouts/MainLayout.vue";
+
+const props = defineProps({
+    post: Object,
+});
+
+// Automatyczne mapowanie Twoich komponentów (tak jak w PageTemplate)
+const pageBlockModules = import.meta.glob("../Components/PageBlocks/*.vue", {
+    eager: true,
+});
+
+const blockComponents = Object.entries(pageBlockModules).reduce(
+    (acc, [path, module]) => {
+        const componentName = path.split("/").pop().replace(".vue", "");
+        acc[componentName] = module.default;
+        return acc;
+    },
+    {},
+);
+
+defineOptions({ layout: MainLayout });
+
+const formatDate = (date) => {
+    return new Date(date).toLocaleDateString("pl-PL", {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+    });
+};
+</script>
+
+<template>
+    <Head>
+        <title>{{ post.seo_title || post.title }}</title>
+        <meta name="description" :content="post.seo_description" />
+    </Head>
+    <template v-for="(block, index) in post.content" :key="index">
+        <div
+            v-if="block.type === 'custom_code'"
+            v-html="block.data.code"
+            class="max-w-4xl mx-auto px-6"
+        ></div>
+
+        <component
+            v-else-if="block.type === 'component'"
+            :is="blockComponents[block.data.component_name]"
+            v-bind="block.data.fields_data"
+            :component-id="block.data.component_id"
+        />
+    </template>
+</template>
