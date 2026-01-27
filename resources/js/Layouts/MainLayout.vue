@@ -3,11 +3,12 @@ import { Link, usePage } from "@inertiajs/vue3";
 import { computed } from "vue";
 
 const page = usePage();
+console.log(page.props);
 </script>
 
 <template>
     <div class="min-h-screen flex flex-col">
-        <main class="flex-grow">
+        <main class="grow">
             <slot />
         </main>
 

@@ -29,14 +29,16 @@ class NavigationForm
                         ])
                         ->live(),
                     // Wybór strony (tylko jeśli typ to 'page')
-                    Select::make('page_id')
+                    Select::make('url')
                         ->label('Wybierz stronę')
-                        ->options(Page::pluck('title', 'id'))
+                        ->options(Page::pluck('title', 'slug'))
+                        ->searchable()
                         ->visible(fn($get) => $get('type') === 'page')
                         ->required(),
                     // Wpisanie URL (tylko jeśli typ to 'custom')
                     TextInput::make('url')
                         ->label('Adres URL')
+                        ->placeholder('https://google.com lub /kontakt')
                         ->visible(fn($get) => $get('type') === 'custom')
                         ->required(),
                 ])

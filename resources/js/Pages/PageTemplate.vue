@@ -18,7 +18,6 @@ const blockComponents = Object.entries(pageBlockModules).reduce(
     },
     {},
 );
-console.log(props.page.content);
 defineOptions({ layout: MainLayout });
 </script>
 

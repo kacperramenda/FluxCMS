@@ -4,7 +4,6 @@ const props = defineProps({
     subtitle: String,
     content: String,
 });
-console.log(props);
 </script>
 
 <template>

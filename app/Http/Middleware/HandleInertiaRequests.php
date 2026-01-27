@@ -35,9 +35,13 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
-        return [
-            ...parent::share($request),
-            //
-        ];
+        return array_merge(parent::share($request), [
+            'menus' => \Illuminate\Support\Facades\Cache::remember('global_menus', 3600, function () {
+                // Pobieramy tylko potrzebne pola i indeksujemy po 'handle'
+                return \App\Models\Navigation::all(['handle', 'items'])
+                    ->keyBy('handle')
+                    ->map->items;
+            }),
+        ]);
     }
 }
