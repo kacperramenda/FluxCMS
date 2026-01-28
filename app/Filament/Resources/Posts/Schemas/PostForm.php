@@ -30,8 +30,8 @@ class PostForm
                     Section::make('Status')->schema([
                         Toggle::make('is_published')->label('Opublikowany'),
                         DateTimePicker::make('published_at')->label('Data publikacji'),
-                    ])->columns(2),
-                ]),
+                    ])->columnSpanFull(),
+                ])->columnSpanFull(),
 
             Section::make('Projektant treści')
                 ->schema([

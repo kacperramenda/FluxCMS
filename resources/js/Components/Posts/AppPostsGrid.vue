@@ -27,7 +27,7 @@ onMounted(async () => {
 </script>
 
 <template>
-    <div class="max-w-7xl mx-auto">
+    <div class="container mx-auto">
         <div class="flex justify-between items-end mb-10">
             <h2 class="text-3xl font-bold text-zinc-900 tracking-tight">
                 {{ title }}

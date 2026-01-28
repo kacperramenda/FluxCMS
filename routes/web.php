@@ -7,11 +7,10 @@ use Inertia\Inertia;
 use App\Models\Form;
 use App\Models\Post;
 use Illuminate\Http\Request;
+use App\Http\Controllers\FormSubmissionController;
 
-Route::get('/{slug}', function ($slug) {
-    $page = Page::where('slug', $slug)->firstOrFail();
-
-    // Mapujemy zawartość i wstrzykujemy posty tam, gdzie są potrzebne
+Route::get('/', function () {
+    $page = Page::where('slug', null)->firstOrFail();
     $content = collect($page->content)->map(function ($block) {
         if ($block['type'] === 'component' && $block['data']['component_name'] === 'PostsGrid') {
             $block['data']['posts_data'] = \App\Models\Post::where('is_published', true)->latest()->limit(3)->get();
@@ -25,7 +24,22 @@ Route::get('/{slug}', function ($slug) {
     ]);
 });
 
-use App\Http\Controllers\FormSubmissionController;
+Route::get('/{slug}', function ($slug) {
+    $page = Page::where('slug', $slug)->firstOrFail();
+
+    $content = collect($page->content)->map(function ($block) {
+        if ($block['type'] === 'component' && $block['data']['component_name'] === 'PostsGrid') {
+            $block['data']['posts_data'] = \App\Models\Post::where('is_published', true)->latest()->limit(3)->get();
+        }
+        return $block;
+    });
+
+    return inertia('PageTemplate', [
+        'page' => $page,
+        'content' => $content
+    ]);
+});
+
 
 Route::post('/f/{handle}', [FormSubmissionController::class, 'store'])->name('forms.submit');
 
@@ -46,7 +60,6 @@ Route::get('/api/posts', function (Request $request) {
 })->name('api.posts.index');
 
 Route::get('/blog/{slug}', function ($slug) {
-    // Pobieramy post lub wywalamy 404
     $post = Post::where('slug', $slug)
         ->where('is_published', true)
         ->firstOrFail();

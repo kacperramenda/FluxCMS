@@ -49,15 +49,12 @@ const submit = () => {
         Ładowanie formularza...
     </div>
 
-    <div
-        v-else-if="formData"
-        class="container mx-auto bg-white p-6 rounded-2xl border border-zinc-200 shadow-sm"
-    >
+    <div v-else-if="formData" class="container mx-auto bg-white md:my-32 my-16">
         <h3 class="text-xl font-bold mb-4">{{ formData.name }}</h3>
 
         <div
             v-if="form.recentlySuccessful"
-            class="mb-4 p-3 bg-green-50 text-green-700 rounded-lg border border-green-200"
+            class="mb-4 p-3 bg-green-50 text-green-700 rounded border border-green-200"
         >
             {{ formData.success_message }}
         </div>
@@ -77,7 +74,7 @@ const submit = () => {
                     :type="field.type"
                     v-model="form[field.name]"
                     :id="field.name"
-                    class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none transition"
+                    class="w-full px-4 py-2 border rounded focus:ring-2 focus:ring-indigo-500 outline-none transition"
                     :class="{ 'border-red-500': form.errors[field.name] }"
                 />
 
@@ -86,7 +83,7 @@ const submit = () => {
                     v-model="form[field.name]"
                     :id="field.name"
                     rows="3"
-                    class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none transition"
+                    class="w-full px-4 py-2 border rounded focus:ring-2 focus:ring-indigo-500 outline-none transition"
                     :class="{ 'border-red-500': form.errors[field.name] }"
                 ></textarea>
 
@@ -116,7 +113,7 @@ const submit = () => {
             <button
                 type="submit"
                 :disabled="form.processing"
-                class="w-full bg-zinc-900 text-white py-3 rounded-xl font-bold hover:bg-zinc-800 transition disabled:opacity-50"
+                class="inline-block mt-4 px-6 py-3 bg-neutral-600 text-white font-semibold rounded"
             >
                 {{ form.processing ? "Wysyłanie..." : formData.submit_label }}
             </button>

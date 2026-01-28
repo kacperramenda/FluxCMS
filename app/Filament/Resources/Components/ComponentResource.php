@@ -49,7 +49,6 @@ class ComponentResource extends Resource
         return [
             'index' => ListComponents::route('/'),
             'create' => CreateComponent::route('/create'),
-            'view' => ViewComponent::route('/{record}'),
             'edit' => EditComponent::route('/{record}/edit'),
         ];
     }

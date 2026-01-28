@@ -25,7 +25,7 @@ const showDate = computed(() => {
 </script>
 
 <template>
-    <div class="py-12">
+    <div class="py-16">
         <AppPostsGrid
             :limit="gridLimit"
             :title="gridTitle"

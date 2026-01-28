@@ -26,7 +26,7 @@ defineOptions({ layout: MainLayout });
         <title>{{ page.seo_title || page.title }}</title>
     </Head>
 
-    <div class="flux-cms-page">
+    <div class="flux-cms-page max-w-screen overflow-x-hidden">
         <template v-for="(block, index) in page.content" :key="index">
             <div
                 v-if="block.type === 'custom_code'"
