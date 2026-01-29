@@ -1,0 +1,57 @@
+{
+    "name": "Sekcja Hero",
+    "component_name": "Hero",
+    "category": "hero",
+    "fields": [
+        { "name": "label", "label": "Nadtytuł (Etykieta)", "type": "text" },
+        { "name": "title", "label": "Tytuł główny", "type": "text" },
+        { "name": "subtitle", "label": "Podtytuł", "type": "textarea" },
+
+        { "name": "ctaText", "label": "Tekst przycisku 1", "type": "text" },
+        { "name": "ctaLink", "label": "Link przycisku 1", "type": "text" },
+        {
+            "name": "ctaSecondaryText",
+            "label": "Tekst przycisku 2",
+            "type": "text"
+        },
+        {
+            "name": "ctaSecondaryLink",
+            "label": "Link przycisku 2",
+            "type": "text"
+        },
+
+        { "name": "textColor", "label": "Kolor tekstów", "type": "color" },
+        { "name": "backgroundImage", "label": "Zdjęcie tła", "type": "image" },
+        {
+            "name": "alignment",
+            "label": "Wyrównanie",
+            "type": "select",
+            "options": {
+                "left": "Do lewej",
+                "center": "Środek",
+                "right": "Do prawej"
+            }
+        },
+        {
+            "name": "overlayOpacity",
+            "label": "Przyciemnienie zdjęcia (0-1)",
+            "type": "select",
+            "options": {
+                "0": "Brak",
+                "0.3": "Lekkie",
+                "0.5": "Średnie",
+                "0.8": "Mocne"
+            }
+        },
+
+        { "name": "paddingTop", "label": "Padding Góra", "type": "text" },
+        { "name": "paddingBottom", "label": "Padding Dół", "type": "text" },
+        { "name": "paddingLeft", "label": "Padding Lewo", "type": "text" },
+        { "name": "paddingRight", "label": "Padding Prawo", "type": "text" },
+
+        { "name": "marginTop", "label": "Margines Góra", "type": "text" },
+        { "name": "marginBottom", "label": "Margines Dół", "type": "text" },
+        { "name": "marginLeft", "label": "Margines Lewo", "type": "text" },
+        { "name": "marginRight", "label": "Margines Prawo", "type": "text" }
+    ]
+}
