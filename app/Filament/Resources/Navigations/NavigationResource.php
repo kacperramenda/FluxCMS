@@ -15,12 +15,17 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Filament\Tables;
 use Filament\Tables\Columns\TextColumn;
+use UnitEnum;
 
 class NavigationResource extends Resource
 {
     protected static ?string $model = Navigation::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::Bars3;
+
+    protected static string | UnitEnum | null $navigationGroup = 'Strona';
+
+    protected static ?int $navigationSort = 3; // Kolejność wewnątrz grupy
 
     public static function form(Schema $schema): Schema
     {
