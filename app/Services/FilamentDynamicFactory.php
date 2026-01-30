@@ -7,7 +7,8 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\ColorPicker;
-use Filament\Forms\Components\RichEditor;
+use Filament\Forms\Components\RichEditor; // <--- UPEWNIJ SIĘ, ŻE TO JEST ZAIMPORTOWANE
+use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Fieldset;
 use Filament\Schemas\Components\Grid;
 
@@ -23,7 +24,7 @@ class FilamentDynamicFactory
 
             $name = $field['name'];
 
-            // --- UX: GRUPOWANIE MARGINESÓW (4 w rzędzie) ---
+            // Box Model (Padding/Margin)
             if (preg_match('/^(margin|padding)Top$/', $name, $matches)) {
                 $prefix = $matches[1];
                 $groupFields = self::findBoxModelSiblings($prefix, $definitions, $index, $processedKeys);
@@ -46,27 +47,44 @@ class FilamentDynamicFactory
 
     protected static function createField(array $field)
     {
+        // Tutaj odbywa się mapowanie z JSON (DB) na Komponent Filamenta
         $instance = match ($field['type']) {
             'text' => TextInput::make($field['name']),
-            'textarea' => Textarea::make($field['name'])->rows(3),
-            'rich_editor' => RichEditor::make($field['name']),
 
-            // --- FIX NA BŁĄD WEWNĘTRZNY LARAVELA ---
+            'textarea' => Textarea::make($field['name'])
+                ->rows(3),
+
+            // --- NOWOŚĆ: OBSŁUGA RICH EDITOR ---
+            'rich_editor' => RichEditor::make($field['name'])
+                ->columnSpanFull() // Edytor zawsze na całą szerokość
+                ->toolbarButtons([ // Opcjonalnie: konfiguracja paska narzędzi
+                    'bold',
+                    'italic',
+                    'link',
+                    'bulletList',
+                    'orderedList',
+                    'h2',
+                    'h3'
+                ]),
+            // -----------------------------------
+
             'image' => FileUpload::make($field['name'])
                 ->image()
                 ->directory('components')
                 ->multiple(false)
-                // Naprawia: "foreach() argument must be of type array, string given"
                 ->formatStateUsing(fn($state) => is_string($state) ? [$state] : ($state ?? []))
                 ->dehydrateStateUsing(fn($state) => is_array($state) ? ($state[0] ?? null) : $state),
-            // ----------------------------------------
 
-            'color' => ColorPicker::make($field['name'])->default('#ffffff'),
+            'color' => ColorPicker::make($field['name'])->default('#000000'),
+
+            'toggle' => Toggle::make($field['name']),
+
             'select' => Select::make($field['name'])->options($field['options'] ?? []),
+
+            // Jeśli typ nie zostanie rozpoznany, tworzy zwykły input (dlatego widziałeś błąd)
             default => TextInput::make($field['name']),
         };
 
-        // UX: Mniejsze fonty dla pól tekstowych
         if (method_exists($instance, 'extraInputAttributes')) {
             $instance->extraInputAttributes(['style' => 'font-size: 0.9rem; padding: 6px;']);
         }
@@ -74,6 +92,7 @@ class FilamentDynamicFactory
         return $instance->label($field['label'] ?? ucfirst($field['name']));
     }
 
+    // ... (reszta funkcji findBoxModelSiblings bez zmian)
     protected static function findBoxModelSiblings(string $prefix, array $definitions, int $startIndex, array &$processedKeys): array
     {
         $directions = ['Top', 'Right', 'Bottom', 'Left'];
@@ -84,7 +103,7 @@ class FilamentDynamicFactory
             $target = $prefix . $dir;
             foreach ($definitions as $idx => $def) {
                 if ($def['name'] === $target) {
-                    $foundComponents[] = self::createField($def)->label($dir)->placeholder('0');
+                    $foundComponents[] = self::createField($def)->label($dir)->placeholder('-');
                     $tempIndices[] = $idx;
                     break;
                 }

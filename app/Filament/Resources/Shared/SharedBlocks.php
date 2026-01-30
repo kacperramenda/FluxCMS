@@ -13,6 +13,8 @@ use Filament\Schemas\Components\Section; // Zgodnie z Twoimi importami
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Illuminate\Support\HtmlString;
+use App\Filament\Resources\Shared\GlobalSectionSchema;
+use Filament\Schemas\Components\Grid;
 
 class SharedBlocks
 {
@@ -77,8 +79,14 @@ class SharedBlocks
                             $component = Component::find($componentId);
                             if (! $component || empty($component->fields_definition)) return [];
 
-                            return FilamentDynamicFactory::build($component->fields_definition);
+                            $fields = FilamentDynamicFactory::build($component->fields_definition);
+
+                            return [
+                                Grid::make(2) // Ustawiamy 2 kolumny
+                                    ->schema($fields)
+                            ];
                         }),
+                    ...GlobalSectionSchema::get(),
                 ]),
 
             Block::make('custom_code')

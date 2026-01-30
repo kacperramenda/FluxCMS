@@ -4,14 +4,13 @@ namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
 use App\Models\Component;
-use App\Services\CmsComponentRegistry;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 
 class SyncCmsComponents extends Command
 {
     protected $signature = 'cms:sync';
-    protected $description = 'Synchronizuje komponenty Vue (Props + Metadata HTML) do bazy danych';
+    protected $description = 'Synchronizuje komponenty Vue (Props + Metadata + Magic Types) do bazy danych';
 
     public function handle()
     {
@@ -23,132 +22,154 @@ class SyncCmsComponents extends Command
         }
 
         $files = File::files($vuePath);
-        $commonFields = CmsComponentRegistry::getCommonFields();
 
         foreach ($files as $file) {
             if ($file->getExtension() !== 'vue') continue;
 
             $content = File::get($file);
-            $filename = $file->getFilenameWithoutExtension(); // np. HeroSection
+            $filename = $file->getFilenameWithoutExtension();
 
-            // 1. Parsowanie Metadanych z komentarza HTML
+            // 1. Metadane (Nagłówek pliku)
             $metadata = $this->parseMetadata($content);
-
-            // Logika nazw:
-            // 'name' w bazie = Display Name (np. "Prosty Hero")
-            // 'component_name' w bazie = Nazwa pliku (np. HeroSection)
             $displayName = $metadata['name'] ?? Str::headline($filename);
             $category = $metadata['category'] ?? 'content';
 
-            // 2. Parsowanie Propsów
+            // 2. Propsy z Magicznymi Komentarzami
             $props = $this->parseVueProps($content);
 
             $generatedFields = [];
-            foreach ($props as $propName => $propType) {
-                // Pomijamy pola, które są w CommonFields
-                $isCommon = collect($commonFields)->contains('name', $propName);
-                if ($isCommon) continue;
+            foreach ($props as $prop) {
+                $name = $prop['name'];
+                $vueType = $prop['vueType'];
+                $forcedType = $prop['forcedType']; // Typ z komentarza (np. 'rich_editor')
+
+                // Logika wyboru typu pola:
+                // 1. Jeśli jest komentarz // type: rich_editor -> Użyj go
+                // 2. Jeśli nie ma -> Zgaduj po nazwie (inferFieldType)
+                $finalType = $forcedType
+                    ? strtolower($forcedType)
+                    : $this->inferFieldType($name, $vueType);
 
                 $generatedFields[] = [
-                    'name' => $propName,
-                    'label' => Str::title(Str::snake($propName, ' ')),
-                    'type' => $this->inferFieldType($propName, $propType),
+                    'name' => $name,
+                    'label' => Str::title(Str::snake($name, ' ')),
+                    'type' => $finalType,
                 ];
-            }
-
-            // Dodanie pól wspólnych (marginesy, paddingi)
-            $existingNames = array_column($generatedFields, 'name');
-            foreach ($commonFields as $common) {
-                if (!in_array($common['name'], $existingNames)) {
-                    $generatedFields[] = $common;
-                }
             }
 
             // 3. Zapis do bazy
             Component::updateOrCreate(
-                ['component_name' => $filename], // Klucz techniczny (zawsze nazwa pliku)
+                ['component_name' => $filename],
                 [
-                    'name' => $displayName,      // Nazwa wyświetlana
+                    'name' => $displayName,
                     'category' => $category,
                     'fields_definition' => $generatedFields,
                 ]
             );
 
-            $this->info("Zsynchronizowano: $displayName ($filename.vue)");
+            $this->info("Zsynchronizowano: $displayName ($filename)");
         }
 
         $this->info("Gotowe!");
     }
 
-    /**
-     * Parsuje blok komentarza HTML */
     private function parseMetadata(string $content): array
     {
         $metadata = [];
 
-        // KROK 1: Znajdź pierwszy blok komentarza HTML
-        // [\s\S]*? - łapie wszystko (w tym nowe linie), leniwie
-        if (preg_match('/<!--([\s\S]*?)-->/', $content, $blockMatch)) {
-            $commentContent = $blockMatch[1];
+        // POPRAWIONY REGEX: Szuka bloku if (preg_match('##s', $content, $blockMatch)) {
+        if (!isset($blockMatch[1])) return [];
+        $commentContent = $blockMatch[1];
+        $pattern = '/^\s*([a-zA-Z_]+)\s*:\s*["\']?(.*?)["\']?\s*$/m';
 
-            // KROK 2: Wewnątrz komentarza szukaj par klucz: "wartość"
-            // ^\s* -> początek linii (z wcięciami)
-            // ([a-zA-Z_]+) -> klucz
-            // \s*:\s* -> dwukropek
-            // ["']?(.*?)["']? -> wartość (opcjonalne cudzysłowy)
-            $pattern = '/^\s*([a-zA-Z_]+)\s*:\s*["\']?(.*?)["\']?\s*$/m';
-
-            if (preg_match_all($pattern, $commentContent, $lines, PREG_SET_ORDER)) {
-                foreach ($lines as $line) {
-                    $key = strtolower($line[1]);
-                    $value = trim($line[2]);
-
-                    if ($key === 'component_name' || $key === 'name') {
-                        $metadata['name'] = $value;
-                    }
-                    if ($key === 'category') {
-                        $metadata['category'] = $value;
-                    }
-                    if ($key === 'icon') {
-                        $metadata['icon'] = $value;
-                    }
-                }
+        if (preg_match_all($pattern, $commentContent, $lines, PREG_SET_ORDER)) {
+            foreach ($lines as $line) {
+                $key = strtolower($line[1]);
+                $value = trim($line[2]);
+                if (in_array($key, ['name', 'component_name'])) $metadata['name'] = $value;
+                if ($key === 'category') $metadata['category'] = $value;
             }
         }
-
         return $metadata;
     }
 
     private function parseVueProps(string $content): array
     {
+        // Wyciągamy wnętrze defineProps
         preg_match('/defineProps\(\s*(\{[\s\S]*?\})\s*\)/', $content, $matches);
         if (!isset($matches[1])) return [];
 
         $propsString = $matches[1];
-        $props = [];
-        preg_match_all('/(\w+)\s*:\s*({[^}]+}|[\w]+)/', $propsString, $matches, PREG_SET_ORDER);
+        $results = [];
+
+        $pattern = '/(\w+)\s*:\s*(?:{[^}]+}|[\w]+)(?:.*?\/\/\s*type:\s*([a-zA-Z_]+))?/i';
+
+        preg_match_all($pattern, $propsString, $matches, PREG_SET_ORDER);
 
         foreach ($matches as $match) {
             $name = $match[1];
-            $definition = $match[2];
-            $type = trim($definition);
-            if (str_contains($definition, '{')) {
-                preg_match('/type\s*:\s*(\w+)/', $definition, $typeMatch);
-                $type = $typeMatch[1] ?? 'String';
-            }
-            $props[$name] = $type;
+            $forcedType = $match[2] ?? null;
+            $vueType = 'String';
+
+            $results[] = [
+                'name' => $name,
+                'vueType' => $vueType,
+                'forcedType' => $forcedType,
+            ];
         }
-        return $props;
+
+        return $results;
     }
 
     private function inferFieldType(string $name, string $vueType): string
     {
         $lowerName = strtolower($name);
+
+        // 1. Obrazki
+        if (
+            str_contains($lowerName, 'image') ||
+            str_contains($lowerName, 'photo') ||
+            str_contains($lowerName, 'bg') ||
+            str_contains($lowerName, 'background') ||
+            str_contains($lowerName, 'banner') ||
+            str_contains($lowerName, 'thumbnail') ||
+            str_contains($lowerName, 'src')
+        ) {
+            return 'image';
+        }
+
+        // 2. Toggle
         if ($vueType === 'Boolean') return 'toggle';
-        if (str_contains($lowerName, 'image') || str_contains($lowerName, 'photo')) return 'image';
+
+        // 3. Kolor
         if (str_contains($lowerName, 'color')) return 'color';
-        if (str_contains($lowerName, 'description') || str_contains($lowerName, 'content')) return 'textarea';
+
+        // 4. RICH EDITOR (Wysiwyg) - priorytet nad textarea
+        // Jeśli pole nazywa się 'content', 'body' lub zawiera 'html'/'wysiwyg'
+        if (
+            $lowerName === 'content' ||
+            $lowerName === 'body' ||
+            str_contains($lowerName, 'html') ||
+            str_contains($lowerName, 'wysiwyg')
+        ) {
+            return 'rich_editor';
+        }
+
+        // 5. Textarea (Zwykły tekst wielowierszowy)
+        // Jeśli pole to opis, streszczenie itp.
+        if (
+            str_contains($lowerName, 'description') ||
+            str_contains($lowerName, 'subtitle') ||
+            str_contains($lowerName, 'intro') ||
+            str_contains($lowerName, 'summary')
+        ) {
+            return 'textarea';
+        }
+
+        // 6. Select
         if ($lowerName === 'alignment' || str_contains($lowerName, 'opacity')) return 'select';
+
+        // Domyślnie zwykły input
         return 'text';
     }
 }

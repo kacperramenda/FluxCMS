@@ -4,8 +4,8 @@ import { computed } from "vue";
 const props = defineProps({
     title: String,
     subtitle: String,
-    content: String,
-    img: String,
+    content: String, // type: rich_text
+    img: String, // type: image
     ctaLink: String,
     ctaText: String,
 });

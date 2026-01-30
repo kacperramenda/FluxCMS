@@ -4,7 +4,7 @@ import { Link, usePage } from "@inertiajs/vue3";
 
 const props = defineProps({
     handle: String,
-    logo: String,
+    logo: String, // type: image
 });
 
 const page = usePage();

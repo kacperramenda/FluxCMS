@@ -11,18 +11,9 @@ const props = defineProps({
     ctaSecondaryText: String,
     ctaSecondaryLink: String,
     textColor: { type: String, default: "#ffffff" },
-    backgroundImage: String,
+    backgroundImage: String, // type: image
     overlayOpacity: { type: String, default: "0.5" },
     alignment: { type: String, default: "left" },
-
-    paddingTop: String,
-    paddingBottom: String,
-    paddingLeft: String,
-    paddingRight: String,
-    marginTop: String,
-    marginBottom: String,
-    marginLeft: String,
-    marginRight: String,
 });
 
 const sectionStyle = computed(() => ({
