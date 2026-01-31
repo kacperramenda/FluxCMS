@@ -1,6 +1,6 @@
 <!-- 
 component_name: "Formularz kontaktowy"
-category: "forms"
+category: "Formularze"
 -->
 <script setup>
 import AppForm from "@/Components/Forms/AppForm.vue";

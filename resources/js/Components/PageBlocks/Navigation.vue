@@ -1,6 +1,6 @@
 <!-- 
 component_name: "Nawigacja"
-category: "navigation"
+category: "Nawigacja"
 -->
 <script setup>
 import { computed } from "vue";

@@ -65,11 +65,11 @@ const sectionClass = computed(() => {
     const data = props.blockData || {};
     const fieldsData = data.fields_data || {};
     const classes = ["relative"];
-    
+
     if (fieldsData.shadow) {
         classes.push(fieldsData.shadow);
     }
-    
+
     return classes.join(" ");
 });
 

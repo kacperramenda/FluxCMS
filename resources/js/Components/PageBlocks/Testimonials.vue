@@ -1,6 +1,6 @@
 <!--
 component_name: "Testimonials"
-category: "content"
+category: "Treść"
 -->
 <script setup>
 import { computed } from "vue";

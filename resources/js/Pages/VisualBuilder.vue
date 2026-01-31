@@ -97,20 +97,23 @@ const saveChanges = async () => {
             ?.getAttribute("content");
 
         // Determine if this is a page or post based on the current URL
-        const isPost = window.location.pathname.includes('/post/');
-        const resourceType = isPost ? 'post' : 'page';
-        
-        const response = await fetch(`/api/visual-builder/${resourceType}/${props.page.id}`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                "X-CSRF-TOKEN": token,
-                "X-Requested-With": "XMLHttpRequest",
+        const isPost = window.location.pathname.includes("/post/");
+        const resourceType = isPost ? "post" : "page";
+
+        const response = await fetch(
+            `/api/visual-builder/${resourceType}/${props.page.id}`,
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRF-TOKEN": token,
+                    "X-Requested-With": "XMLHttpRequest",
+                },
+                body: JSON.stringify({
+                    content: pageContent.value,
+                }),
             },
-            body: JSON.stringify({
-                content: pageContent.value,
-            }),
-        });
+        );
 
         if (!response.ok) {
             throw new Error("Failed to save changes");
@@ -133,13 +136,13 @@ const exitBuilder = () => {
 };
 
 const getPreviewUrl = () => {
-    const isPost = window.location.pathname.includes('/post/');
-    
+    const isPost = window.location.pathname.includes("/post/");
+
     if (isPost) {
         return `/blog/${props.page.slug}`;
     }
-    
-    return props.page.slug ? `/${props.page.slug}` : '/';
+
+    return props.page.slug ? `/${props.page.slug}` : "/";
 };
 </script>
 
@@ -162,8 +165,8 @@ const getPreviewUrl = () => {
             }"
         >
             <div class="flex items-center gap-4">
-                <div style="display: flex; align-items: center; gap: 0">
-                    <div style="color: var(--primary-600)">
+                <div class="flex items-center gap-0">
+                    <div class="text-green-600 dark:text-green-500">
                         <svg
                             xmlns="http://www.w3.org/2000/svg"
                             width="28"
@@ -177,13 +180,11 @@ const getPreviewUrl = () => {
                             />
                         </svg>
                     </div>
-                    <h1>FluxCMS</h1>
+                    <h1 class="text-gray-900 font-bold text-xl">FluxCMS</h1>
                 </div>
-                <span
-                    class="text-sm"
-                    :style="{ color: isDarkMode ? '#a1a1aa' : '#6b7280' }"
-                    >{{ page.title }}</span
-                >
+                <span class="text-sm text-gray-600 dark:text-zinc-400">{{
+                    page.title
+                }}</span>
             </div>
 
             <div class="flex items-center gap-3">

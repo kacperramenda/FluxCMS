@@ -1,6 +1,6 @@
 <!-- 
 component_name: "Siatka postów"
-category: "content"
+category: "Treść"
 -->
 <script setup>
 import AppPostsGrid from "@/Components/Posts/AppPostsGrid.vue";

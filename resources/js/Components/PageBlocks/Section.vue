@@ -1,6 +1,6 @@
 <!-- 
 component_name: "Sekcja"
-category: "content"
+category: "Treść"
 -->
 <script setup>
 const props = defineProps({

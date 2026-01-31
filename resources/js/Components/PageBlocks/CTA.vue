@@ -1,6 +1,6 @@
 <!--
 component_name: "CTA"
-category: "cta"
+category: "Wezwanie do działania"
 -->
 <script setup>
 import { Link } from "@inertiajs/vue3";

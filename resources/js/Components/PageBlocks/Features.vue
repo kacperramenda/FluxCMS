@@ -1,6 +1,6 @@
 <!--
 component_name: "Features"
-category: "content"
+category: "Treść"
 -->
 <script setup>
 import { computed } from "vue";

@@ -1,6 +1,6 @@
 <!--
 component_name: "Footer"
-category: "content"
+category: "Treść"
 -->
 <script setup>
 import { Link } from "@inertiajs/vue3";

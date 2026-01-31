@@ -1,6 +1,6 @@
 <!-- 
 component_name: "Prosty Hero"
-category: "hero"    
+category: "Sekcje powitalne"    
 -->
 <script setup>
 import { Link } from "@inertiajs/vue3";
