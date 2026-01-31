@@ -1,7 +1,6 @@
 <script setup>
 import { Head } from "@inertiajs/vue3";
 import MainLayout from "@/Layouts/MainLayout.vue";
-import SectionWrapper from "../Components/SectionWrapper.vue";
 import BlockWrapper from "../Components/BlockWrapper.vue";
 
 const props = defineProps({
@@ -37,15 +36,12 @@ defineOptions({ layout: MainLayout });
 
             <BlockWrapper
                 v-else-if="blockComponents[block.data.component_name]"
-                :block-data="block"
+                :block-data="block.data"
             >
-                <SectionWrapper>
-                    <component
-                        :is="blockComponents[block.data.component_name]"
-                        v-bind="block.data.fields_data"
-                        :component-id="block.data.component_id"
-                    />
-                </SectionWrapper>
+                <component
+                    :is="blockComponents[block.data.component_name]"
+                    v-bind="block.data.fields_data || {}"
+                />
             </BlockWrapper>
 
             <div v-else class="p-4 bg-zinc-100 text-zinc-500 text-sm italic">

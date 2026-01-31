@@ -43,9 +43,44 @@ class VisualBuilderController extends Controller
             ];
         });
 
+        // Normalize content structure - move global styling fields into fields_data
+        $normalizedContent = collect($page->content)->map(function ($block) {
+            $data = $block['data'] ?? [];
+            $fieldsData = $data['fields_data'] ?? [];
+
+            // Global styling field names
+            $globalFields = [
+                'is_container',
+                'text_color',
+                'background_color',
+                'background_image',
+                'paddingTop',
+                'paddingRight',
+                'paddingBottom',
+                'paddingLeft',
+                'marginTop',
+                'marginRight',
+                'marginBottom',
+                'marginLeft'
+            ];
+
+            // Move global fields from root to fields_data
+            foreach ($globalFields as $field) {
+                if (isset($data[$field]) && !isset($fieldsData[$field])) {
+                    $fieldsData[$field] = $data[$field];
+                    unset($data[$field]);
+                }
+            }
+
+            $data['fields_data'] = $fieldsData;
+            $block['data'] = $data;
+
+            return $block;
+        })->toArray();
+
         return Inertia::render('VisualBuilder', [
             'page' => $page,
-            'content' => $page->content,
+            'content' => $normalizedContent,
             'availableComponents' => $availableComponents,
         ]);
     }

@@ -66,7 +66,7 @@ class FilamentDynamicFactory
                     'h2',
                     'h3'
                 ]),
-            
+
             // Alias dla rich_editor (używany w bazie danych)
             'rich_text' => RichEditor::make($field['name'])
                 ->columnSpanFull()
@@ -79,7 +79,7 @@ class FilamentDynamicFactory
                     'h2',
                     'h3'
                 ]),
-            
+
             // Alias dla rich_editor (używany w visual builderze)
             'text_editor' => RichEditor::make($field['name'])
                 ->columnSpanFull()

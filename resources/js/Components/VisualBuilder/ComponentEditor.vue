@@ -59,7 +59,11 @@ const componentName = computed(() => {
         (c) => c.id === props.selectedBlock.data?.component_id,
     );
 
-    return component?.name || props.selectedBlock.data?.component_name || "Edytuj blok";
+    return (
+        component?.name ||
+        props.selectedBlock.data?.component_name ||
+        "Edytuj blok"
+    );
 });
 
 const handleUpdate = () => {

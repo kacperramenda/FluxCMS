@@ -1,34 +1,23 @@
+<!--
+component_name: "Hero"
+category: "hero"
+-->
 <script setup>
 import { Link } from "@inertiajs/vue3";
 import { computed } from "vue";
 
 const props = defineProps({
-    label: String, // name: Etykieta
-    title: String, // name: Tytuł
-    subtitle: String, // name: Podtytuł | type: textarea
-    ctaText: String, // name: Tekst przycisku
-    ctaLink: String, // name: Link przycisku
-    ctaSecondaryText: String, // name: Tekst drugiego przycisku
-    ctaSecondaryLink: String, // name: Link drugiego przycisku
-    textColor: { type: String, default: "#ffffff" }, // type: color | name: Kolor tekstu
-    backgroundImage: String, // type: image | name: Zdjęcie tła
-    overlayOpacity: { type: String, default: "0.5" }, // name: Przezroczystość nakładki
-    alignment: { type: String, default: "left" }, // name: Wyrównanie
+    label: String,
+    title: String,
+    subtitle: String,
+    ctaText: String,
+    ctaLink: String,
+    ctaSecondaryText: String,
+    ctaSecondaryLink: String,
+    backgroundImage: String,
+    overlayOpacity: { type: String, default: "0.5" },
+    alignment: { type: String, default: "left" },
 });
-
-const sectionStyle = computed(() => ({
-    color: props.textColor,
-    // Paddingi
-    paddingTop: props.paddingTop || "5rem",
-    paddingBottom: props.paddingBottom || "5rem",
-    paddingLeft: props.paddingLeft || "0",
-    paddingRight: props.paddingRight || "0",
-    // Marginesy
-    marginTop: props.marginTop || "0",
-    marginBottom: props.marginBottom || "0",
-    marginLeft: props.marginLeft || "0",
-    marginRight: props.marginRight || "0",
-}));
 
 const alignmentClass = computed(
     () =>
@@ -41,10 +30,7 @@ const alignmentClass = computed(
 </script>
 
 <template>
-    <section
-        class="relative min-h-[70vh] flex items-center overflow-hidden"
-        :style="sectionStyle"
-    >
+    <section class="relative min-h-[70vh] flex items-center overflow-hidden">
         <div v-if="backgroundImage" class="absolute inset-0 z-0">
             <img
                 :src="'/storage/' + backgroundImage"
@@ -85,15 +71,14 @@ const alignmentClass = computed(
                     <Link
                         v-if="ctaText"
                         :href="ctaLink || '#'"
-                        class="px-8 py-4 bg-white text-zinc-900 font-bold rounded-lg hover:bg-zinc-200 transition shadow-lg"
+                        class="px-8 py-4 bg-white text-zinc-900 font-bold rounded-lg hover:bg-zinc-100 transition-colors shadow-lg"
                     >
                         {{ ctaText }}
                     </Link>
                     <Link
                         v-if="ctaSecondaryText"
                         :href="ctaSecondaryLink || '#'"
-                        class="px-8 py-4 border-2 font-bold rounded-lg transition"
-                        :style="{ borderColor: textColor, color: textColor }"
+                        class="px-8 py-4 border-2 border-white text-white font-bold rounded-lg hover:bg-white hover:text-zinc-900 transition-colors"
                     >
                         {{ ctaSecondaryText }}
                     </Link>

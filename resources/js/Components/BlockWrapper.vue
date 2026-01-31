@@ -2,56 +2,66 @@
 import { computed } from "vue";
 
 const props = defineProps({
-    blockData: Object,
+    blockData: {
+        type: Object,
+        default: () => ({}),
+    },
 });
 
-const wrapperStyle = computed(() => {
-    const data = props.blockData?.fields_data || {};
+const sectionStyle = computed(() => {
+    const data = props.blockData || {};
+    const fieldsData = data.fields_data || {};
     const style = {};
 
-    // Text color
-    if (data.text_color) {
-        style.color = data.text_color;
-    }
+    // Margins
+    if (fieldsData.marginTop) style.marginTop = fieldsData.marginTop;
+    if (fieldsData.marginBottom) style.marginBottom = fieldsData.marginBottom;
+    if (fieldsData.marginLeft) style.marginLeft = fieldsData.marginLeft;
+    if (fieldsData.marginRight) style.marginRight = fieldsData.marginRight;
 
-    // Background color
-    if (data.background_color) {
-        style.backgroundColor = data.background_color;
-    }
+    // Padding
+    if (fieldsData.paddingTop) style.paddingTop = fieldsData.paddingTop;
+    if (fieldsData.paddingBottom)
+        style.paddingBottom = fieldsData.paddingBottom;
+    if (fieldsData.paddingLeft) style.paddingLeft = fieldsData.paddingLeft;
+    if (fieldsData.paddingRight) style.paddingRight = fieldsData.paddingRight;
+
+    // Colors
+    if (fieldsData.text_color) style.color = fieldsData.text_color;
+    if (fieldsData.background_color)
+        style.backgroundColor = fieldsData.background_color;
 
     // Background image
-    if (data.background_image) {
-        const bgImage = data.background_image.startsWith("http")
-            ? data.background_image
-            : `/storage/${data.background_image}`;
+    if (fieldsData.background_image) {
+        const bgImage = fieldsData.background_image.startsWith("http")
+            ? fieldsData.background_image
+            : `/storage/${fieldsData.background_image}`;
         style.backgroundImage = `url('${bgImage}')`;
         style.backgroundSize = "cover";
         style.backgroundPosition = "center";
+        style.backgroundRepeat = "no-repeat";
     }
-
-    // Padding
-    if (data.paddingTop) style.paddingTop = data.paddingTop;
-    if (data.paddingRight) style.paddingRight = data.paddingRight;
-    if (data.paddingBottom) style.paddingBottom = data.paddingBottom;
-    if (data.paddingLeft) style.paddingLeft = data.paddingLeft;
-
-    // Margin
-    if (data.marginTop) style.marginTop = data.marginTop;
-    if (data.marginRight) style.marginRight = data.marginRight;
-    if (data.marginBottom) style.marginBottom = data.marginBottom;
-    if (data.marginLeft) style.marginLeft = data.marginLeft;
 
     return style;
 });
 
-const wrapperClass = computed(() => {
-    const data = props.blockData?.fields_data || {};
-    return data.is_container ? "container mx-auto" : "";
+const containerClass = computed(() => {
+    const data = props.blockData || {};
+    const fieldsData = data.fields_data || {};
+    const isContainer =
+        fieldsData.is_container === true ||
+        fieldsData.is_container === "true" ||
+        fieldsData.is_container === 1;
+    return isContainer ? "container mx-auto px-4 sm:px-6 lg:px-8" : "w-full";
 });
+
+console.log(props.blockData);
 </script>
 
 <template>
-    <div :style="wrapperStyle" :class="wrapperClass">
-        <slot />
-    </div>
+    <section :style="sectionStyle" class="relative">
+        <div :class="containerClass">
+            <slot />
+        </div>
+    </section>
 </template>

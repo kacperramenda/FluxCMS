@@ -1,6 +1,5 @@
 <script setup>
 import { ref, computed } from "vue";
-import SectionWrapper from "../SectionWrapper.vue";
 import BlockWrapper from "../BlockWrapper.vue";
 
 const props = defineProps({
@@ -16,13 +15,13 @@ const scale = ref(100);
 const viewMode = ref("desktop"); // desktop, tablet, mobile
 
 const colors = computed(() => ({
-    bg: props.isDarkMode ? '#0a0a0a' : '#f9fafb',
-    bgPanel: props.isDarkMode ? '#09090b' : '#ffffff',
-    border: props.isDarkMode ? '#27272a' : '#e5e7eb',
-    text: props.isDarkMode ? '#fafafa' : '#111827',
-    textMuted: props.isDarkMode ? '#71717a' : '#6b7280',
-    primary: props.isDarkMode ? '#3fb950' : '#16a34a',
-    hoverBg: props.isDarkMode ? '#18181b' : '#f3f4f6',
+    bg: props.isDarkMode ? "#0a0a0a" : "#f9fafb",
+    bgPanel: props.isDarkMode ? "#09090b" : "#ffffff",
+    border: props.isDarkMode ? "#27272a" : "#e5e7eb",
+    text: props.isDarkMode ? "#fafafa" : "#111827",
+    textMuted: props.isDarkMode ? "#71717a" : "#6b7280",
+    primary: props.isDarkMode ? "#3fb950" : "#16a34a",
+    hoverBg: props.isDarkMode ? "#18181b" : "#f3f4f6",
 }));
 
 const pageBlockModules = import.meta.glob("../PageBlocks/*.vue", {
@@ -66,24 +65,36 @@ const resetZoom = () => {
 </script>
 
 <template>
-    <div class="flex-1 flex flex-col overflow-hidden" :style="{ backgroundColor: colors.bg }">
+    <div
+        class="flex-1 flex flex-col overflow-hidden"
+        :style="{ backgroundColor: colors.bg }"
+    >
         <!-- Toolbar -->
         <div
             class="border-b px-4 py-2 flex items-center justify-between"
             :style="{
                 backgroundColor: colors.bgPanel,
-                borderColor: colors.border
+                borderColor: colors.border,
             }"
         >
             <div class="flex items-center gap-2">
                 <!-- View Mode Selector -->
-                <div class="flex rounded-lg p-1" :style="{ backgroundColor: colors.hoverBg }">
+                <div
+                    class="flex rounded-lg p-1"
+                    :style="{ backgroundColor: colors.hoverBg }"
+                >
                     <button
                         @click="viewMode = 'desktop'"
                         class="px-3 py-1.5 text-sm rounded transition-colors"
                         :style="{
-                            backgroundColor: viewMode === 'desktop' ? colors.bgPanel : 'transparent',
-                            color: viewMode === 'desktop' ? colors.text : colors.textMuted
+                            backgroundColor:
+                                viewMode === 'desktop'
+                                    ? colors.bgPanel
+                                    : 'transparent',
+                            color:
+                                viewMode === 'desktop'
+                                    ? colors.text
+                                    : colors.textMuted,
                         }"
                         title="Widok desktopowy"
                     >
@@ -105,8 +116,14 @@ const resetZoom = () => {
                         @click="viewMode = 'tablet'"
                         class="px-3 py-1.5 text-sm rounded transition-colors"
                         :style="{
-                            backgroundColor: viewMode === 'tablet' ? colors.bgPanel : 'transparent',
-                            color: viewMode === 'tablet' ? colors.text : colors.textMuted
+                            backgroundColor:
+                                viewMode === 'tablet'
+                                    ? colors.bgPanel
+                                    : 'transparent',
+                            color:
+                                viewMode === 'tablet'
+                                    ? colors.text
+                                    : colors.textMuted,
                         }"
                         title="Widok tabletowy"
                     >
@@ -128,8 +145,14 @@ const resetZoom = () => {
                         @click="viewMode = 'mobile'"
                         class="px-3 py-1.5 text-sm rounded transition-colors"
                         :style="{
-                            backgroundColor: viewMode === 'mobile' ? colors.bgPanel : 'transparent',
-                            color: viewMode === 'mobile' ? colors.text : colors.textMuted
+                            backgroundColor:
+                                viewMode === 'mobile'
+                                    ? colors.bgPanel
+                                    : 'transparent',
+                            color:
+                                viewMode === 'mobile'
+                                    ? colors.text
+                                    : colors.textMuted,
                         }"
                         title="Widok mobilny"
                     >
@@ -156,8 +179,16 @@ const resetZoom = () => {
                     @click="zoomOut"
                     class="p-1.5 rounded"
                     :style="{ color: colors.textMuted }"
-                    @mouseenter="e => e.currentTarget.style.backgroundColor = colors.hoverBg"
-                    @mouseleave="e => e.currentTarget.style.backgroundColor = 'transparent'"
+                    @mouseenter="
+                        (e) =>
+                            (e.currentTarget.style.backgroundColor =
+                                colors.hoverBg)
+                    "
+                    @mouseleave="
+                        (e) =>
+                            (e.currentTarget.style.backgroundColor =
+                                'transparent')
+                    "
                     title="Pomniejsz"
                 >
                     <svg
@@ -179,8 +210,16 @@ const resetZoom = () => {
                     @click="resetZoom"
                     class="px-2 py-1 text-xs font-medium rounded min-w-[3rem]"
                     :style="{ color: colors.text }"
-                    @mouseenter="e => e.currentTarget.style.backgroundColor = colors.hoverBg"
-                    @mouseleave="e => e.currentTarget.style.backgroundColor = 'transparent'"
+                    @mouseenter="
+                        (e) =>
+                            (e.currentTarget.style.backgroundColor =
+                                colors.hoverBg)
+                    "
+                    @mouseleave="
+                        (e) =>
+                            (e.currentTarget.style.backgroundColor =
+                                'transparent')
+                    "
                 >
                     {{ scale }}%
                 </button>
@@ -189,8 +228,16 @@ const resetZoom = () => {
                     @click="zoomIn"
                     class="p-1.5 rounded"
                     :style="{ color: colors.textMuted }"
-                    @mouseenter="e => e.currentTarget.style.backgroundColor = colors.hoverBg"
-                    @mouseleave="e => e.currentTarget.style.backgroundColor = 'transparent'"
+                    @mouseenter="
+                        (e) =>
+                            (e.currentTarget.style.backgroundColor =
+                                colors.hoverBg)
+                    "
+                    @mouseleave="
+                        (e) =>
+                            (e.currentTarget.style.backgroundColor =
+                                'transparent')
+                    "
                     title="Powiększ"
                 >
                     <svg
@@ -215,9 +262,9 @@ const resetZoom = () => {
             <div class="mx-auto" :style="{ width: viewportWidths[viewMode] }">
                 <div
                     class="shadow-lg mx-auto origin-top transition-all duration-200"
-                    :style="{ 
+                    :style="{
                         transform: `scale(${scale / 100})`,
-                        backgroundColor: '#ffffff'
+                        backgroundColor: '#ffffff',
                     }"
                 >
                     <div class="flux-cms-page">
@@ -229,12 +276,24 @@ const resetZoom = () => {
                                 @click="handleBlockClick(index)"
                                 class="relative cursor-pointer transition-all"
                                 :style="{
-                                    boxShadow: selectedIndex === index 
-                                        ? `inset 0 0 0 2px ${colors.primary}` 
-                                        : 'none'
+                                    boxShadow:
+                                        selectedIndex === index
+                                            ? `inset 0 0 0 2px ${colors.primary}`
+                                            : 'none',
                                 }"
-                                @mouseenter="e => { if (selectedIndex !== index) e.currentTarget.style.boxShadow = `inset 0 0 0 2px ${colors.textMuted}` }"
-                                @mouseleave="e => { if (selectedIndex !== index) e.currentTarget.style.boxShadow = 'none' }"
+                                @mouseenter="
+                                    (e) => {
+                                        if (selectedIndex !== index)
+                                            e.currentTarget.style.boxShadow = `inset 0 0 0 2px ${colors.textMuted}`;
+                                    }
+                                "
+                                @mouseleave="
+                                    (e) => {
+                                        if (selectedIndex !== index)
+                                            e.currentTarget.style.boxShadow =
+                                                'none';
+                                    }
+                                "
                             >
                                 <!-- Block Label -->
                                 <div
@@ -242,7 +301,9 @@ const resetZoom = () => {
                                     class="absolute top-0 left-0 text-white text-xs px-2 py-1 rounded-br z-10"
                                     :style="{ backgroundColor: colors.primary }"
                                 >
-                                    {{ block.data?.component_name || block.type }}
+                                    {{
+                                        block.data?.component_name || block.type
+                                    }}
                                 </div>
 
                                 <!-- Custom Code Block -->
@@ -258,21 +319,16 @@ const resetZoom = () => {
                                             block.data?.component_name
                                         ]
                                     "
-                                    :block-data="block"
+                                    :block-data="block.data"
                                 >
-                                    <SectionWrapper>
-                                        <component
-                                            :is="
-                                                blockComponents[
-                                                    block.data.component_name
-                                                ]
-                                            "
-                                            v-bind="block.data.fields_data"
-                                            :component-id="
-                                                block.data.component_id
-                                            "
-                                        />
-                                    </SectionWrapper>
+                                    <component
+                                        :is="
+                                            blockComponents[
+                                                block.data.component_name
+                                            ]
+                                        "
+                                        v-bind="block.data.fields_data || {}"
+                                    />
                                 </BlockWrapper>
 
                                 <!-- Unknown Block -->
