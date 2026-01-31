@@ -80,10 +80,10 @@ class GlobalSectionSchema
         return Fieldset::make($label)
             ->schema([
                 Grid::make(4)->schema([
-                    TextInput::make("{$type}Top")->label('Top')->placeholder('-'),
-                    TextInput::make("{$type}Right")->label('Right')->placeholder('-'),
-                    TextInput::make("{$type}Bottom")->label('Bottom')->placeholder('-'),
-                    TextInput::make("{$type}Left")->label('Left')->placeholder('-'),
+                    TextInput::make("{$type}Top")->label('Góra')->placeholder('-'),
+                    TextInput::make("{$type}Right")->label('Prawo')->placeholder('-'),
+                    TextInput::make("{$type}Bottom")->label('Dół')->placeholder('-'),
+                    TextInput::make("{$type}Left")->label('Lewo')->placeholder('-'),
                 ])->columnSpanFull()
             ])
             ->extraAttributes(['class' => 'compact-box-model']); // Twoja klasa CSS

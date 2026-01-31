@@ -27,6 +27,21 @@ class ComponentResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::CodeBracketSquare;
 
+    public static function getModelLabel(): string
+    {
+        return 'Komponent';
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return 'Komponenty';
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return 'Komponenty';
+    }
+
     public static function form(Schema $schema): Schema
     {
         return ComponentForm::configure($schema);

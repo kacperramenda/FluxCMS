@@ -17,17 +17,23 @@ class ComponentsTable
         return $table
             ->columns([
                 TextColumn::make('name')
+                    ->label('Nazwa')
                     ->searchable(),
                 TextColumn::make('category')
+                    ->label('Kategoria')
                     ->searchable(),
                 TextColumn::make('component_name')
+                    ->label('Nazwa komponentu')
                     ->searchable(),
-                ImageColumn::make('image'),
+                ImageColumn::make('image')
+                    ->label('Podgląd'),
                 TextColumn::make('created_at')
+                    ->label('Data utworzenia')
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('updated_at')
+                    ->label('Data aktualizacji')
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),

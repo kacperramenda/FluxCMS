@@ -17,24 +17,27 @@ class PostsTable
         return $table
             ->columns([
                 TextColumn::make('title')
+                    ->label('Tytuł')
                     ->searchable(),
                 TextColumn::make('slug')
+                    ->label('URL (slug)')
                     ->searchable(),
-                TextColumn::make('thumbnail')
-                    ->searchable(),
-                TextColumn::make('seo_title')
-                    ->searchable(),
-                ImageColumn::make('og_image'),
+                ImageColumn::make('thumbnail')
+                    ->label('Miniaturka'),
                 IconColumn::make('is_published')
+                    ->label('Opublikowany')
                     ->boolean(),
                 TextColumn::make('published_at')
+                    ->label('Data publikacji')
                     ->dateTime()
                     ->sortable(),
                 TextColumn::make('created_at')
+                    ->label('Data utworzenia')
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('updated_at')
+                    ->label('Data aktualizacji')
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),

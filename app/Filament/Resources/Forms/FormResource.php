@@ -27,6 +27,21 @@ class FormResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'name';
 
+    public static function getModelLabel(): string
+    {
+        return 'Formularz';
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return 'Formularze';
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return 'Formularze';
+    }
+
     public static function form(Schema $schema): Schema
     {
         return FormForm::configure($schema);

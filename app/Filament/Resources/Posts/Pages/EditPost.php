@@ -15,7 +15,7 @@ class EditPost extends EditRecord
     {
         return [
             Action::make('visualBuilder')
-                ->label('Visual Builder')
+                ->label('Edytor wizualny')
                 ->icon('heroicon-o-paint-brush')
                 ->url(fn() => route('visual-builder.post', ['post' => $this->record->id]))
                 ->openUrlInNewTab(),

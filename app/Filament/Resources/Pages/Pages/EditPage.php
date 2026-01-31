@@ -15,7 +15,7 @@ class EditPage extends EditRecord
     {
         return [
             Action::make('visual_builder')
-                ->label('Visual Builder')
+                ->label('Edytor wizualny')
                 ->icon('heroicon-o-eye')
                 ->url(fn() => route('visual-builder.page', ['page' => $this->record->id]))
                 ->openUrlInNewTab(),

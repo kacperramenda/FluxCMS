@@ -27,6 +27,21 @@ class PageResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'title';
 
+    public static function getModelLabel(): string
+    {
+        return 'Strona';
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return 'Strony';
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return 'Strony';
+    }
+
     public static function form(Schema $schema): Schema
     {
         return PageForm::configure($schema);
