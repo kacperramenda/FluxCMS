@@ -42,15 +42,15 @@ class HandleInertiaRequests extends Middleware
                     ->keyBy('handle')
                     ->map->items
                     ->toArray();
-                
+
                 // Dodaj link do koszyka automatycznie jeśli sklep jest włączony
                 if (settings('enable_ecommerce', false)) {
                     foreach ($menus as $handle => &$items) {
                         // Sprawdź czy koszyk już nie istnieje
-                        $hasCart = collect($items)->contains(function($item) {
+                        $hasCart = collect($items)->contains(function ($item) {
                             return isset($item['url']) && $item['url'] === '/koszyk';
                         });
-                        
+
                         if (!$hasCart) {
                             $items[] = [
                                 'label' => 'Koszyk',
@@ -61,7 +61,7 @@ class HandleInertiaRequests extends Middleware
                         }
                     }
                 }
-                
+
                 return $menus;
             }),
         ]);

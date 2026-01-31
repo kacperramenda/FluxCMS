@@ -283,12 +283,17 @@ class VisualBuilderController extends Controller
         // Convert shop page content format to visual builder format
         $normalizedContent = collect($content)->map(function ($block) {
             // Shop pages store content as: {id, type, data}
-            // Visual builder expects: {type: 'component', data: {component_name, fields_data, uuid}}
+            // Visual builder expects: {type: 'component', data: {component_id, component_name, fields_data, uuid}}
+
+            $componentName = $block['type'] ?? 'Unknown';
+            $component = Component::where('component_name', $componentName)->first();
 
             return [
                 'type' => 'component',
                 'data' => [
-                    'component_name' => $block['type'] ?? 'Unknown',
+                    'component_id' => $component?->id,
+                    'component_name' => $componentName,
+                    'display_name' => $component?->name ?? $componentName,
                     'fields_data' => $block['data'] ?? [],
                     'uuid' => $block['id'] ?? uniqid(),
                 ]

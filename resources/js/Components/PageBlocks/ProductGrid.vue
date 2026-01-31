@@ -11,7 +11,7 @@
             </div>
 
             <div :class="`grid gap-6 md:grid-cols-${data.columns || 3}`">
-                <a
+                <Link
                     v-for="product in filteredProducts"
                     :key="product.id"
                     :href="`/produkt/${product.slug}`"
@@ -24,7 +24,7 @@
                                 : '/images/placeholder.jpg'
                         "
                         :alt="product.title"
-                        class="w-full h-48 object-cover"
+                        class="w-full h-48 object-contain"
                     />
                     <div class="p-4">
                         <h3 class="text-xl font-bold mb-2">
@@ -46,7 +46,7 @@
                             </span>
                         </div>
                     </div>
-                </a>
+                </Link>
             </div>
 
             <div v-if="filteredProducts.length === 0" class="text-center py-12">
@@ -61,6 +61,7 @@
 <script setup>
 import { ref, computed, onMounted } from "vue";
 import axios from "axios";
+import { Link } from "@inertiajs/vue3";
 
 const props = defineProps({
     data: {
