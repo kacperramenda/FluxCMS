@@ -47,6 +47,7 @@ const addComponent = (component) => {
             uuid: uuidv4(),
             component_id: component.id,
             component_name: component.component_name,
+            display_name: component.name,
             fields_data: {},
         },
     };
