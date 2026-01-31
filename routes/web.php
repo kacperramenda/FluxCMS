@@ -57,6 +57,10 @@ Route::get('/api/forms/{handle}', function ($handle) {
 });
 
 Route::get('/api/posts', function (Request $request) {
+    if (!settings('enable_blog', true)) {
+        abort(404);
+    }
+
     $limit = $request->query('limit', 3);
 
     $posts = Post::where('is_published', true)
@@ -68,6 +72,10 @@ Route::get('/api/posts', function (Request $request) {
 })->name('api.posts.index');
 
 Route::get('/blog/{slug}', function ($slug) {
+    if (!settings('enable_blog', true)) {
+        abort(404);
+    }
+
     $post = Post::where('slug', $slug)
         ->where('is_published', true)
         ->firstOrFail();

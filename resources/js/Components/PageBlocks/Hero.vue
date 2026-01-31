@@ -43,7 +43,7 @@ const alignmentClass = computed(
             ></div>
         </div>
 
-        <div class="container mx-auto relative z-10 px-6">
+        <div class="container mx-auto relative z-10">
             <div :class="['flex flex-col max-w-3xl w-full', alignmentClass]">
                 <span
                     v-if="label"
@@ -78,7 +78,7 @@ const alignmentClass = computed(
                     <Link
                         v-if="ctaSecondaryText"
                         :href="ctaSecondaryLink || '#'"
-                        class="px-8 py-4 border-2 border-white text-white font-bold rounded-lg hover:bg-white hover:text-zinc-900 transition-colors"
+                        class="px-8 py-4 border-2 border-zinc-900 text-white font-bold rounded-lg hover:bg-zinc-900 bg-zinc-900 transition-colors"
                     >
                         {{ ctaSecondaryText }}
                     </Link>

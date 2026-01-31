@@ -16,14 +16,14 @@ const props = defineProps({
 </script>
 
 <template>
-    <section class="py-16 md:py-24 bg-zinc-900 text-white rounded-2xl">
+    <section class="py-16 md:py-24">
         <div class="text-center max-w-3xl mx-auto px-6">
             <h2 v-if="title" class="text-3xl md:text-5xl font-bold mb-6">
                 {{ title }}
             </h2>
             <p
                 v-if="description"
-                class="text-lg md:text-xl text-zinc-300 mb-8 leading-relaxed"
+                class="text-lg md:text-xl mb-8 leading-relaxed"
             >
                 {{ description }}
             </p>

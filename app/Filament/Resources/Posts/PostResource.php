@@ -25,6 +25,11 @@ class PostResource extends Resource
 
     protected static ?int $navigationSort = 1;
 
+    public static function shouldRegisterNavigation(): bool
+    {
+        return settings('enable_blog', true);
+    }
+
     public static function getModelLabel(): string
     {
         return 'Wpis';
