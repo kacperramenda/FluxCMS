@@ -3,10 +3,11 @@
 namespace App\Filament\Widgets;
 
 use App\Models\FormSubmission;
-use Filament\Actions\Action;
+use Filament\Actions\ViewAction;
 use Filament\Tables;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget as BaseWidget;
+use Filament\Forms\Components\KeyValue;
 
 class RecentSubmissions extends BaseWidget
 {
@@ -41,10 +42,15 @@ class RecentSubmissions extends BaseWidget
                     ->sortable(),
             ])
             ->actions([
-                Action::make('view')
+                ViewAction::make()
                     ->label('Zobacz')
-                    ->icon('heroicon-o-eye')
-                    ->url(fn(FormSubmission $record): string => "/admin/forms/{$record->form_id}"),
+                    ->modalHeading('Szczegóły zgłoszenia')
+                    ->form([
+                        KeyValue::make('data')
+                            ->label('Dane z formularza')
+                            ->keyLabel('Pole')
+                            ->valueLabel('Wartość'),
+                    ]),
             ])
             ->defaultSort('created_at', 'desc')
             ->paginated([5, 5]);
