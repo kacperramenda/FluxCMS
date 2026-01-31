@@ -35,6 +35,7 @@ class NavigationForm
                         ->label('Typ linku')
                         ->options([
                             'page' => 'Strona wewnętrzna',
+                            'shop_page' => 'Strona sklepu',
                             'custom' => 'Własny URL',
                         ])
                         ->default('page')
@@ -51,6 +52,17 @@ class NavigationForm
                         }))
                         ->searchable()
                         ->visible(fn($get) => $get('type') === 'page')
+                        ->required()
+                        ->columnSpanFull(),
+
+                    // Wybór strony sklepu
+                    Select::make('url')
+                        ->label('Wybierz stronę sklepu')
+                        ->options(fn() => \App\Models\ShopPage::all()->mapWithKeys(function ($shopPage) {
+                            return ['/' . $shopPage->slug => $shopPage->name];
+                        }))
+                        ->searchable()
+                        ->visible(fn($get) => $get('type') === 'shop_page')
                         ->required()
                         ->columnSpanFull(),
 

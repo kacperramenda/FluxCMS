@@ -38,9 +38,31 @@ class HandleInertiaRequests extends Middleware
         return array_merge(parent::share($request), [
             'menus' => \Illuminate\Support\Facades\Cache::remember('global_menus', 3600, function () {
                 // Pobieramy tylko potrzebne pola i indeksujemy po 'handle'
-                return \App\Models\Navigation::all(['handle', 'items'])
+                $menus = \App\Models\Navigation::all(['handle', 'items'])
                     ->keyBy('handle')
-                    ->map->items;
+                    ->map->items
+                    ->toArray();
+                
+                // Dodaj link do koszyka automatycznie jeśli sklep jest włączony
+                if (settings('enable_ecommerce', false)) {
+                    foreach ($menus as $handle => &$items) {
+                        // Sprawdź czy koszyk już nie istnieje
+                        $hasCart = collect($items)->contains(function($item) {
+                            return isset($item['url']) && $item['url'] === '/koszyk';
+                        });
+                        
+                        if (!$hasCart) {
+                            $items[] = [
+                                'label' => 'Koszyk',
+                                'type' => 'custom',
+                                'url' => '/koszyk',
+                                'icon' => 'cart', // Opcjonalna ikona
+                            ];
+                        }
+                    }
+                }
+                
+                return $menus;
             }),
         ]);
     }
