@@ -10,7 +10,8 @@ const props = defineProps({
 
 const sectionStyle = computed(() => {
     const data = props.blockData || {};
-    const fieldsData = data.fields_data || {};
+    // Support both formats: {fields_data: {...}} and direct {...}
+    const fieldsData = data.fields_data || data;
     const style = {};
 
     // Margins
@@ -53,7 +54,8 @@ const sectionStyle = computed(() => {
 
 const containerClass = computed(() => {
     const data = props.blockData || {};
-    const fieldsData = data.fields_data || {};
+    // Support both formats: {fields_data: {...}} and direct {...}
+    const fieldsData = data.fields_data || data;
     const isContainer =
         fieldsData.is_container === true ||
         fieldsData.is_container === "true" ||

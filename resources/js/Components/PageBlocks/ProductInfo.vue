@@ -1,7 +1,21 @@
 <template>
     <section class="py-16 px-4">
         <div class="container mx-auto">
-            <div v-if="product" class="grid md:grid-cols-2 gap-8">
+            <div v-if="loading" class="text-center py-12">
+                <p class="text-gray-500 text-lg">Ładowanie produktu...</p>
+            </div>
+
+            <div
+                v-else-if="error"
+                class="text-center py-12 bg-red-50 rounded-lg p-6"
+            >
+                <p class="text-red-600 text-lg mb-2">
+                    Błąd podczas ładowania produktu
+                </p>
+                <p class="text-red-500 text-sm">{{ error }}</p>
+            </div>
+
+            <div v-else-if="product" class="grid md:grid-cols-2 gap-8">
                 <div>
                     <img
                         :src="
@@ -59,7 +73,7 @@
             </div>
 
             <div v-else class="text-center py-12">
-                <p class="text-gray-500 text-lg">Ładowanie produktu...</p>
+                <p class="text-gray-500 text-lg">Nie znaleziono produktu</p>
             </div>
         </div>
     </section>
@@ -80,6 +94,8 @@ const props = defineProps({
 const page = usePage();
 const product = ref(null);
 const quantity = ref(1);
+const loading = ref(true);
+const error = ref(null);
 
 const addToCart = () => {
     // TODO: Implement cart functionality
@@ -104,12 +120,14 @@ onMounted(async () => {
             stock: 10,
             image: null,
         };
+        loading.value = false;
         return;
     }
 
     // Check if product is already provided from the backend (for product detail pages)
     if (page.props.product) {
         product.value = page.props.product;
+        loading.value = false;
         return;
     }
 
@@ -120,11 +138,18 @@ onMounted(async () => {
 
         // Only fetch if we have a valid slug
         if (slug && slug !== "produkt") {
+            console.log("ProductInfo: Fetching product:", slug);
             const response = await axios.get(`/api/products/${slug}`);
+            console.log("ProductInfo: Received product:", response.data);
             product.value = response.data;
         }
-    } catch (error) {
-        console.error("Failed to load product:", error);
+        loading.value = false;
+    } catch (err) {
+        console.error("ProductInfo: Failed to load product:", err);
+        console.error("ProductInfo: Error details:", err.response);
+        error.value =
+            err.response?.data?.message || err.message || "Nieznany błąd";
+        loading.value = false;
     }
 });
 </script>
