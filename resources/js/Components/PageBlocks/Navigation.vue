@@ -26,22 +26,37 @@ const logoUrl = computed(() => {
 </script>
 
 <template>
-    <div class="py-6">
-        <div class="container mx-auto flex items-center justify-between">
-            <img v-if="props.logo" :src="logoUrl" alt="Logo" class="h-8" />
-            <nav v-if="menuItems.length > 0" class="container mx-auto flex">
-                <ul class="flex gap-6 ml-auto">
-                    <li v-for="(item, index) in menuItems" :key="index">
-                        <Link :href="item.url">{{ item.label }}</Link>
+    <div class="flex items-center justify-between">
+        <img v-if="props.logo" :src="logoUrl" alt="Logo" class="h-8" />
+        <nav v-if="menuItems.length > 0" class="container mx-auto flex">
+            <ul class="flex gap-6 ml-auto items-center">
+                <li v-for="(item, index) in menuItems" :key="index">
+                    <Link :href="item.url" class="flex items-center gap-2">
+                        <!-- Ikona koszyka -->
+                        <svg
+                            v-if="item.icon === 'cart'"
+                            class="w-5 h-5"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                        >
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="2"
+                                d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"
+                            />
+                        </svg>
+                        {{ item.label }}
+                    </Link>
 
-                        <ul v-if="item.children">
-                            <li v-for="child in item.children" :key="child.url">
-                                <Link :href="child.url">{{ child.label }}</Link>
-                            </li>
-                        </ul>
-                    </li>
-                </ul>
-            </nav>
-        </div>
+                    <ul v-if="item.children">
+                        <li v-for="child in item.children" :key="child.url">
+                            <Link :href="child.url">{{ child.label }}</Link>
+                        </li>
+                    </ul>
+                </li>
+            </ul>
+        </nav>
     </div>
 </template>

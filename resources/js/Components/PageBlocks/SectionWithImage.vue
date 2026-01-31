@@ -36,16 +36,20 @@ const imageUrl = computed(() => {
             </div>
             <div v-html="content"></div>
             <Link
-                v-if="ctaText && ctaLink"
-                :href="ctaLink"
-                class="w-fit inline-block mt-4 px-6 py-3 bg-neutral-600 text-white font-semibold rounded"
+                v-if="ctaText"
+                :href="ctaLink || '#'"
+                class="w-fit inline-block mt-4 px-6 py-3 bg-zinc-900 text-white font-semibold rounded shadow-2xl"
             >
                 {{ ctaText }}
             </Link>
         </div>
 
         <div class="w-1/2">
-            <img :src="imageUrl" alt="" class="w-full h-auto" />
+            <img
+                :src="imageUrl"
+                alt=""
+                class="w-full h-auto max-w-[400px] ml-auto"
+            />
         </div>
     </section>
 </template>

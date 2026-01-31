@@ -1,0 +1,130 @@
+<template>
+    <section class="py-16 px-4">
+        <div class="container mx-auto">
+            <div v-if="product" class="grid md:grid-cols-2 gap-8">
+                <div>
+                    <img
+                        :src="
+                            product.image
+                                ? `/storage/${product.image}`
+                                : '/images/placeholder.jpg'
+                        "
+                        :alt="product.title"
+                        class="w-full rounded-lg shadow-lg"
+                    />
+                </div>
+
+                <div>
+                    <h1 class="text-4xl font-bold mb-4">{{ product.title }}</h1>
+                    <div class="text-3xl font-bold text-green-600 mb-6">
+                        {{ product.price }} PLN
+                    </div>
+
+                    <div v-html="product.description" class="prose mb-6"></div>
+
+                    <div class="mb-6">
+                        <span class="text-gray-600">Stan magazynowy: </span>
+                        <span
+                            :class="
+                                product.stock > 0
+                                    ? 'text-green-600'
+                                    : 'text-red-600'
+                            "
+                        >
+                            {{
+                                product.stock > 0
+                                    ? `${product.stock} szt.`
+                                    : "Brak na stanie"
+                            }}
+                        </span>
+                    </div>
+
+                    <div class="flex gap-4">
+                        <input
+                            type="number"
+                            v-model="quantity"
+                            min="1"
+                            :max="product.stock"
+                            class="w-20 px-4 py-2 border border-gray-300 rounded-lg"
+                        />
+                        <button
+                            @click="addToCart"
+                            :disabled="product.stock === 0"
+                            class="flex-1 bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 disabled:bg-gray-400 disabled:cursor-not-allowed font-semibold"
+                        >
+                            Dodaj do koszyka
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div v-else class="text-center py-12">
+                <p class="text-gray-500 text-lg">Ładowanie produktu...</p>
+            </div>
+        </div>
+    </section>
+</template>
+
+<script setup>
+import { ref, onMounted } from "vue";
+import { usePage } from "@inertiajs/vue3";
+import axios from "axios";
+
+const props = defineProps({
+    data: {
+        type: Object,
+        default: () => ({}),
+    },
+});
+
+const page = usePage();
+const product = ref(null);
+const quantity = ref(1);
+
+const addToCart = () => {
+    // TODO: Implement cart functionality
+    console.log("Adding to cart:", {
+        product: product.value,
+        quantity: quantity.value,
+    });
+};
+
+onMounted(async () => {
+    // Don't try to load product in visual builder
+    const isVisualBuilder = window.location.pathname.includes(
+        "/admin/visual-builder",
+    );
+    if (isVisualBuilder) {
+        // Show placeholder data in visual builder
+        product.value = {
+            title: "Przykładowy Produkt",
+            price: 99.99,
+            description:
+                "To jest opis produktu. W edytorze wizualnym wyświetlany jest przykładowy produkt.",
+            stock: 10,
+            image: null,
+        };
+        return;
+    }
+
+    // Check if product is already provided from the backend (for product detail pages)
+    if (page.props.product) {
+        product.value = page.props.product;
+        return;
+    }
+
+    // Otherwise, try to fetch from URL (fallback for standalone usage)
+    try {
+        const pathParts = window.location.pathname.split("/");
+        const slug = pathParts[pathParts.length - 1];
+
+        // Only fetch if we have a valid slug
+        if (slug && slug !== "produkt") {
+            const response = await axios.get(`/api/products/${slug}`);
+            product.value = response.data;
+        }
+    } catch (error) {
+        console.error("Failed to load product:", error);
+    }
+});
+</script>

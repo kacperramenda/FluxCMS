@@ -98,7 +98,12 @@ const saveChanges = async () => {
 
         // Determine if this is a page or post based on the current URL
         const isPost = window.location.pathname.includes("/post/");
-        const resourceType = isPost ? "post" : "page";
+        const isShopPage = window.location.pathname.includes("/shop-page/");
+        const resourceType = isShopPage
+            ? "shop-page"
+            : isPost
+              ? "post"
+              : "page";
 
         const response = await fetch(
             `/api/visual-builder/${resourceType}/${props.page.id}`,
@@ -137,6 +142,15 @@ const exitBuilder = () => {
 
 const getPreviewUrl = () => {
     const isPost = window.location.pathname.includes("/post/");
+    const isShopPage = window.location.pathname.includes("/shop-page/");
+
+    if (isShopPage) {
+        // For product page type, show with first product as example
+        if (props.page.type === "product") {
+            return `/produkt/przykladowy-produkt`;
+        }
+        return `/${props.page.slug}`;
+    }
 
     if (isPost) {
         return `/blog/${props.page.slug}`;
