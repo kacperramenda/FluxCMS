@@ -1,0 +1,208 @@
+<script setup>
+import { ref, computed } from 'vue';
+import SectionWrapper from '../SectionWrapper.vue';
+
+const props = defineProps({
+    page: Object,
+    content: Array,
+    selectedIndex: Number,
+});
+
+const emit = defineEmits(['select-block']);
+
+const scale = ref(100);
+const viewMode = ref('desktop'); // desktop, tablet, mobile
+
+const pageBlockModules = import.meta.glob("../PageBlocks/*.vue", {
+    eager: true,
+});
+
+const blockComponents = Object.entries(pageBlockModules).reduce(
+    (acc, [path, module]) => {
+        const componentName = path.split("/").pop().replace(".vue", "");
+        acc[componentName] = module.default;
+        return acc;
+    },
+    {},
+);
+
+const viewportWidths = {
+    desktop: '100%',
+    tablet: '768px',
+    mobile: '375px',
+};
+
+const handleBlockClick = (index) => {
+    emit('select-block', index);
+};
+
+const zoomIn = () => {
+    if (scale.value < 200) {
+        scale.value += 10;
+    }
+};
+
+const zoomOut = () => {
+    if (scale.value > 50) {
+        scale.value -= 10;
+    }
+};
+
+const resetZoom = () => {
+    scale.value = 100;
+};
+</script>
+
+<template>
+    <div class="flex-1 bg-gray-100 flex flex-col overflow-hidden">
+        <!-- Toolbar -->
+        <div class="bg-white border-b border-gray-200 px-4 py-2 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <!-- View Mode Selector -->
+                <div class="flex bg-gray-100 rounded-lg p-1">
+                    <button
+                        @click="viewMode = 'desktop'"
+                        :class="[
+                            'px-3 py-1.5 text-sm rounded transition-colors',
+                            viewMode === 'desktop'
+                                ? 'bg-white text-gray-900 shadow-sm'
+                                : 'text-gray-600 hover:text-gray-900'
+                        ]"
+                        title="Desktop view"
+                    >
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                        </svg>
+                    </button>
+                    <button
+                        @click="viewMode = 'tablet'"
+                        :class="[
+                            'px-3 py-1.5 text-sm rounded transition-colors',
+                            viewMode === 'tablet'
+                                ? 'bg-white text-gray-900 shadow-sm'
+                                : 'text-gray-600 hover:text-gray-900'
+                        ]"
+                        title="Tablet view"
+                    >
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                        </svg>
+                    </button>
+                    <button
+                        @click="viewMode = 'mobile'"
+                        :class="[
+                            'px-3 py-1.5 text-sm rounded transition-colors',
+                            viewMode === 'mobile'
+                                ? 'bg-white text-gray-900 shadow-sm'
+                                : 'text-gray-600 hover:text-gray-900'
+                        ]"
+                        title="Mobile view"
+                    >
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Zoom Controls -->
+            <div class="flex items-center gap-2">
+                <button
+                    @click="zoomOut"
+                    class="p-1.5 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded"
+                    title="Zoom out"
+                >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM13 10H7" />
+                    </svg>
+                </button>
+                
+                <button
+                    @click="resetZoom"
+                    class="px-2 py-1 text-xs font-medium text-gray-700 hover:bg-gray-100 rounded min-w-[3rem]"
+                >
+                    {{ scale }}%
+                </button>
+                
+                <button
+                    @click="zoomIn"
+                    class="p-1.5 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded"
+                    title="Zoom in"
+                >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Preview Area -->
+        <div class="flex-1 overflow-auto p-8">
+            <div class="mx-auto" :style="{ width: viewportWidths[viewMode] }">
+                <div
+                    class="bg-white shadow-lg mx-auto origin-top transition-all duration-200"
+                    :style="{ transform: `scale(${scale / 100})` }"
+                >
+                    <div class="flux-cms-page">
+                        <template v-for="(block, index) in content" :key="block.data?.uuid || index">
+                            <div
+                                @click="handleBlockClick(index)"
+                                :class="[
+                                    'relative cursor-pointer transition-all',
+                                    selectedIndex === index
+                                        ? 'ring-2 ring-blue-500 ring-inset'
+                                        : 'hover:ring-2 hover:ring-gray-300 hover:ring-inset'
+                                ]"
+                            >
+                                <!-- Block Label -->
+                                <div
+                                    v-if="selectedIndex === index"
+                                    class="absolute top-0 left-0 bg-blue-500 text-white text-xs px-2 py-1 rounded-br z-10"
+                                >
+                                    {{ block.data?.component_name || block.type }}
+                                </div>
+
+                                <!-- Custom Code Block -->
+                                <div
+                                    v-if="block.type === 'custom_code'"
+                                    v-html="block.data.code"
+                                ></div>
+
+                                <!-- Component Block -->
+                                <SectionWrapper
+                                    v-else-if="blockComponents[block.data?.component_name]"
+                                >
+                                    <component
+                                        :is="blockComponents[block.data.component_name]"
+                                        v-bind="block.data.fields_data"
+                                        :component-id="block.data.component_id"
+                                    />
+                                </SectionWrapper>
+
+                                <!-- Unknown Block -->
+                                <div v-else class="p-8 bg-gray-50 text-gray-500 text-center">
+                                    <svg class="mx-auto h-8 w-8 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                                    </svg>
+                                    <p class="text-sm">Component not found:</p>
+                                    <p class="text-xs text-gray-400 mt-1">
+                                        {{ block.data?.component_name || block.type }}
+                                    </p>
+                                </div>
+                            </div>
+                        </template>
+
+                        <!-- Empty State -->
+                        <div v-if="content.length === 0" class="p-16 text-center text-gray-400">
+                            <svg class="mx-auto h-16 w-16 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
+                            </svg>
+                            <p class="text-lg font-medium mb-1">Your canvas is empty</p>
+                            <p class="text-sm">Start building by adding components from the left panel</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>

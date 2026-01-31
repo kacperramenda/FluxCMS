@@ -8,6 +8,7 @@ use App\Models\Form;
 use App\Models\Post;
 use Illuminate\Http\Request;
 use App\Http\Controllers\FormSubmissionController;
+use App\Http\Controllers\VisualBuilderController;
 
 Route::get('/', function () {
     $page = Page::where('slug', null)->firstOrFail();
@@ -42,6 +43,10 @@ Route::get('/{slug}', function ($slug) {
 
 
 Route::post('/f/{handle}', [FormSubmissionController::class, 'store'])->name('forms.submit');
+
+// Visual Builder Routes
+Route::get('/admin/visual-builder/{page}', [VisualBuilderController::class, 'show'])->name('visual-builder');
+Route::post('/api/visual-builder/{page}', [VisualBuilderController::class, 'update'])->name('visual-builder.update');
 
 Route::get('/api/forms/{handle}', function ($handle) {
     $form = Form::where('handle', $handle)->firstOrFail();
