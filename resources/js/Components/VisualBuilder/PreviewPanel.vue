@@ -7,12 +7,23 @@ const props = defineProps({
     page: Object,
     content: Array,
     selectedIndex: Number,
+    isDarkMode: Boolean,
 });
 
 const emit = defineEmits(["select-block"]);
 
 const scale = ref(100);
 const viewMode = ref("desktop"); // desktop, tablet, mobile
+
+const colors = computed(() => ({
+    bg: props.isDarkMode ? '#0a0a0a' : '#f9fafb',
+    bgPanel: props.isDarkMode ? '#09090b' : '#ffffff',
+    border: props.isDarkMode ? '#27272a' : '#e5e7eb',
+    text: props.isDarkMode ? '#fafafa' : '#111827',
+    textMuted: props.isDarkMode ? '#71717a' : '#6b7280',
+    primary: props.isDarkMode ? '#3fb950' : '#16a34a',
+    hoverBg: props.isDarkMode ? '#18181b' : '#f3f4f6',
+}));
 
 const pageBlockModules = import.meta.glob("../PageBlocks/*.vue", {
     eager: true,
@@ -55,23 +66,26 @@ const resetZoom = () => {
 </script>
 
 <template>
-    <div class="flex-1 bg-gray-100 flex flex-col overflow-hidden">
+    <div class="flex-1 flex flex-col overflow-hidden" :style="{ backgroundColor: colors.bg }">
         <!-- Toolbar -->
         <div
-            class="bg-white border-b border-gray-200 px-4 py-2 flex items-center justify-between"
+            class="border-b px-4 py-2 flex items-center justify-between"
+            :style="{
+                backgroundColor: colors.bgPanel,
+                borderColor: colors.border
+            }"
         >
             <div class="flex items-center gap-2">
                 <!-- View Mode Selector -->
-                <div class="flex bg-gray-100 rounded-lg p-1">
+                <div class="flex rounded-lg p-1" :style="{ backgroundColor: colors.hoverBg }">
                     <button
                         @click="viewMode = 'desktop'"
-                        :class="[
-                            'px-3 py-1.5 text-sm rounded transition-colors',
-                            viewMode === 'desktop'
-                                ? 'bg-white text-gray-900 shadow-sm'
-                                : 'text-gray-600 hover:text-gray-900',
-                        ]"
-                        title="Desktop view"
+                        class="px-3 py-1.5 text-sm rounded transition-colors"
+                        :style="{
+                            backgroundColor: viewMode === 'desktop' ? colors.bgPanel : 'transparent',
+                            color: viewMode === 'desktop' ? colors.text : colors.textMuted
+                        }"
+                        title="Widok desktopowy"
                     >
                         <svg
                             class="w-4 h-4"
@@ -89,13 +103,12 @@ const resetZoom = () => {
                     </button>
                     <button
                         @click="viewMode = 'tablet'"
-                        :class="[
-                            'px-3 py-1.5 text-sm rounded transition-colors',
-                            viewMode === 'tablet'
-                                ? 'bg-white text-gray-900 shadow-sm'
-                                : 'text-gray-600 hover:text-gray-900',
-                        ]"
-                        title="Tablet view"
+                        class="px-3 py-1.5 text-sm rounded transition-colors"
+                        :style="{
+                            backgroundColor: viewMode === 'tablet' ? colors.bgPanel : 'transparent',
+                            color: viewMode === 'tablet' ? colors.text : colors.textMuted
+                        }"
+                        title="Widok tabletowy"
                     >
                         <svg
                             class="w-4 h-4"
@@ -113,13 +126,12 @@ const resetZoom = () => {
                     </button>
                     <button
                         @click="viewMode = 'mobile'"
-                        :class="[
-                            'px-3 py-1.5 text-sm rounded transition-colors',
-                            viewMode === 'mobile'
-                                ? 'bg-white text-gray-900 shadow-sm'
-                                : 'text-gray-600 hover:text-gray-900',
-                        ]"
-                        title="Mobile view"
+                        class="px-3 py-1.5 text-sm rounded transition-colors"
+                        :style="{
+                            backgroundColor: viewMode === 'mobile' ? colors.bgPanel : 'transparent',
+                            color: viewMode === 'mobile' ? colors.text : colors.textMuted
+                        }"
+                        title="Widok mobilny"
                     >
                         <svg
                             class="w-4 h-4"
@@ -142,8 +154,11 @@ const resetZoom = () => {
             <div class="flex items-center gap-2">
                 <button
                     @click="zoomOut"
-                    class="p-1.5 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded"
-                    title="Zoom out"
+                    class="p-1.5 rounded"
+                    :style="{ color: colors.textMuted }"
+                    @mouseenter="e => e.currentTarget.style.backgroundColor = colors.hoverBg"
+                    @mouseleave="e => e.currentTarget.style.backgroundColor = 'transparent'"
+                    title="Pomniejsz"
                 >
                     <svg
                         class="w-4 h-4"
@@ -162,15 +177,21 @@ const resetZoom = () => {
 
                 <button
                     @click="resetZoom"
-                    class="px-2 py-1 text-xs font-medium text-gray-700 hover:bg-gray-100 rounded min-w-[3rem]"
+                    class="px-2 py-1 text-xs font-medium rounded min-w-[3rem]"
+                    :style="{ color: colors.text }"
+                    @mouseenter="e => e.currentTarget.style.backgroundColor = colors.hoverBg"
+                    @mouseleave="e => e.currentTarget.style.backgroundColor = 'transparent'"
                 >
                     {{ scale }}%
                 </button>
 
                 <button
                     @click="zoomIn"
-                    class="p-1.5 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded"
-                    title="Zoom in"
+                    class="p-1.5 rounded"
+                    :style="{ color: colors.textMuted }"
+                    @mouseenter="e => e.currentTarget.style.backgroundColor = colors.hoverBg"
+                    @mouseleave="e => e.currentTarget.style.backgroundColor = 'transparent'"
+                    title="Powiększ"
                 >
                     <svg
                         class="w-4 h-4"
@@ -193,8 +214,11 @@ const resetZoom = () => {
         <div class="flex-1 overflow-auto p-8">
             <div class="mx-auto" :style="{ width: viewportWidths[viewMode] }">
                 <div
-                    class="bg-white shadow-lg mx-auto origin-top transition-all duration-200"
-                    :style="{ transform: `scale(${scale / 100})` }"
+                    class="shadow-lg mx-auto origin-top transition-all duration-200"
+                    :style="{ 
+                        transform: `scale(${scale / 100})`,
+                        backgroundColor: '#ffffff'
+                    }"
                 >
                     <div class="flux-cms-page">
                         <template
@@ -203,21 +227,22 @@ const resetZoom = () => {
                         >
                             <div
                                 @click="handleBlockClick(index)"
-                                :class="[
-                                    'relative cursor-pointer transition-all',
-                                    selectedIndex === index
-                                        ? 'ring-2 ring-blue-500 ring-inset'
-                                        : 'hover:ring-2 hover:ring-gray-300 hover:ring-inset',
-                                ]"
+                                class="relative cursor-pointer transition-all"
+                                :style="{
+                                    boxShadow: selectedIndex === index 
+                                        ? `inset 0 0 0 2px ${colors.primary}` 
+                                        : 'none'
+                                }"
+                                @mouseenter="e => { if (selectedIndex !== index) e.currentTarget.style.boxShadow = `inset 0 0 0 2px ${colors.textMuted}` }"
+                                @mouseleave="e => { if (selectedIndex !== index) e.currentTarget.style.boxShadow = 'none' }"
                             >
                                 <!-- Block Label -->
                                 <div
                                     v-if="selectedIndex === index"
-                                    class="absolute top-0 left-0 bg-blue-500 text-white text-xs px-2 py-1 rounded-br z-10"
+                                    class="absolute top-0 left-0 text-white text-xs px-2 py-1 rounded-br z-10"
+                                    :style="{ backgroundColor: colors.primary }"
                                 >
-                                    {{
-                                        block.data?.component_name || block.type
-                                    }}
+                                    {{ block.data?.component_name || block.type }}
                                 </div>
 
                                 <!-- Custom Code Block -->

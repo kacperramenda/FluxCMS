@@ -17,20 +17,20 @@ class VisualBuilderController extends Controller
 
             // Add global fields for styling
             $globalFields = [
-                ['type' => 'divider', 'label' => 'Styling & Layout'],
-                ['name' => 'is_container', 'type' => 'toggle', 'label' => 'Container', 'helperText' => 'Wrap content in a container'],
-                ['name' => 'text_color', 'type' => 'color', 'label' => 'Text Color'],
-                ['name' => 'background_color', 'type' => 'color', 'label' => 'Background Color'],
-                ['name' => 'background_image', 'type' => 'image', 'label' => 'Background Image'],
-                ['type' => 'divider', 'label' => 'Spacing'],
-                ['name' => 'paddingTop', 'type' => 'text', 'label' => 'Padding Top', 'placeholder' => 'e.g., 2rem'],
-                ['name' => 'paddingRight', 'type' => 'text', 'label' => 'Padding Right', 'placeholder' => 'e.g., 2rem'],
-                ['name' => 'paddingBottom', 'type' => 'text', 'label' => 'Padding Bottom', 'placeholder' => 'e.g., 2rem'],
-                ['name' => 'paddingLeft', 'type' => 'text', 'label' => 'Padding Left', 'placeholder' => 'e.g., 2rem'],
-                ['name' => 'marginTop', 'type' => 'text', 'label' => 'Margin Top', 'placeholder' => 'e.g., 2rem'],
-                ['name' => 'marginRight', 'type' => 'text', 'label' => 'Margin Right', 'placeholder' => 'e.g., 2rem'],
-                ['name' => 'marginBottom', 'type' => 'text', 'label' => 'Margin Bottom', 'placeholder' => 'e.g., 2rem'],
-                ['name' => 'marginLeft', 'type' => 'text', 'label' => 'Margin Left', 'placeholder' => 'e.g., 2rem'],
+                ['type' => 'divider', 'label' => 'Stylizacja i układ'],
+                ['name' => 'is_container', 'type' => 'toggle', 'label' => 'Kontener', 'helperText' => 'Opakuj zawartość w kontener'],
+                ['name' => 'text_color', 'type' => 'color', 'label' => 'Kolor tekstu'],
+                ['name' => 'background_color', 'type' => 'color', 'label' => 'Kolor tła'],
+                ['name' => 'background_image', 'type' => 'image', 'label' => 'Zdjęcie tła'],
+                ['type' => 'divider', 'label' => 'Odstępy'],
+                ['name' => 'paddingTop', 'type' => 'text', 'label' => 'Padding góra', 'placeholder' => 'np. 2rem'],
+                ['name' => 'paddingRight', 'type' => 'text', 'label' => 'Padding prawo', 'placeholder' => 'np. 2rem'],
+                ['name' => 'paddingBottom', 'type' => 'text', 'label' => 'Padding dół', 'placeholder' => 'np. 2rem'],
+                ['name' => 'paddingLeft', 'type' => 'text', 'label' => 'Padding lewo', 'placeholder' => 'np. 2rem'],
+                ['name' => 'marginTop', 'type' => 'text', 'label' => 'Margines góra', 'placeholder' => 'np. 2rem'],
+                ['name' => 'marginRight', 'type' => 'text', 'label' => 'Margines prawo', 'placeholder' => 'np. 2rem'],
+                ['name' => 'marginBottom', 'type' => 'text', 'label' => 'Margines dół', 'placeholder' => 'np. 2rem'],
+                ['name' => 'marginLeft', 'type' => 'text', 'label' => 'Margines lewo', 'placeholder' => 'np. 2rem'],
             ];
 
             return [

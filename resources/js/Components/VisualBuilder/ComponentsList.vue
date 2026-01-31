@@ -5,6 +5,7 @@ const props = defineProps({
     availableComponents: Array,
     pageContent: Array,
     selectedIndex: Number,
+    isDarkMode: Boolean,
 });
 
 const emit = defineEmits([
@@ -15,13 +16,12 @@ const emit = defineEmits([
 ]);
 
 const searchQuery = ref("");
-const activeTab = ref("blocks"); // 'blocks' or 'components'
+const activeTab = ref("blocks");
 
 const filteredComponents = computed(() => {
     if (!searchQuery.value) {
         return props.availableComponents;
     }
-
     return props.availableComponents.filter((component) =>
         component.name.toLowerCase().includes(searchQuery.value.toLowerCase()),
     );
@@ -29,7 +29,6 @@ const filteredComponents = computed(() => {
 
 const groupedComponents = computed(() => {
     const groups = {};
-
     filteredComponents.value.forEach((component) => {
         const category = component.category || "Other";
         if (!groups[category]) {
@@ -37,7 +36,6 @@ const groupedComponents = computed(() => {
         }
         groups[category].push(component);
     });
-
     return groups;
 });
 
@@ -51,7 +49,7 @@ const handleSelectBlock = (index) => {
 
 const handleDeleteBlock = (index, event) => {
     event.stopPropagation();
-    if (confirm("Are you sure you want to delete this block?")) {
+    if (confirm("Czy na pewno chcesz usunąć ten blok?")) {
         emit("delete-block", index);
     }
 };
@@ -71,67 +69,87 @@ const handleMoveDown = (index, event) => {
 };
 
 const getComponentName = (block) => {
-    if (block.type === "component") {
-        return block.data.component_name || "Component";
+    if (block.type === "component" && block.data?.component_id) {
+        // Find the component in availableComponents to get the Polish name
+        const component = props.availableComponents?.find(
+            c => c.id === block.data.component_id
+        );
+        return component?.name || block.data.component_name || "Component";
     }
     return block.type;
 };
+
+// Color constants based on Filament Green theme
+const colors = computed(() => ({
+    bg: props.isDarkMode ? '#09090b' : '#ffffff',
+    border: props.isDarkMode ? '#27272a' : '#e5e7eb',
+    text: props.isDarkMode ? '#fafafa' : '#111827',
+    textMuted: props.isDarkMode ? '#71717a' : '#6b7280',
+    textLight: props.isDarkMode ? '#52525b' : '#9ca3af',
+    primary: props.isDarkMode ? '#3fb950' : '#16a34a',
+    primaryHover: props.isDarkMode ? '#4ade80' : '#15803d',
+    primaryBg: props.isDarkMode ? '#14532d' : '#dcfce7',
+    hoverBg: props.isDarkMode ? '#18181b' : '#f9fafb',
+    selectedBg: props.isDarkMode ? '#0f1e13' : '#dcfce7',
+    selectedBorder: props.isDarkMode ? '#16a34a' : '#16a34a',
+}));
 </script>
 
 <template>
-    <div class="w-80 bg-white border-r border-gray-200 flex flex-col">
+    <div 
+        class="w-80 border-r flex flex-col"
+        :style="{
+            backgroundColor: colors.bg,
+            borderColor: colors.border
+        }"
+    >
         <!-- Tabs -->
-        <div class="flex border-b border-gray-200">
+        <div 
+            class="flex border-b"
+            :style="{ borderColor: colors.border }"
+        >
             <button
                 @click="activeTab = 'blocks'"
-                :class="[
-                    'flex-1 px-4 py-3 text-sm font-medium transition-colors',
-                    activeTab === 'blocks'
-                        ? 'text-blue-600 border-b-2 border-blue-600'
-                        : 'text-gray-500 hover:text-gray-700',
-                ]"
+                class="flex-1 px-4 py-3 text-sm font-medium transition-colors border-b-2"
+                :style="{
+                    color: activeTab === 'blocks' ? colors.primary : colors.textMuted,
+                    borderColor: activeTab === 'blocks' ? colors.primary : 'transparent'
+                }"
             >
-                Page Blocks
+                Bloki strony
             </button>
             <button
                 @click="activeTab = 'components'"
-                :class="[
-                    'flex-1 px-4 py-3 text-sm font-medium transition-colors',
-                    activeTab === 'components'
-                        ? 'text-blue-600 border-b-2 border-blue-600'
-                        : 'text-gray-500 hover:text-gray-700',
-                ]"
+                class="flex-1 px-4 py-3 text-sm font-medium transition-colors border-b-2"
+                :style="{
+                    color: activeTab === 'components' ? colors.primary : colors.textMuted,
+                    borderColor: activeTab === 'components' ? colors.primary : 'transparent'
+                }"
             >
-                Add Components
+                Dodaj komponenty
             </button>
         </div>
 
         <!-- Page Blocks Tab -->
         <div v-show="activeTab === 'blocks'" class="flex-1 overflow-y-auto">
             <div class="p-4">
-                <h3 class="text-sm font-semibold text-gray-700 mb-3">
-                    Page Structure
+                <h3 
+                    class="text-sm font-semibold mb-3"
+                    :style="{ color: colors.text }"
+                >
+                    Struktura strony
                 </h3>
 
                 <div
                     v-if="pageContent.length === 0"
-                    class="text-center py-8 text-gray-400"
+                    class="text-center py-8"
+                    :style="{ color: colors.textLight }"
                 >
-                    <svg
-                        class="mx-auto h-12 w-12 mb-2"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                    >
-                        <path
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            stroke-width="2"
-                            d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"
-                        />
+                    <svg class="mx-auto h-12 w-12 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"/>
                     </svg>
-                    <p class="text-sm">No blocks yet</p>
-                    <p class="text-xs mt-1">Add components to get started</p>
+                    <p class="text-sm">Brak bloków</p>
+                    <p class="text-xs mt-1">Dodaj komponenty aby zacząć</p>
                 </div>
 
                 <div class="space-y-2">
@@ -139,88 +157,57 @@ const getComponentName = (block) => {
                         v-for="(block, index) in pageContent"
                         :key="block.data?.uuid || index"
                         @click="handleSelectBlock(index)"
-                        :class="[
-                            'group relative p-3 rounded-lg border cursor-pointer transition-all',
-                            selectedIndex === index
-                                ? 'bg-blue-50 border-blue-500 shadow-sm'
-                                : 'bg-white border-gray-200 hover:border-gray-300 hover:shadow-sm',
-                        ]"
+                        class="group relative p-3 rounded-lg border cursor-pointer transition-all"
+                        :style="{
+                            backgroundColor: selectedIndex === index ? colors.selectedBg : colors.bg,
+                            borderColor: selectedIndex === index ? colors.selectedBorder : colors.border
+                        }"
+                        @mouseenter="e => { if (selectedIndex !== index) e.currentTarget.style.backgroundColor = colors.hoverBg }"
+                        @mouseleave="e => { if (selectedIndex !== index) e.currentTarget.style.backgroundColor = colors.bg }"
                     >
                         <div class="flex items-start justify-between">
                             <div class="flex-1 min-w-0">
-                                <p
-                                    class="text-sm font-medium text-gray-900 truncate"
-                                >
+                                <p class="text-sm font-medium truncate" :style="{ color: colors.text }">
                                     {{ getComponentName(block) }}
                                 </p>
-                                <p class="text-xs text-gray-500 mt-0.5">
-                                    Block {{ index + 1 }}
+                                <p class="text-xs mt-0.5" :style="{ color: colors.textMuted }">
+                                    Blok {{ index + 1 }}
                                 </p>
                             </div>
 
                             <div class="flex items-center gap-1 ml-2">
-                                <!-- Move Up -->
                                 <button
                                     @click="handleMoveUp(index, $event)"
                                     :disabled="index === 0"
-                                    class="p-1 text-gray-400 hover:text-gray-600 disabled:opacity-30 disabled:cursor-not-allowed"
-                                    title="Move up"
+                                    class="p-1 disabled:opacity-30 disabled:cursor-not-allowed"
+                                    :style="{ color: colors.textMuted }"
+                                    title="Przenieś w górę"
                                 >
-                                    <svg
-                                        class="w-4 h-4"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        viewBox="0 0 24 24"
-                                    >
-                                        <path
-                                            stroke-linecap="round"
-                                            stroke-linejoin="round"
-                                            stroke-width="2"
-                                            d="M5 15l7-7 7 7"
-                                        />
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"/>
                                     </svg>
                                 </button>
 
-                                <!-- Move Down -->
                                 <button
                                     @click="handleMoveDown(index, $event)"
                                     :disabled="index === pageContent.length - 1"
-                                    class="p-1 text-gray-400 hover:text-gray-600 disabled:opacity-30 disabled:cursor-not-allowed"
-                                    title="Move down"
+                                    class="p-1 disabled:opacity-30 disabled:cursor-not-allowed"
+                                    :style="{ color: colors.textMuted }"
+                                    title="Przenieś w dół"
                                 >
-                                    <svg
-                                        class="w-4 h-4"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        viewBox="0 0 24 24"
-                                    >
-                                        <path
-                                            stroke-linecap="round"
-                                            stroke-linejoin="round"
-                                            stroke-width="2"
-                                            d="M19 9l-7 7-7-7"
-                                        />
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
                                     </svg>
                                 </button>
 
-                                <!-- Delete -->
                                 <button
                                     @click="handleDeleteBlock(index, $event)"
-                                    class="p-1 text-gray-400 hover:text-red-600"
-                                    title="Delete"
+                                    class="p-1"
+                                    :style="{ color: colors.textMuted }"
+                                    title="Usuń"
                                 >
-                                    <svg
-                                        class="w-4 h-4"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        viewBox="0 0 24 24"
-                                    >
-                                        <path
-                                            stroke-linecap="round"
-                                            stroke-linejoin="round"
-                                            stroke-width="2"
-                                            d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-                                        />
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
                                     </svg>
                                 </button>
                             </div>
@@ -231,30 +218,25 @@ const getComponentName = (block) => {
         </div>
 
         <!-- Add Components Tab -->
-        <div
-            v-show="activeTab === 'components'"
-            class="flex-1 flex flex-col overflow-hidden"
-        >
-            <!-- Search -->
-            <div class="p-4 border-b border-gray-200">
+        <div v-show="activeTab === 'components'" class="flex-1 flex flex-col overflow-hidden">
+            <div class="p-4 border-b" :style="{ borderColor: colors.border }">
                 <input
                     v-model="searchQuery"
                     type="text"
-                    placeholder="Search components..."
-                    class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    placeholder="Szukaj komponentów..."
+                    class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2"
+                    :style="{
+                        backgroundColor: colors.bg,
+                        borderColor: colors.border,
+                        color: colors.text,
+                        '::placeholder': { color: colors.textMuted }
+                    }"
                 />
             </div>
 
-            <!-- Components List -->
             <div class="flex-1 overflow-y-auto p-4">
-                <div
-                    v-for="(components, category) in groupedComponents"
-                    :key="category"
-                    class="mb-6 last:mb-0"
-                >
-                    <h4
-                        class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2"
-                    >
+                <div v-for="(components, category) in groupedComponents" :key="category" class="mb-6 last:mb-0">
+                    <h4 class="text-xs font-semibold uppercase tracking-wider mb-2" :style="{ color: colors.textMuted }">
                         {{ category }}
                     </h4>
 
@@ -263,33 +245,28 @@ const getComponentName = (block) => {
                             v-for="component in components"
                             :key="component.id"
                             @click="handleAddComponent(component)"
-                            class="w-full text-left p-3 bg-white border border-gray-200 rounded-lg hover:border-blue-500 hover:shadow-sm transition-all group"
+                            class="w-full text-left p-3 border rounded-lg transition-all group"
+                            :style="{
+                                backgroundColor: colors.bg,
+                                borderColor: colors.border
+                            }"
+                            @mouseenter="e => { e.currentTarget.style.borderColor = colors.primary; e.currentTarget.style.backgroundColor = colors.hoverBg }"
+                            @mouseleave="e => { e.currentTarget.style.borderColor = colors.border; e.currentTarget.style.backgroundColor = colors.bg }"
                         >
                             <div class="flex items-center gap-3">
                                 <div
-                                    class="flex-shrink-0 w-10 h-10 bg-blue-50 rounded-lg flex items-center justify-center group-hover:bg-blue-100 transition-colors"
+                                    class="flex-shrink-0 w-10 h-10 rounded-lg flex items-center justify-center transition-colors"
+                                    :style="{ backgroundColor: colors.primaryBg }"
                                 >
-                                    <svg
-                                        class="w-6 h-6 text-blue-600"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        viewBox="0 0 24 24"
-                                    >
-                                        <path
-                                            stroke-linecap="round"
-                                            stroke-linejoin="round"
-                                            stroke-width="2"
-                                            d="M12 6v6m0 0v6m0-6h6m-6 0H6"
-                                        />
+                                    <svg class="w-6 h-6" :style="{ color: colors.primary }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
                                     </svg>
                                 </div>
                                 <div class="flex-1 min-w-0">
-                                    <p
-                                        class="text-sm font-medium text-gray-900"
-                                    >
+                                    <p class="text-sm font-medium" :style="{ color: colors.text }">
                                         {{ component.name }}
                                     </p>
-                                    <p class="text-xs text-gray-500 truncate">
+                                    <p class="text-xs truncate" :style="{ color: colors.textMuted }">
                                         {{ component.component_name }}
                                     </p>
                                 </div>
