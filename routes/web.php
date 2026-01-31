@@ -45,8 +45,10 @@ Route::get('/{slug}', function ($slug) {
 Route::post('/f/{handle}', [FormSubmissionController::class, 'store'])->name('forms.submit');
 
 // Visual Builder Routes
-Route::get('/admin/visual-builder/{page}', [VisualBuilderController::class, 'show'])->name('visual-builder');
-Route::post('/api/visual-builder/{page}', [VisualBuilderController::class, 'update'])->name('visual-builder.update');
+Route::get('/admin/visual-builder/page/{page}', [VisualBuilderController::class, 'show'])->name('visual-builder.page');
+Route::post('/api/visual-builder/page/{page}', [VisualBuilderController::class, 'update'])->name('visual-builder.page.update');
+Route::get('/admin/visual-builder/post/{post}', [VisualBuilderController::class, 'showPost'])->name('visual-builder.post');
+Route::post('/api/visual-builder/post/{post}', [VisualBuilderController::class, 'updatePost'])->name('visual-builder.post.update');
 Route::post('/api/upload-file', [VisualBuilderController::class, 'uploadFile'])->name('visual-builder.upload');
 
 Route::get('/api/forms/{handle}', function ($handle) {

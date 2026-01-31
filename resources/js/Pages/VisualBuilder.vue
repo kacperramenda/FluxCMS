@@ -96,7 +96,11 @@ const saveChanges = async () => {
             .querySelector('meta[name="csrf-token"]')
             ?.getAttribute("content");
 
-        const response = await fetch(`/api/visual-builder/${props.page.id}`, {
+        // Determine if this is a page or post based on the current URL
+        const isPost = window.location.pathname.includes('/post/');
+        const resourceType = isPost ? 'post' : 'page';
+        
+        const response = await fetch(`/api/visual-builder/${resourceType}/${props.page.id}`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
@@ -126,6 +130,16 @@ const saveChanges = async () => {
 
 const exitBuilder = () => {
     window.close();
+};
+
+const getPreviewUrl = () => {
+    const isPost = window.location.pathname.includes('/post/');
+    
+    if (isPost) {
+        return `/blog/${props.page.slug}`;
+    }
+    
+    return props.page.slug ? `/${props.page.slug}` : '/';
 };
 </script>
 
@@ -174,7 +188,7 @@ const exitBuilder = () => {
 
             <div class="flex items-center gap-3">
                 <a
-                    :href="page.slug ? `/${page.slug}` : '/'"
+                    :href="getPreviewUrl()"
                     target="_blank"
                     class="px-4 py-2 rounded-lg transition-colors flex items-center gap-2"
                     :style="{

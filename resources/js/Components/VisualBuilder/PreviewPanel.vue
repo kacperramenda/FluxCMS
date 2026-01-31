@@ -379,11 +379,11 @@ const resetZoom = () => {
                                 />
                             </svg>
                             <p class="text-lg font-medium mb-1">
-                                Your canvas is empty
+                                Strona jest pusta
                             </p>
                             <p class="text-sm">
-                                Start building by adding components from the
-                                left panel
+                                Dodaj bloku w panelu edycji, aby zacząć budować
+                                swoją stronę.
                             </p>
                         </div>
                     </div>
