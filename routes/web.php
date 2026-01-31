@@ -47,6 +47,7 @@ Route::post('/f/{handle}', [FormSubmissionController::class, 'store'])->name('fo
 // Visual Builder Routes
 Route::get('/admin/visual-builder/{page}', [VisualBuilderController::class, 'show'])->name('visual-builder');
 Route::post('/api/visual-builder/{page}', [VisualBuilderController::class, 'update'])->name('visual-builder.update');
+Route::post('/api/upload-file', [VisualBuilderController::class, 'uploadFile'])->name('visual-builder.upload');
 
 Route::get('/api/forms/{handle}', function ($handle) {
     $form = Form::where('handle', $handle)->firstOrFail();

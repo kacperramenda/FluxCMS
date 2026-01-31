@@ -2,6 +2,7 @@
 import { Head } from "@inertiajs/vue3";
 import MainLayout from "@/Layouts/MainLayout.vue";
 import SectionWrapper from "../Components/SectionWrapper.vue";
+import BlockWrapper from "../Components/BlockWrapper.vue";
 
 const props = defineProps({
     page: Object,
@@ -34,15 +35,18 @@ defineOptions({ layout: MainLayout });
                 v-html="block.data.code"
             ></div>
 
-            <SectionWrapper
+            <BlockWrapper
                 v-else-if="blockComponents[block.data.component_name]"
+                :block-data="block"
             >
-                <component
-                    :is="blockComponents[block.data.component_name]"
-                    v-bind="block.data.fields_data"
-                    :component-id="block.data.component_id"
-                />
-            </SectionWrapper>
+                <SectionWrapper>
+                    <component
+                        :is="blockComponents[block.data.component_name]"
+                        v-bind="block.data.fields_data"
+                        :component-id="block.data.component_id"
+                    />
+                </SectionWrapper>
+            </BlockWrapper>
 
             <div v-else class="p-4 bg-zinc-100 text-zinc-500 text-sm italic">
                 Brak komponentu dla typu:

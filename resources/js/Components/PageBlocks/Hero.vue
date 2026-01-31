@@ -3,17 +3,17 @@ import { Link } from "@inertiajs/vue3";
 import { computed } from "vue";
 
 const props = defineProps({
-    label: String,
-    title: String,
-    subtitle: String,
-    ctaText: String,
-    ctaLink: String,
-    ctaSecondaryText: String,
-    ctaSecondaryLink: String,
-    textColor: { type: String, default: "#ffffff" },
-    backgroundImage: String, // type: image
-    overlayOpacity: { type: String, default: "0.5" },
-    alignment: { type: String, default: "left" },
+    label: String, // name: Etykieta
+    title: String, // name: Tytuł
+    subtitle: String, // name: Podtytuł | type: textarea
+    ctaText: String, // name: Tekst przycisku
+    ctaLink: String, // name: Link przycisku
+    ctaSecondaryText: String, // name: Tekst drugiego przycisku
+    ctaSecondaryLink: String, // name: Link drugiego przycisku
+    textColor: { type: String, default: "#ffffff" }, // type: color | name: Kolor tekstu
+    backgroundImage: String, // type: image | name: Zdjęcie tła
+    overlayOpacity: { type: String, default: "0.5" }, // name: Przezroczystość nakładki
+    alignment: { type: String, default: "left" }, // name: Wyrównanie
 });
 
 const sectionStyle = computed(() => ({

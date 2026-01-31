@@ -1,8 +1,12 @@
+<!-- 
+component_name: "Sekcja"
+category: "content"
+-->
 <script setup>
 const props = defineProps({
-    title: String,
-    subtitle: String,
-    content: String,
+    title: String, // name: Tytuł
+    subtitle: String, // name: Podtytuł
+    content: String, // type: rich_text | name: Treść
 });
 </script>
 

@@ -7,21 +7,21 @@ A powerful visual page builder for FluxCMS inspired by Elementor and Gutenberg.
 ### Three-Panel Layout
 
 1. **Left Sidebar - Components Panel**
-   - Browse and search available components
-   - View current page structure
-   - Drag to reorder blocks
-   - Quick add/delete actions
+    - Browse and search available components
+    - View current page structure
+    - Drag to reorder blocks
+    - Quick add/delete actions
 
 2. **Center Panel - Live Preview**
-   - Real-time preview of your page
-   - Responsive viewport switching (Desktop, Tablet, Mobile)
-   - Zoom controls (50% - 200%)
-   - Click to select blocks
+    - Real-time preview of your page
+    - Responsive viewport switching (Desktop, Tablet, Mobile)
+    - Zoom controls (50% - 200%)
+    - Click to select blocks
 
 3. **Right Sidebar - Properties Editor**
-   - Edit selected block properties
-   - Auto-save functionality
-   - Dynamic form fields based on component schema
+    - Edit selected block properties
+    - Auto-save functionality
+    - Dynamic form fields based on component schema
 
 ## How to Use
 
@@ -42,14 +42,17 @@ A powerful visual page builder for FluxCMS inspired by Elementor and Gutenberg.
 ### Managing Blocks
 
 **Select a Block:**
+
 - Click on any block in the preview area
 - Or click on it in the "Page Blocks" list
 
 **Reorder Blocks:**
+
 - Use the up/down arrow buttons in the blocks list
 - Or drag and drop (if implemented)
 
 **Delete a Block:**
+
 - Click the trash icon next to the block
 - Confirm deletion in the dialog
 
@@ -63,6 +66,7 @@ A powerful visual page builder for FluxCMS inspired by Elementor and Gutenberg.
 ### Responsive Preview
 
 Switch between device views using the toolbar:
+
 - **Desktop** - Full width
 - **Tablet** - 768px width
 - **Mobile** - 375px width
@@ -70,6 +74,7 @@ Switch between device views using the toolbar:
 ### Zoom Controls
 
 Adjust the preview scale for better visibility:
+
 - Zoom In: Click the + button
 - Zoom Out: Click the - button
 - Reset: Click the percentage display

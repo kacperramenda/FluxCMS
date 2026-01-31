@@ -1,14 +1,18 @@
+<!-- 
+component_name: "Sekcja ze zdjęciem"
+category: "content"
+-->
 <script setup>
 import { computed } from "vue";
-import { Link } from '@inertiajs/vue3';
+import { Link } from "@inertiajs/vue3";
 
 const props = defineProps({
-    title: String,
-    subtitle: String,
-    content: String, // type: rich_text
-    img: String, // type: image
-    ctaLink: String,
-    ctaText: String,
+    title: String, // name: Tytuł
+    subtitle: String, // name: Podtytuł
+    content: String, // type: rich_text | name: Treść
+    img: String, // type: image | name: Zdjęcie
+    ctaLink: String, // name: Link przycisku
+    ctaText: String, // name: Tekst przycisku
 });
 
 const imageUrl = computed(() => {

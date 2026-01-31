@@ -1,8 +1,12 @@
+<!-- 
+component_name: "Formularz kontaktowy"
+category: "forms"
+-->
 <script setup>
 import AppForm from "@/Components/Forms/AppForm.vue";
 
 const props = defineProps({
-    handle: String,
+    handle: String, // name: Uchwyt formularza
 });
 </script>
 
