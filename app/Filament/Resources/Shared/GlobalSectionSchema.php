@@ -30,12 +30,30 @@ class GlobalSectionSchema
                                 ->helperText('Treść zostanie umieszczona w kontenerze o stałej szerokości.')
                                 ->default(true),
 
+                            TextInput::make('maxWidth')
+                                ->label('Maks. szerokość')
+                                ->placeholder('np. 1200px'),
+
                             ColorPicker::make('text_color')
                                 ->label('Kolor tekstu')
                                 ->default('#000000'),
 
                             ColorPicker::make('background_color')
                                 ->label('Kolor tła'),
+
+                            TextInput::make('borderRadius')
+                                ->label('Zaokrąglenie rogów')
+                                ->placeholder('np. 8px'),
+
+                            \Filament\Forms\Components\Select::make('shadow')
+                                ->label('Cień')
+                                ->options([
+                                    '' => 'Brak',
+                                    'shadow-sm' => 'Mały',
+                                    'shadow-md' => 'Średni',
+                                    'shadow-lg' => 'Duży',
+                                    'shadow-xl' => 'Bardzo duży',
+                                ]),
                         ]),
 
                         FileUpload::make('background_image')

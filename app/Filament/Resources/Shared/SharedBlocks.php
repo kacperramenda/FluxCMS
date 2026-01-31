@@ -81,12 +81,14 @@ class SharedBlocks
 
                             $fields = FilamentDynamicFactory::build($component->fields_definition);
 
-                            return [
-                                Grid::make(2) // Ustawiamy 2 kolumny
-                                    ->schema($fields)
-                            ];
+                            return array_merge(
+                                [
+                                    Grid::make(2) // Ustawiamy 2 kolumny
+                                        ->schema($fields)
+                                ],
+                                GlobalSectionSchema::get()
+                            );
                         }),
-                    ...GlobalSectionSchema::get(),
                 ]),
 
             Block::make('custom_code')

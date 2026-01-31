@@ -29,6 +29,9 @@ const sectionStyle = computed(() => {
     // Max width
     if (fieldsData.maxWidth) style.maxWidth = fieldsData.maxWidth;
 
+    // Border radius
+    if (fieldsData.borderRadius) style.borderRadius = fieldsData.borderRadius;
+
     // Colors
     if (fieldsData.text_color) style.color = fieldsData.text_color;
     if (fieldsData.background_color)
@@ -58,11 +61,23 @@ const containerClass = computed(() => {
     return isContainer ? "container mx-auto px-4 sm:px-6 lg:px-8" : "w-full";
 });
 
+const sectionClass = computed(() => {
+    const data = props.blockData || {};
+    const fieldsData = data.fields_data || {};
+    const classes = ["relative"];
+    
+    if (fieldsData.shadow) {
+        classes.push(fieldsData.shadow);
+    }
+    
+    return classes.join(" ");
+});
+
 console.log(props.blockData);
 </script>
 
 <template>
-    <section :style="sectionStyle" class="relative">
+    <section :style="sectionStyle" :class="sectionClass">
         <div :class="containerClass">
             <slot />
         </div>
