@@ -53,21 +53,27 @@
                         </span>
                     </div>
 
-                    <div class="flex gap-4">
-                        <input
-                            type="number"
-                            v-model="quantity"
-                            min="1"
-                            :max="product.stock"
-                            class="w-20 px-4 py-2 border border-gray-300 rounded-lg"
-                        />
-                        <button
-                            @click="addToCart"
-                            :disabled="product.stock === 0"
-                            class="flex-1 bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 disabled:bg-gray-400 disabled:cursor-not-allowed font-semibold"
-                        >
-                            Dodaj do koszyka
-                        </button>
+                    <div class="mb-4">
+                        <div v-if="showSuccess" class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-4">
+                            ✓ Produkt dodany do koszyka!
+                        </div>
+                        
+                        <div class="flex gap-4">
+                            <input
+                                type="number"
+                                v-model="quantity"
+                                min="1"
+                                :max="product.stock"
+                                class="w-20 px-4 py-2 border border-gray-300 rounded-lg"
+                            />
+                            <button
+                                @click="addToCart"
+                                :disabled="product.stock === 0"
+                                class="flex-1 bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 disabled:bg-gray-400 disabled:cursor-not-allowed font-semibold"
+                            >
+                                Dodaj do koszyka
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -83,6 +89,7 @@
 import { ref, onMounted } from "vue";
 import { usePage } from "@inertiajs/vue3";
 import axios from "axios";
+import { useCart } from "@/composables/useCart";
 
 const props = defineProps({
     data: {
@@ -96,13 +103,24 @@ const product = ref(null);
 const quantity = ref(1);
 const loading = ref(true);
 const error = ref(null);
+const showSuccess = ref(false);
+
+const { addToCart: addProductToCart } = useCart();
 
 const addToCart = () => {
-    // TODO: Implement cart functionality
-    console.log("Adding to cart:", {
-        product: product.value,
-        quantity: quantity.value,
-    });
+    if (!product.value) return;
+    
+    const success = addProductToCart(product.value, parseInt(quantity.value));
+    
+    if (success) {
+        showSuccess.value = true;
+        setTimeout(() => {
+            showSuccess.value = false;
+        }, 3000);
+        
+        // Reset quantity to 1 after adding
+        quantity.value = 1;
+    }
 };
 
 onMounted(async () => {

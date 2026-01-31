@@ -97,7 +97,7 @@
 </template>
 
 <script setup>
-import { ref, computed } from "vue";
+import { useCart } from "@/composables/useCart";
 
 const props = defineProps({
     data: {
@@ -106,32 +106,23 @@ const props = defineProps({
     },
 });
 
-// TODO: Replace with actual cart state management (Pinia/Vuex)
-const cartItems = ref([
-    // Example data
-    // { id: 1, title: 'Product 1', price: 99.99, quantity: 2, image: '/images/product1.jpg' }
-]);
-
-const totalPrice = computed(() => {
-    return cartItems.value
-        .reduce((sum, item) => sum + item.price * item.quantity, 0)
-        .toFixed(2);
-});
+const { 
+    cartItems, 
+    totalPrice, 
+    increaseQuantity: increase, 
+    decreaseQuantity: decrease, 
+    removeFromCart 
+} = useCart();
 
 const increaseQuantity = (item) => {
-    item.quantity++;
+    increase(item.id);
 };
 
 const decreaseQuantity = (item) => {
-    if (item.quantity > 1) {
-        item.quantity--;
-    }
+    decrease(item.id);
 };
 
 const removeItem = (item) => {
-    const index = cartItems.value.findIndex((i) => i.id === item.id);
-    if (index > -1) {
-        cartItems.value.splice(index, 1);
-    }
+    removeFromCart(item.id);
 };
 </script>
