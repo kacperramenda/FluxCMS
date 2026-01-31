@@ -6,6 +6,11 @@ const props = defineProps({
     pageContent: Array,
     selectedIndex: Number,
     isDarkMode: Boolean,
+    template: {
+        type: Object,
+        default: () => ({ name: "", locked: false, locked_sections: [] }),
+    },
+    isBlockLocked: Function,
 });
 
 const emit = defineEmits([
@@ -175,54 +180,206 @@ const colors = computed(() => ({
                         :key="block.data?.uuid || index"
                         @click="handleSelectBlock(index)"
                         class="group relative p-3 rounded-lg border cursor-pointer transition-all"
+                        :class="{
+                            'ring-2 ring-yellow-500/20':
+                                isBlockLocked && isBlockLocked(index),
+                            'ring-2 ring-blue-500/20':
+                                block?.data?.component_name === 'PageContent',
+                        }"
                         :style="{
                             backgroundColor:
                                 selectedIndex === index
                                     ? colors.selectedBg
-                                    : colors.bg,
+                                    : isBlockLocked && isBlockLocked(index)
+                                      ? isDarkMode
+                                          ? 'rgba(234, 179, 8, 0.05)'
+                                          : 'rgba(234, 179, 8, 0.03)'
+                                      : block?.data?.component_name ===
+                                          'PageContent'
+                                        ? isDarkMode
+                                            ? 'rgba(59, 130, 246, 0.05)'
+                                            : 'rgba(59, 130, 246, 0.03)'
+                                        : colors.bg,
                             borderColor:
                                 selectedIndex === index
                                     ? colors.selectedBorder
-                                    : colors.border,
+                                    : isBlockLocked && isBlockLocked(index)
+                                      ? 'rgba(234, 179, 8, 0.3)'
+                                      : block?.data?.component_name ===
+                                          'PageContent'
+                                        ? 'rgba(59, 130, 246, 0.3)'
+                                        : colors.border,
                         }"
                         @mouseenter="
                             (e) => {
-                                if (selectedIndex !== index)
+                                if (selectedIndex !== index) {
+                                    const isLocked =
+                                        isBlockLocked && isBlockLocked(index);
+                                    const isContent =
+                                        block?.data?.component_name ===
+                                        'PageContent';
                                     e.currentTarget.style.backgroundColor =
-                                        colors.hoverBg;
+                                        isLocked
+                                            ? isDarkMode
+                                                ? 'rgba(234, 179, 8, 0.08)'
+                                                : 'rgba(234, 179, 8, 0.06)'
+                                            : isContent
+                                              ? isDarkMode
+                                                  ? 'rgba(59, 130, 246, 0.08)'
+                                                  : 'rgba(59, 130, 246, 0.06)'
+                                              : colors.hoverBg;
+                                }
                             }
                         "
                         @mouseleave="
                             (e) => {
-                                if (selectedIndex !== index)
+                                if (selectedIndex !== index) {
+                                    const isLocked =
+                                        isBlockLocked && isBlockLocked(index);
+                                    const isContent =
+                                        block?.data?.component_name ===
+                                        'PageContent';
                                     e.currentTarget.style.backgroundColor =
-                                        colors.bg;
+                                        isLocked
+                                            ? isDarkMode
+                                                ? 'rgba(234, 179, 8, 0.05)'
+                                                : 'rgba(234, 179, 8, 0.03)'
+                                            : isContent
+                                              ? isDarkMode
+                                                  ? 'rgba(59, 130, 246, 0.05)'
+                                                  : 'rgba(59, 130, 246, 0.03)'
+                                              : colors.bg;
+                                }
                             }
                         "
                     >
                         <div class="flex items-start justify-between">
                             <div class="flex-1 min-w-0">
-                                <p
-                                    class="text-sm font-medium truncate"
-                                    :style="{ color: colors.text }"
-                                >
-                                    {{ getComponentName(block) }}
-                                </p>
+                                <div class="flex items-center gap-2">
+                                    <!-- Component Name -->
+                                    <p
+                                        class="text-sm font-medium truncate"
+                                        :style="{ color: colors.text }"
+                                    >
+                                        {{ getComponentName(block) }}
+                                    </p>
+
+                                    <!-- Locked Block Badge -->
+                                    <span
+                                        v-if="
+                                            isBlockLocked &&
+                                            isBlockLocked(index)
+                                        "
+                                        class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium"
+                                        style="
+                                            background-color: rgba(
+                                                234,
+                                                179,
+                                                8,
+                                                0.1
+                                            );
+                                            color: #eab308;
+                                            border: 1px solid
+                                                rgba(234, 179, 8, 0.3);
+                                        "
+                                        title="Sekcja zablokowana szablonem - nie można usunąć ani przesunąć"
+                                    >
+                                        <svg
+                                            class="w-3 h-3"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            viewBox="0 0 24 24"
+                                        >
+                                            <path
+                                                stroke-linecap="round"
+                                                stroke-linejoin="round"
+                                                stroke-width="2"
+                                                d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+                                            />
+                                        </svg>
+                                        <span class="hidden sm:inline"
+                                            >Szablon</span
+                                        >
+                                    </span>
+
+                                    <!-- PageContent Badge -->
+                                    <span
+                                        v-if="
+                                            block?.data?.component_name ===
+                                            'PageContent'
+                                        "
+                                        class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium"
+                                        style="
+                                            background-color: rgba(
+                                                59,
+                                                130,
+                                                246,
+                                                0.1
+                                            );
+                                            color: #3b82f6;
+                                            border: 1px solid
+                                                rgba(59, 130, 246, 0.3);
+                                        "
+                                        title="Obszar treści - dodawaj komponenty tutaj"
+                                    >
+                                        <svg
+                                            class="w-3 h-3"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            viewBox="0 0 24 24"
+                                        >
+                                            <path
+                                                stroke-linecap="round"
+                                                stroke-linejoin="round"
+                                                stroke-width="2"
+                                                d="M12 6v6m0 0v6m0-6h6m-6 0H6"
+                                            />
+                                        </svg>
+                                        <span class="hidden sm:inline"
+                                            >Wstaw tutaj</span
+                                        >
+                                    </span>
+                                </div>
                                 <p
                                     class="text-xs mt-0.5"
                                     :style="{ color: colors.textMuted }"
                                 >
                                     Blok {{ index + 1 }}
+                                    <span
+                                        v-if="
+                                            isBlockLocked &&
+                                            isBlockLocked(index)
+                                        "
+                                        class="ml-1"
+                                        style="color: #eab308"
+                                        >• Zablokowany</span
+                                    >
+                                    <span
+                                        v-else-if="
+                                            block?.data?.component_name ===
+                                            'PageContent'
+                                        "
+                                        class="ml-1"
+                                        style="color: #3b82f6"
+                                        >• Obszar wstawiania</span
+                                    >
                                 </p>
                             </div>
 
                             <div class="flex items-center gap-1 ml-2">
                                 <button
                                     @click="handleMoveUp(index, $event)"
-                                    :disabled="index === 0"
+                                    :disabled="
+                                        index === 0 ||
+                                        (isBlockLocked && isBlockLocked(index))
+                                    "
                                     class="p-1 disabled:opacity-30 disabled:cursor-not-allowed"
                                     :style="{ color: colors.textMuted }"
-                                    title="Przenieś w górę"
+                                    :title="
+                                        isBlockLocked && isBlockLocked(index)
+                                            ? 'Sekcja zablokowana'
+                                            : 'Przenieś w górę'
+                                    "
                                 >
                                     <svg
                                         class="w-4 h-4"
@@ -241,10 +398,17 @@ const colors = computed(() => ({
 
                                 <button
                                     @click="handleMoveDown(index, $event)"
-                                    :disabled="index === pageContent.length - 1"
+                                    :disabled="
+                                        index === pageContent.length - 1 ||
+                                        (isBlockLocked && isBlockLocked(index))
+                                    "
                                     class="p-1 disabled:opacity-30 disabled:cursor-not-allowed"
                                     :style="{ color: colors.textMuted }"
-                                    title="Przenieś w dół"
+                                    :title="
+                                        isBlockLocked && isBlockLocked(index)
+                                            ? 'Sekcja zablokowana'
+                                            : 'Przenieś w dół'
+                                    "
                                 >
                                     <svg
                                         class="w-4 h-4"
@@ -263,9 +427,16 @@ const colors = computed(() => ({
 
                                 <button
                                     @click="handleDeleteBlock(index, $event)"
-                                    class="p-1"
+                                    :disabled="
+                                        isBlockLocked && isBlockLocked(index)
+                                    "
+                                    class="p-1 disabled:opacity-30 disabled:cursor-not-allowed"
                                     :style="{ color: colors.textMuted }"
-                                    title="Usuń"
+                                    :title="
+                                        isBlockLocked && isBlockLocked(index)
+                                            ? 'Sekcja zablokowana'
+                                            : 'Usuń'
+                                    "
                                 >
                                     <svg
                                         class="w-4 h-4"

@@ -2,10 +2,18 @@
 import { Head } from "@inertiajs/vue3";
 import MainLayout from "@/Layouts/MainLayout.vue";
 import BlockWrapper from "../Components/BlockWrapper.vue";
+import { computed } from "vue";
 
 const props = defineProps({
     page: Object,
+    content: {
+        type: Array,
+        default: null,
+    },
 });
+
+// Use content prop if provided, otherwise fall back to page.content
+const pageContent = computed(() => props.content || props.page?.content || []);
 
 const pageBlockModules = import.meta.glob("../Components/PageBlocks/*.vue", {
     eager: true,
@@ -24,18 +32,35 @@ defineOptions({ layout: MainLayout });
 
 <template>
     <Head>
-        <title>{{ page.seo_title || page.title }}</title>
+        <title>{{ page.seo_title || page.title || page.name }}</title>
     </Head>
 
     <div class="flux-cms-page max-w-screen overflow-x-hidden">
-        <template v-for="(block, index) in page.content" :key="index">
+        <template v-for="(block, index) in pageContent" :key="index">
+            <!-- Handle shop page blocks (direct component format) -->
+            <BlockWrapper
+                v-if="block.type && blockComponents[block.type]"
+                :block-data="block.data || {}"
+            >
+                <component
+                    :is="blockComponents[block.type]"
+                    :data="block.data || {}"
+                />
+            </BlockWrapper>
+
+            <!-- Handle custom code blocks -->
             <div
-                v-if="block.type === 'custom_code'"
+                v-else-if="block.type === 'custom_code'"
                 v-html="block.data.code"
             ></div>
 
+            <!-- Handle regular page blocks -->
             <BlockWrapper
-                v-else-if="blockComponents[block.data.component_name]"
+                v-else-if="
+                    block.data &&
+                    block.data.component_name &&
+                    blockComponents[block.data.component_name]
+                "
                 :block-data="block.data"
             >
                 <component
@@ -46,7 +71,7 @@ defineOptions({ layout: MainLayout });
 
             <div v-else class="p-4 bg-zinc-100 text-zinc-500 text-sm italic">
                 Brak komponentu dla typu:
-                {{ block.data.component_name || block.type }}
+                {{ block.data?.component_name || block.type || "unknown" }}
             </div>
         </template>
     </div>
