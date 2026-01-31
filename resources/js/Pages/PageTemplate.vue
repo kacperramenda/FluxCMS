@@ -27,6 +27,17 @@ const blockComponents = Object.entries(pageBlockModules).reduce(
     },
     {},
 );
+
+// Debug: log available components and page content
+console.log("Available blockComponents:", Object.keys(blockComponents));
+console.log(
+    "Page content blocks:",
+    pageContent.value.map((b) => ({
+        type: b.type,
+        hasComponent: !!blockComponents[b.type],
+    })),
+);
+
 defineOptions({ layout: MainLayout });
 </script>
 

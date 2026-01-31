@@ -1,7 +1,7 @@
 <template>
     <section class="py-16 px-4">
         <div class="container mx-auto">
-            <div class="mb-8" v-if="data.showFilters">
+            <div class="mb-8" v-if="data.showFilters && !loading">
                 <input
                     type="text"
                     v-model="searchQuery"
@@ -10,7 +10,24 @@
                 />
             </div>
 
-            <div :class="`grid gap-6 md:grid-cols-${data.columns || 3}`">
+            <div v-if="loading" class="text-center py-12">
+                <p class="text-gray-500 text-lg">Ładowanie produktów...</p>
+            </div>
+
+            <div
+                v-else-if="error"
+                class="text-center py-12 bg-red-50 rounded-lg p-6"
+            >
+                <p class="text-red-600 text-lg mb-2">
+                    Błąd podczas ładowania produktów
+                </p>
+                <p class="text-red-500 text-sm">{{ error }}</p>
+            </div>
+
+            <div
+                v-else-if="filteredProducts.length > 0"
+                :class="`grid gap-6 md:grid-cols-${data.columns || 3}`"
+            >
                 <Link
                     v-for="product in filteredProducts"
                     :key="product.id"
@@ -49,7 +66,7 @@
                 </Link>
             </div>
 
-            <div v-if="filteredProducts.length === 0" class="text-center py-12">
+            <div v-else class="text-center py-12">
                 <p class="text-gray-500 text-lg">
                     Brak produktów do wyświetlenia
                 </p>
@@ -75,6 +92,8 @@ const props = defineProps({
 
 const products = ref([]);
 const searchQuery = ref("");
+const loading = ref(true);
+const error = ref(null);
 
 const stripTags = (html) => {
     const tmp = document.createElement("DIV");
@@ -127,14 +146,24 @@ onMounted(async () => {
                 image: null,
             },
         ];
+        loading.value = false;
         return;
     }
 
     try {
+        console.log("ProductGrid: Fetching products from /api/products");
         const response = await axios.get("/api/products");
+        console.log("ProductGrid: Received products:", response.data);
         products.value = response.data;
-    } catch (error) {
-        console.error("Failed to load products:", error);
+        loading.value = false;
+    } catch (err) {
+        console.error("ProductGrid: Failed to load products:", err);
+        console.error("ProductGrid: Error details:", err.response);
+        error.value =
+            err.response?.data?.message || err.message || "Nieznany błąd";
+        loading.value = false;
+        console.error("ProductGrid: Failed to load products:", error);
+        console.error("ProductGrid: Error details:", error.response);
     }
 });
 </script>
