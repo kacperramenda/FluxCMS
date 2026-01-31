@@ -14,7 +14,7 @@ class PostsOverview extends BaseWidget
 
     protected function getColumns(): int
     {
-        return 1;
+        return 3;
     }
 
     protected function getStats(): array

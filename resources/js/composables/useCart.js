@@ -1,6 +1,6 @@
-import { ref, computed, watch } from 'vue';
+import { ref, computed, watch } from "vue";
 
-const CART_STORAGE_KEY = 'flux_cms_cart';
+const CART_STORAGE_KEY = "flux_cms_cart";
 
 // Shared state across all component instances
 const cartItems = ref([]);
@@ -16,7 +16,7 @@ const initCart = () => {
             }
             isInitialized.value = true;
         } catch (error) {
-            console.error('Failed to load cart from localStorage:', error);
+            console.error("Failed to load cart from localStorage:", error);
             cartItems.value = [];
         }
     }
@@ -27,7 +27,7 @@ const saveCart = () => {
     try {
         localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cartItems.value));
     } catch (error) {
-        console.error('Failed to save cart to localStorage:', error);
+        console.error("Failed to save cart to localStorage:", error);
     }
 };
 
@@ -43,13 +43,18 @@ export function useCart() {
 
     const totalPrice = computed(() => {
         return cartItems.value
-            .reduce((sum, item) => sum + parseFloat(item.price) * item.quantity, 0)
+            .reduce(
+                (sum, item) => sum + parseFloat(item.price) * item.quantity,
+                0,
+            )
             .toFixed(2);
     });
 
     const addToCart = (product, quantity = 1) => {
-        const existingItem = cartItems.value.find(item => item.id === product.id);
-        
+        const existingItem = cartItems.value.find(
+            (item) => item.id === product.id,
+        );
+
         if (existingItem) {
             existingItem.quantity += quantity;
         } else {
@@ -65,19 +70,21 @@ export function useCart() {
 
         // Show success notification
         console.log(`Added ${quantity}x ${product.title} to cart`);
-        
+
         return true;
     };
 
     const removeFromCart = (productId) => {
-        const index = cartItems.value.findIndex(item => item.id === productId);
+        const index = cartItems.value.findIndex(
+            (item) => item.id === productId,
+        );
         if (index > -1) {
             cartItems.value.splice(index, 1);
         }
     };
 
     const updateQuantity = (productId, quantity) => {
-        const item = cartItems.value.find(item => item.id === productId);
+        const item = cartItems.value.find((item) => item.id === productId);
         if (item) {
             if (quantity <= 0) {
                 removeFromCart(productId);
@@ -88,14 +95,14 @@ export function useCart() {
     };
 
     const increaseQuantity = (productId) => {
-        const item = cartItems.value.find(item => item.id === productId);
+        const item = cartItems.value.find((item) => item.id === productId);
         if (item) {
             item.quantity++;
         }
     };
 
     const decreaseQuantity = (productId) => {
-        const item = cartItems.value.find(item => item.id === productId);
+        const item = cartItems.value.find((item) => item.id === productId);
         if (item && item.quantity > 1) {
             item.quantity--;
         } else if (item && item.quantity === 1) {

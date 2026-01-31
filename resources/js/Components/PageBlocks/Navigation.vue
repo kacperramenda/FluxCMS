@@ -33,7 +33,10 @@ const logoUrl = computed(() => {
         <nav v-if="menuItems.length > 0" class="container mx-auto flex">
             <ul class="flex gap-6 ml-auto items-center">
                 <li v-for="(item, index) in menuItems" :key="index">
-                    <Link :href="item.url" class="flex items-center gap-2 relative">
+                    <Link
+                        :href="item.url"
+                        class="flex items-center gap-2 relative"
+                    >
                         <!-- Ikona koszyka -->
                         <svg
                             v-if="item.icon === 'cart'"
@@ -50,7 +53,7 @@ const logoUrl = computed(() => {
                             />
                         </svg>
                         <!-- Cart badge -->
-                        <span 
+                        <span
                             v-if="item.icon === 'cart' && totalItems > 0"
                             class="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold"
                         >

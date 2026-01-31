@@ -20,6 +20,7 @@ use Illuminate\Session\Middleware\StartSession;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 use Openplain\FilamentShadcnTheme\Color;
 use Andreia\FilamentNordTheme\FilamentNordThemePlugin;
+use Filament\Schemas\Components\Section;
 
 class AdminPanelProvider extends PanelProvider
 {
@@ -41,10 +42,10 @@ class AdminPanelProvider extends PanelProvider
             ->pages([
                 Dashboard::class,
             ])
-            ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
             ->widgets([
-                \App\Filament\Widgets\PagesOverview::class,
-                \App\Filament\Widgets\PostsOverview::class,
+                \App\Filament\Widgets\ItemsStats::class,
+                \App\Filament\Widgets\OrdersStats::class,
+                \App\Filament\Widgets\RecentOrders::class,
                 \App\Filament\Widgets\RecentSubmissions::class,
             ])
             ->middleware([

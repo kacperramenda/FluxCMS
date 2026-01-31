@@ -3,7 +3,54 @@
         <div class="container mx-auto max-w-4xl">
             <h1 class="text-4xl font-bold mb-8">Zamówienie</h1>
 
-            <div class="grid md:grid-cols-3 gap-8">
+            <!-- Success Message -->
+            <div
+                v-if="orderSuccess"
+                class="bg-green-100 border border-green-400 text-green-700 px-6 py-4 rounded-lg mb-6"
+            >
+                <h2 class="text-2xl font-bold mb-2">✓ Zamówienie złożone!</h2>
+                <p class="mb-2">
+                    Dziękujemy za zamówienie. Numer zamówienia:
+                    <strong>{{ orderNumber }}</strong>
+                </p>
+                <p class="mb-4">
+                    Potwierdzenie zostało wysłane na adres email.
+                </p>
+                <a
+                    href="/sklep"
+                    class="inline-block bg-green-600 text-white px-6 py-2 rounded-lg hover:bg-green-700"
+                >
+                    Wróć do sklepu
+                </a>
+            </div>
+
+            <!-- Error Message -->
+            <div
+                v-if="errorMessage"
+                class="bg-red-100 border border-red-400 text-red-700 px-6 py-4 rounded-lg mb-6"
+            >
+                {{ errorMessage }}
+            </div>
+
+            <!-- Empty Cart -->
+            <div
+                v-if="!orderSuccess && cartItems.length === 0"
+                class="bg-gray-100 text-center py-12 rounded-lg"
+            >
+                <p class="text-gray-600 text-lg mb-4">Twój koszyk jest pusty</p>
+                <a
+                    href="/sklep"
+                    class="inline-block bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700"
+                >
+                    Przejdź do sklepu
+                </a>
+            </div>
+
+            <!-- Checkout Form -->
+            <div
+                v-if="!orderSuccess && cartItems.length > 0"
+                class="grid md:grid-cols-3 gap-8"
+            >
                 <div class="md:col-span-2">
                     <div class="bg-white rounded-lg shadow-md p-6 mb-6">
                         <h2 class="text-2xl font-semibold mb-4">
@@ -185,9 +232,11 @@
 
                         <button
                             @click="submitOrder"
-                            class="w-full bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 font-semibold"
+                            :disabled="isSubmitting || cartItems.length === 0"
+                            class="w-full bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 font-semibold disabled:bg-gray-400 disabled:cursor-not-allowed"
                         >
-                            Złóż zamówienie
+                            <span v-if="isSubmitting">Przetwarzanie...</span>
+                            <span v-else>Złóż zamówienie</span>
                         </button>
                     </div>
                 </div>
@@ -198,6 +247,9 @@
 
 <script setup>
 import { ref, computed } from "vue";
+import { useCart } from "@/composables/useCart";
+import axios from "axios";
+import { router } from "@inertiajs/vue3";
 
 const props = defineProps({
     data: {
@@ -218,26 +270,74 @@ const form = ref({
     paymentMethod: "transfer",
 });
 
-// TODO: Replace with actual cart state
-const cartItems = ref([
-    // Example data
-]);
+const { cartItems, totalPrice, clearCart } = useCart();
+const isSubmitting = ref(false);
+const orderSuccess = ref(false);
+const orderNumber = ref("");
+const errorMessage = ref("");
 
 const shippingCost = 15.0;
 
 const subtotal = computed(() => {
-    return cartItems.value.reduce(
-        (sum, item) => sum + item.price * item.quantity,
-        0,
-    );
+    return parseFloat(totalPrice.value);
 });
 
 const totalWithShipping = computed(() => {
     return (subtotal.value + shippingCost).toFixed(2);
 });
 
-const submitOrder = () => {
-    // TODO: Implement order submission
-    console.log("Submitting order:", form.value);
+const submitOrder = async () => {
+    if (cartItems.value.length === 0) {
+        errorMessage.value = "Twój koszyk jest pusty";
+        return;
+    }
+
+    if (
+        !form.value.firstName ||
+        !form.value.lastName ||
+        !form.value.email ||
+        !form.value.phone ||
+        !form.value.address ||
+        !form.value.postalCode ||
+        !form.value.city
+    ) {
+        errorMessage.value = "Wypełnij wszystkie wymagane pola";
+        return;
+    }
+
+    isSubmitting.value = true;
+    errorMessage.value = "";
+
+    try {
+        const response = await axios.post("/api/orders", {
+            customer_name: `${form.value.firstName} ${form.value.lastName}`,
+            customer_email: form.value.email,
+            customer_phone: form.value.phone,
+            shipping_address: `${form.value.address}, ${form.value.postalCode} ${form.value.city}`,
+            payment_method: form.value.paymentMethod,
+            notes: form.value.notes,
+            items: cartItems.value.map((item) => ({
+                id: item.id,
+                quantity: item.quantity,
+            })),
+            total_amount: parseFloat(totalWithShipping.value),
+        });
+
+        if (response.data.success) {
+            orderNumber.value = response.data.order_number;
+            orderSuccess.value = true;
+            clearCart();
+
+            // Scroll to top to show success message
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+    } catch (error) {
+        console.error("Order submission failed:", error);
+        errorMessage.value =
+            error.response?.data?.message ||
+            "Wystąpił błąd podczas składania zamówienia. Spróbuj ponownie.";
+    } finally {
+        isSubmitting.value = false;
+    }
 };
 </script>

@@ -164,3 +164,62 @@ Route::get('/produkt/{slug}', function ($slug) {
         'product' => $product,
     ]);
 })->name('products.show');
+
+// Order submission endpoint
+Route::post('/api/orders', function (Request $request) {
+    if (!settings('enable_ecommerce', false)) {
+        abort(404);
+    }
+
+    $validated = $request->validate([
+        'customer_name' => 'required|string|max:255',
+        'customer_email' => 'required|email|max:255',
+        'customer_phone' => 'required|string|max:20',
+        'shipping_address' => 'required|string',
+        'payment_method' => 'required|in:transfer,cod',
+        'notes' => 'nullable|string',
+        'items' => 'required|array|min:1',
+        'items.*.id' => 'required|exists:products,id',
+        'items.*.quantity' => 'required|integer|min:1',
+        'total_amount' => 'required|numeric|min:0',
+    ]);
+
+    // Create order
+    $order = \App\Models\Order::create([
+        'customer_name' => $validated['customer_name'],
+        'customer_email' => $validated['customer_email'],
+        'customer_phone' => $validated['customer_phone'],
+        'shipping_address' => $validated['shipping_address'],
+        'billing_address' => $validated['shipping_address'], // Same as shipping for now
+        'payment_method' => $validated['payment_method'],
+        'payment_status' => $validated['payment_method'] === 'cod' ? 'unpaid' : 'unpaid',
+        'status' => 'pending',
+        'notes' => $validated['notes'] ?? null,
+        'total_amount' => $validated['total_amount'],
+    ]);
+
+    // Create order items
+    foreach ($validated['items'] as $item) {
+        $product = \App\Models\Product::find($item['id']);
+
+        \App\Models\OrderItem::create([
+            'order_id' => $order->id,
+            'product_id' => $product->id,
+            'product_name' => $product->title,
+            'price' => $product->price,
+            'quantity' => $item['quantity'],
+            // total is calculated automatically in the model's saving event
+        ]);
+
+        // Decrease stock
+        if ($product->stock > 0) {
+            $product->decrement('stock', $item['quantity']);
+        }
+    }
+
+    return response()->json([
+        'success' => true,
+        'order_number' => $order->order_number,
+        'order_id' => $order->id,
+    ]);
+})->name('api.orders.store');

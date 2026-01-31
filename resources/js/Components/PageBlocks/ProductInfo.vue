@@ -54,10 +54,13 @@
                     </div>
 
                     <div class="mb-4">
-                        <div v-if="showSuccess" class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-4">
+                        <div
+                            v-if="showSuccess"
+                            class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-4"
+                        >
                             ✓ Produkt dodany do koszyka!
                         </div>
-                        
+
                         <div class="flex gap-4">
                             <input
                                 type="number"
@@ -109,15 +112,15 @@ const { addToCart: addProductToCart } = useCart();
 
 const addToCart = () => {
     if (!product.value) return;
-    
+
     const success = addProductToCart(product.value, parseInt(quantity.value));
-    
+
     if (success) {
         showSuccess.value = true;
         setTimeout(() => {
             showSuccess.value = false;
         }, 3000);
-        
+
         // Reset quantity to 1 after adding
         quantity.value = 1;
     }

@@ -11,7 +11,11 @@
                         class="flex gap-4 p-4 border-b last:border-b-0"
                     >
                         <img
-                            :src="item.image || '/images/placeholder.jpg'"
+                            :src="
+                                item.image
+                                    ? `/storage/${item.image}`
+                                    : '/images/placeholder.jpg'
+                            "
                             :alt="item.title"
                             class="w-24 h-24 object-cover rounded"
                         />
@@ -40,9 +44,7 @@
                                 </button>
                             </div>
                             <div class="w-24 text-right font-semibold">
-                                {{
-                                    (item.price * item.quantity).toFixed(2)
-                                }}
+                                {{ (item.price * item.quantity).toFixed(2) }}
                                 PLN
                             </div>
                             <button
@@ -106,12 +108,12 @@ const props = defineProps({
     },
 });
 
-const { 
-    cartItems, 
-    totalPrice, 
-    increaseQuantity: increase, 
-    decreaseQuantity: decrease, 
-    removeFromCart 
+const {
+    cartItems,
+    totalPrice,
+    increaseQuantity: increase,
+    decreaseQuantity: decrease,
+    removeFromCart,
 } = useCart();
 
 const increaseQuantity = (item) => {
