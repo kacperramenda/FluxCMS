@@ -1,16 +1,16 @@
+<!-- 
+component_name: "Siatka postów"
+category: "Treść"
+-->
 <script setup>
 import AppPostsGrid from "@/Components/Posts/AppPostsGrid.vue";
 import { computed } from "vue";
 
 const props = defineProps({
-    // PageTemplate robi v-bind="block.data.fields_data",
-    // więc te pola wpadają tutaj bezpośrednio:
-    title: String,
-    limit: [String, Number],
-    columns: [String, Number],
-    show_date: [Boolean, String, Number],
-
-    // Dodatkowo PageTemplate przesyła to:
+    title: String, // name: Tytuł sekcji
+    limit: [String, Number], // name: Limit postów | type: number
+    columns: [String, Number], // name: Liczba kolumn | type: number
+    show_date: [Boolean, String, Number], // name: Pokaż datę | type: toggle
     componentId: [String, Number],
 });
 

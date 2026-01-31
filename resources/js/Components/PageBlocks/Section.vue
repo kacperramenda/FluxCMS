@@ -1,3 +1,7 @@
+<!-- 
+component_name: "Sekcja"
+category: "Treść"
+-->
 <script setup>
 const props = defineProps({
     title: String,
@@ -7,11 +11,27 @@ const props = defineProps({
 </script>
 
 <template>
-    <section class="container mx-auto md:my-32 my-16 flex flex-col gap-6">
-        <div class="flex flex-col">
-            <p class="text-sm font-light text-neutral-600">{{ subtitle }}</p>
-            <h2 class="text-4xl font-bold">{{ title }}</h2>
+    <section class="py-16 md:py-24">
+        <div class="flex flex-col gap-6">
+            <div v-if="title || subtitle" class="flex flex-col gap-2">
+                <p
+                    v-if="subtitle"
+                    class="text-sm font-medium text-zinc-500 uppercase tracking-wide"
+                >
+                    {{ subtitle }}
+                </p>
+                <h2
+                    v-if="title"
+                    class="text-3xl md:text-4xl font-bold text-zinc-900"
+                >
+                    {{ title }}
+                </h2>
+            </div>
+            <div
+                v-if="content"
+                v-html="content"
+                class="prose prose-lg max-w-none text-zinc-700"
+            ></div>
         </div>
-        <div v-html="content" class="flex flex-col gap-4"></div>
     </section>
 </template>

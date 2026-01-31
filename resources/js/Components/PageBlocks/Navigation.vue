@@ -1,10 +1,14 @@
+<!-- 
+component_name: "Nawigacja"
+category: "Nawigacja"
+-->
 <script setup>
 import { computed } from "vue";
 import { Link, usePage } from "@inertiajs/vue3";
 
 const props = defineProps({
-    handle: String,
-    logo: String, // type: image
+    handle: String, // name: Uchwyt menu
+    logo: String, // type: image | name: Logo
 });
 
 const page = usePage();

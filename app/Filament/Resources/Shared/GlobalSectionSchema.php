@@ -30,12 +30,30 @@ class GlobalSectionSchema
                                 ->helperText('Treść zostanie umieszczona w kontenerze o stałej szerokości.')
                                 ->default(true),
 
+                            TextInput::make('maxWidth')
+                                ->label('Maks. szerokość')
+                                ->placeholder('np. 1200px'),
+
                             ColorPicker::make('text_color')
                                 ->label('Kolor tekstu')
                                 ->default('#000000'),
 
                             ColorPicker::make('background_color')
                                 ->label('Kolor tła'),
+
+                            TextInput::make('borderRadius')
+                                ->label('Zaokrąglenie rogów')
+                                ->placeholder('np. 8px'),
+
+                            \Filament\Forms\Components\Select::make('shadow')
+                                ->label('Cień')
+                                ->options([
+                                    '' => 'Brak',
+                                    'shadow-sm' => 'Mały',
+                                    'shadow-md' => 'Średni',
+                                    'shadow-lg' => 'Duży',
+                                    'shadow-xl' => 'Bardzo duży',
+                                ]),
                         ]),
 
                         FileUpload::make('background_image')
@@ -62,10 +80,10 @@ class GlobalSectionSchema
         return Fieldset::make($label)
             ->schema([
                 Grid::make(4)->schema([
-                    TextInput::make("{$type}Top")->label('Top')->placeholder('-'),
-                    TextInput::make("{$type}Right")->label('Right')->placeholder('-'),
-                    TextInput::make("{$type}Bottom")->label('Bottom')->placeholder('-'),
-                    TextInput::make("{$type}Left")->label('Left')->placeholder('-'),
+                    TextInput::make("{$type}Top")->label('Góra')->placeholder('-'),
+                    TextInput::make("{$type}Right")->label('Prawo')->placeholder('-'),
+                    TextInput::make("{$type}Bottom")->label('Dół')->placeholder('-'),
+                    TextInput::make("{$type}Left")->label('Lewo')->placeholder('-'),
                 ])->columnSpanFull()
             ])
             ->extraAttributes(['class' => 'compact-box-model']); // Twoja klasa CSS

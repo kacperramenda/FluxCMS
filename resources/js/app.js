@@ -1,4 +1,5 @@
 import "../css/app.css"; // Importujemy Tailwind v4
+import "./bootstrap"; // Import axios configuration
 
 import { createApp, h } from "vue";
 import { createInertiaApp } from "@inertiajs/vue3";

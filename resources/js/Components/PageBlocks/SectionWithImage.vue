@@ -1,13 +1,18 @@
+<!-- 
+component_name: "Sekcja ze zdjęciem"
+category: "Treść"
+-->
 <script setup>
 import { computed } from "vue";
+import { Link } from "@inertiajs/vue3";
 
 const props = defineProps({
-    title: String,
-    subtitle: String,
-    content: String, // type: rich_text
-    img: String, // type: image
-    ctaLink: String,
-    ctaText: String,
+    title: String, // name: Tytuł
+    subtitle: String, // name: Podtytuł
+    content: String, // type: rich_text | name: Treść
+    img: String, // type: image | name: Zdjęcie
+    ctaLink: String, // name: Link przycisku
+    ctaText: String, // name: Tekst przycisku
 });
 
 const imageUrl = computed(() => {
@@ -31,7 +36,7 @@ const imageUrl = computed(() => {
             </div>
             <div v-html="content"></div>
             <Link
-                v-if="ctaText"
+                v-if="ctaText && ctaLink"
                 :href="ctaLink"
                 class="w-fit inline-block mt-4 px-6 py-3 bg-neutral-600 text-white font-semibold rounded"
             >

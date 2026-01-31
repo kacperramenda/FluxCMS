@@ -1,44 +1,27 @@
 <!-- 
 component_name: "Prosty Hero"
-category: "hero"    
+category: "Sekcje powitalne"    
 -->
 <script setup>
 import { Link } from "@inertiajs/vue3";
 import { computed } from "vue";
 
 const props = defineProps({
-    label: String,
-    title: String,
-    subtitle: String,
-    ctaText: String,
-    ctaLink: String,
-    textColor: { type: String, default: "#ffffff" },
-    backgroundImage: String,
-    overlayOpacity: { type: String, default: "0.5" },
-    alignment: { type: String, default: "left" },
-
-    paddingTop: String,
-    paddingBottom: String,
-    paddingLeft: String,
-    paddingRight: String,
-    marginTop: String,
-    marginBottom: String,
-    marginLeft: String,
-    marginRight: String,
+    label: String, // name: Etykieta
+    title: String, // name: Tytuł
+    subtitle: String, // name: Podtytuł | type: textarea
+    ctaText: String, // name: Tekst przycisku
+    ctaLink: String, // name: Link przycisku
+    ctaSecondaryText: String, // name: Tekst drugiego przycisku
+    ctaSecondaryLink: String, // name: Link drugiego przycisku
+    textColor: { type: String, default: "#ffffff" }, // type: color | name: Kolor tekstu
+    backgroundImage: String, // type: image | name: Zdjęcie tła
+    overlayOpacity: { type: String, default: "0.5" }, // name: Przezroczystość nakładki
+    alignment: { type: String, default: "left" }, // name: Wyrównanie
 });
 
 const sectionStyle = computed(() => ({
     color: props.textColor,
-    // Paddingi
-    paddingTop: props.paddingTop || "5rem",
-    paddingBottom: props.paddingBottom || "5rem",
-    paddingLeft: props.paddingLeft || "0",
-    paddingRight: props.paddingRight || "0",
-    // Marginesy
-    marginTop: props.marginTop || "0",
-    marginBottom: props.marginBottom || "0",
-    marginLeft: props.marginLeft || "0",
-    marginRight: props.marginRight || "0",
 }));
 
 const alignmentClass = computed(

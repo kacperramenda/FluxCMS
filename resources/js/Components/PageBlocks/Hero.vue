@@ -1,3 +1,7 @@
+<!--
+component_name: "Hero"
+category: "Sekcje powitalne"
+-->
 <script setup>
 import { Link } from "@inertiajs/vue3";
 import { computed } from "vue";
@@ -10,25 +14,10 @@ const props = defineProps({
     ctaLink: String,
     ctaSecondaryText: String,
     ctaSecondaryLink: String,
-    textColor: { type: String, default: "#ffffff" },
-    backgroundImage: String, // type: image
+    backgroundImage: String,
     overlayOpacity: { type: String, default: "0.5" },
     alignment: { type: String, default: "left" },
 });
-
-const sectionStyle = computed(() => ({
-    color: props.textColor,
-    // Paddingi
-    paddingTop: props.paddingTop || "5rem",
-    paddingBottom: props.paddingBottom || "5rem",
-    paddingLeft: props.paddingLeft || "0",
-    paddingRight: props.paddingRight || "0",
-    // Marginesy
-    marginTop: props.marginTop || "0",
-    marginBottom: props.marginBottom || "0",
-    marginLeft: props.marginLeft || "0",
-    marginRight: props.marginRight || "0",
-}));
 
 const alignmentClass = computed(
     () =>
@@ -41,10 +30,7 @@ const alignmentClass = computed(
 </script>
 
 <template>
-    <section
-        class="relative min-h-[70vh] flex items-center overflow-hidden"
-        :style="sectionStyle"
-    >
+    <section class="relative min-h-[70vh] flex items-center overflow-hidden">
         <div v-if="backgroundImage" class="absolute inset-0 z-0">
             <img
                 :src="'/storage/' + backgroundImage"
@@ -85,15 +71,14 @@ const alignmentClass = computed(
                     <Link
                         v-if="ctaText"
                         :href="ctaLink || '#'"
-                        class="px-8 py-4 bg-white text-zinc-900 font-bold rounded-lg hover:bg-zinc-200 transition shadow-lg"
+                        class="px-8 py-4 bg-white text-zinc-900 font-bold rounded-lg hover:bg-zinc-100 transition-colors shadow-lg"
                     >
                         {{ ctaText }}
                     </Link>
                     <Link
                         v-if="ctaSecondaryText"
                         :href="ctaSecondaryLink || '#'"
-                        class="px-8 py-4 border-2 font-bold rounded-lg transition"
-                        :style="{ borderColor: textColor, color: textColor }"
+                        class="px-8 py-4 border-2 border-white text-white font-bold rounded-lg hover:bg-white hover:text-zinc-900 transition-colors"
                     >
                         {{ ctaSecondaryText }}
                     </Link>

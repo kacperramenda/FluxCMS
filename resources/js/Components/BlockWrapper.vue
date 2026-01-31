@@ -1,0 +1,85 @@
+<script setup>
+import { computed } from "vue";
+
+const props = defineProps({
+    blockData: {
+        type: Object,
+        default: () => ({}),
+    },
+});
+
+const sectionStyle = computed(() => {
+    const data = props.blockData || {};
+    const fieldsData = data.fields_data || {};
+    const style = {};
+
+    // Margins
+    if (fieldsData.marginTop) style.marginTop = fieldsData.marginTop;
+    if (fieldsData.marginBottom) style.marginBottom = fieldsData.marginBottom;
+    if (fieldsData.marginLeft) style.marginLeft = fieldsData.marginLeft;
+    if (fieldsData.marginRight) style.marginRight = fieldsData.marginRight;
+
+    // Padding
+    if (fieldsData.paddingTop) style.paddingTop = fieldsData.paddingTop;
+    if (fieldsData.paddingBottom)
+        style.paddingBottom = fieldsData.paddingBottom;
+    if (fieldsData.paddingLeft) style.paddingLeft = fieldsData.paddingLeft;
+    if (fieldsData.paddingRight) style.paddingRight = fieldsData.paddingRight;
+
+    // Max width
+    if (fieldsData.maxWidth) style.maxWidth = fieldsData.maxWidth;
+
+    // Border radius
+    if (fieldsData.borderRadius) style.borderRadius = fieldsData.borderRadius;
+
+    // Colors
+    if (fieldsData.text_color) style.color = fieldsData.text_color;
+    if (fieldsData.background_color)
+        style.backgroundColor = fieldsData.background_color;
+
+    // Background image
+    if (fieldsData.background_image) {
+        const bgImage = fieldsData.background_image.startsWith("http")
+            ? fieldsData.background_image
+            : `/storage/${fieldsData.background_image}`;
+        style.backgroundImage = `url('${bgImage}')`;
+        style.backgroundSize = "cover";
+        style.backgroundPosition = "center";
+        style.backgroundRepeat = "no-repeat";
+    }
+
+    return style;
+});
+
+const containerClass = computed(() => {
+    const data = props.blockData || {};
+    const fieldsData = data.fields_data || {};
+    const isContainer =
+        fieldsData.is_container === true ||
+        fieldsData.is_container === "true" ||
+        fieldsData.is_container === 1;
+    return isContainer ? "container mx-auto px-4 sm:px-6 lg:px-8" : "w-full";
+});
+
+const sectionClass = computed(() => {
+    const data = props.blockData || {};
+    const fieldsData = data.fields_data || {};
+    const classes = ["relative"];
+
+    if (fieldsData.shadow) {
+        classes.push(fieldsData.shadow);
+    }
+
+    return classes.join(" ");
+});
+
+console.log(props.blockData);
+</script>
+
+<template>
+    <section :style="sectionStyle" :class="sectionClass">
+        <div :class="containerClass">
+            <slot />
+        </div>
+    </section>
+</template>

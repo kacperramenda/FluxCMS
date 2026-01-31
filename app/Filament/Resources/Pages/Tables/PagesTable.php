@@ -15,14 +15,18 @@ class PagesTable
         return $table
             ->columns([
                 TextColumn::make('title')
+                    ->label('Tytuł')
                     ->searchable(),
                 TextColumn::make('slug')
+                    ->label('URL (slug)')
                     ->searchable(),
                 TextColumn::make('created_at')
+                    ->label('Data utworzenia')
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('updated_at')
+                    ->label('Data aktualizacji')
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),

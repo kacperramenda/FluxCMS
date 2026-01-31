@@ -19,12 +19,6 @@ class PostForm
     public static function configure(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make('Projektant treści')
-                ->schema([
-                    Builder::make('content')
-                        ->label('Sekcje posta')
-                        ->blocks(SharedBlocks::get()),
-                ]),
             Section::make([
                 Fieldset::make('Dane wpisu')
                     ->schema([
@@ -47,7 +41,13 @@ class PostForm
                         TextInput::make('seo_description')->columnSpanFull(),
                         FileUpload::make('og_image')->directory('pages/seo')->columnSpanFull(),
                     ]),
-            ]),
+            ])->columnSpanFull(),
+            Section::make('Projektant treści')
+                ->schema([
+                    Builder::make('content')
+                        ->label('Sekcje posta')
+                        ->blocks(SharedBlocks::get()),
+                ])->columnSpanFull(),
         ]);
     }
 }

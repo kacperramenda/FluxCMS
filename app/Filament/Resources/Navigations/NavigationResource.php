@@ -27,6 +27,21 @@ class NavigationResource extends Resource
 
     protected static ?int $navigationSort = 3; // Kolejność wewnątrz grupy
 
+    public static function getModelLabel(): string
+    {
+        return 'Nawigacja';
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return 'Nawigacje';
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return 'Nawigacje';
+    }
+
     public static function form(Schema $schema): Schema
     {
         return NavigationForm::configure($schema);

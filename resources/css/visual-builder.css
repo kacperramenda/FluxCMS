@@ -1,0 +1,199 @@
+/* Visual Builder Custom Styles */
+
+/* Smooth transitions for all interactive elements */
+.visual-builder * {
+    transition-property:
+        background-color, border-color, color, fill, stroke, opacity,
+        box-shadow, transform;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+}
+
+/* Custom scrollbar for sidebars */
+.visual-builder ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+.visual-builder ::-webkit-scrollbar-track {
+    background: #f1f1f1;
+}
+
+.visual-builder ::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 4px;
+}
+
+.visual-builder ::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8;
+}
+
+/* Block hover effects */
+.visual-builder .block-hover {
+    position: relative;
+}
+
+.visual-builder .block-hover::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 2px dashed transparent;
+    pointer-events: none;
+    transition: border-color 0.2s;
+}
+
+.visual-builder .block-hover:hover::before {
+    border-color: rgba(59, 130, 246, 0.5);
+}
+
+/* Selected block highlight */
+.visual-builder .block-selected {
+    position: relative;
+    z-index: 10;
+}
+
+/* Drag and drop placeholder (for future implementation) */
+.visual-builder .drag-placeholder {
+    border: 2px dashed #3b82f6;
+    background: rgba(59, 130, 246, 0.1);
+    min-height: 100px;
+    border-radius: 8px;
+}
+
+/* Loading state */
+.visual-builder .loading {
+    position: relative;
+    pointer-events: none;
+    opacity: 0.6;
+}
+
+.visual-builder .loading::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(255, 255, 255, 0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Toast notifications (for future implementation) */
+.visual-builder-toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: white;
+    padding: 16px 24px;
+    border-radius: 8px;
+    box-shadow:
+        0 10px 15px -3px rgba(0, 0, 0, 0.1),
+        0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    z-index: 9999;
+    animation: slideInUp 0.3s ease-out;
+}
+
+@keyframes slideInUp {
+    from {
+        transform: translateY(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+/* Preview scaling container */
+.visual-builder .preview-container {
+    transform-origin: top center;
+    will-change: transform;
+}
+
+/* Component palette */
+.visual-builder .component-palette-item {
+    cursor: grab;
+}
+
+.visual-builder .component-palette-item:active {
+    cursor: grabbing;
+}
+
+/* Field focus states */
+.visual-builder input:focus,
+.visual-builder textarea:focus,
+.visual-builder select:focus {
+    outline: none;
+    border-color: #3b82f6;
+    ring: 2px;
+    ring-color: rgba(59, 130, 246, 0.5);
+}
+
+/* Disabled states */
+.visual-builder button:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+/* Panel resize handles (for future implementation) */
+.visual-builder .resize-handle {
+    width: 4px;
+    cursor: col-resize;
+    background: transparent;
+    transition: background-color 0.2s;
+}
+
+.visual-builder .resize-handle:hover {
+    background: #3b82f6;
+}
+
+/* Empty state animations */
+.visual-builder .empty-state {
+    animation: fadeIn 0.5s ease-in;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Block actions toolbar */
+.visual-builder .block-actions {
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+.visual-builder .block-item:hover .block-actions {
+    opacity: 1;
+}
+
+/* Responsive utilities */
+@media (max-width: 1024px) {
+    .visual-builder .sidebar {
+        width: 280px;
+    }
+}
+
+@media (max-width: 768px) {
+    .visual-builder .sidebar {
+        position: absolute;
+        z-index: 50;
+        height: 100%;
+        box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+    }
+}
+
+/* Print styles */
+@media print {
+    .visual-builder {
+        display: none;
+    }
+}
