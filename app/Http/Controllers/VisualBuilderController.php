@@ -19,6 +19,7 @@ class VisualBuilderController extends Controller
             $globalFields = [
                 ['type' => 'divider', 'label' => 'Stylizacja i układ'],
                 ['name' => 'is_container', 'type' => 'toggle', 'label' => 'Kontener', 'helperText' => 'Opakuj zawartość w kontener'],
+                ['name' => 'maxWidth', 'type' => 'text', 'label' => 'Maks. szerokość', 'placeholder' => 'np. 1200px'],
                 ['name' => 'text_color', 'type' => 'color', 'label' => 'Kolor tekstu'],
                 ['name' => 'background_color', 'type' => 'color', 'label' => 'Kolor tła'],
                 ['name' => 'background_image', 'type' => 'image', 'label' => 'Zdjęcie tła'],
@@ -51,6 +52,7 @@ class VisualBuilderController extends Controller
             // Global styling field names
             $globalFields = [
                 'is_container',
+                'maxWidth',
                 'text_color',
                 'background_color',
                 'background_image',

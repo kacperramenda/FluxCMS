@@ -173,6 +173,46 @@ const exitBuilder = () => {
             </div>
 
             <div class="flex items-center gap-3">
+                <a
+                    :href="page.slug ? `/${page.slug}` : '/'"
+                    target="_blank"
+                    class="px-4 py-2 rounded-lg transition-colors flex items-center gap-2"
+                    :style="{
+                        backgroundColor: isDarkMode ? '#27272a' : '#e5e7eb',
+                        color: isDarkMode ? '#fafafa' : '#374151',
+                    }"
+                    @mouseenter="
+                        (e) =>
+                            (e.currentTarget.style.backgroundColor = isDarkMode
+                                ? '#3f3f46'
+                                : '#d1d5db')
+                    "
+                    @mouseleave="
+                        (e) =>
+                            (e.currentTarget.style.backgroundColor = isDarkMode
+                                ? '#27272a'
+                                : '#e5e7eb')
+                    "
+                >
+                    <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    >
+                        <path
+                            d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"
+                        />
+                        <polyline points="15 3 21 3 21 9" />
+                        <line x1="10" y1="14" x2="21" y2="3" />
+                    </svg>
+                    Podgląd strony
+                </a>
                 <button
                     @click="saveChanges"
                     :disabled="isSaving"

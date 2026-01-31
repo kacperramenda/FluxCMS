@@ -26,6 +26,9 @@ const sectionStyle = computed(() => {
     if (fieldsData.paddingLeft) style.paddingLeft = fieldsData.paddingLeft;
     if (fieldsData.paddingRight) style.paddingRight = fieldsData.paddingRight;
 
+    // Max width
+    if (fieldsData.maxWidth) style.maxWidth = fieldsData.maxWidth;
+
     // Colors
     if (fieldsData.text_color) style.color = fieldsData.text_color;
     if (fieldsData.background_color)
