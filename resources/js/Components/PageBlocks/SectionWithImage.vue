@@ -1,5 +1,6 @@
 <script setup>
 import { computed } from "vue";
+import { Link } from '@inertiajs/vue3';
 
 const props = defineProps({
     title: String,
@@ -31,7 +32,7 @@ const imageUrl = computed(() => {
             </div>
             <div v-html="content"></div>
             <Link
-                v-if="ctaText"
+                v-if="ctaText && ctaLink"
                 :href="ctaLink"
                 class="w-fit inline-block mt-4 px-6 py-3 bg-neutral-600 text-white font-semibold rounded"
             >

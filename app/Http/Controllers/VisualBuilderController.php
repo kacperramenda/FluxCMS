@@ -18,7 +18,7 @@ class VisualBuilderController extends Controller
                 'component_name' => $component->component_name,
                 'category' => $component->category,
                 'icon' => $component->icon,
-                'schema' => $component->schema,
+                'schema' => $component->fields_definition ?? [],
             ];
         });
 

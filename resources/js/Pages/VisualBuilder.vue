@@ -1,6 +1,6 @@
 <script setup>
 import { ref, computed } from 'vue';
-import { Head, router } from '@inertiajs/vue3';
+import { Head, router, usePage } from '@inertiajs/vue3';
 import { v4 as uuidv4 } from 'uuid';
 import ComponentsList from '../Components/VisualBuilder/ComponentsList.vue';
 import ComponentEditor from '../Components/VisualBuilder/ComponentEditor.vue';
@@ -72,9 +72,26 @@ const saveChanges = async () => {
     isSaving.value = true;
     
     try {
-        await axios.post(`/api/visual-builder/${props.page.id}`, {
-            content: pageContent.value,
+        // Get CSRF token from meta tag
+        const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+        
+        const response = await fetch(`/api/visual-builder/${props.page.id}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': token,
+                'X-Requested-With': 'XMLHttpRequest',
+            },
+            body: JSON.stringify({
+                content: pageContent.value,
+            }),
         });
+        
+        if (!response.ok) {
+            throw new Error('Failed to save changes');
+        }
+        
+        const result = await response.json();
         
         // Show success message
         alert('Changes saved successfully!');
