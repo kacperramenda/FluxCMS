@@ -53,13 +53,13 @@ class RecentOrders extends BaseWidget
                         'cancelled' => 'Anulowane',
                         default => $state,
                     })
-                    ->colors([
-                        'warning' => 'pending',
-                        'primary' => 'processing',
-                        'info' => 'shipped',
-                        'success' => 'completed',
-                        'danger' => 'cancelled',
-                    ]),
+                    ->color(fn(string $state): string => match ($state) {
+                        'pending' => 'warning',
+                        'processing', 'shipped' => 'info',
+                        'completed' => 'success',
+                        'cancelled' => 'danger',
+                        default => 'gray',
+                    }),
 
                 Tables\Columns\BadgeColumn::make('payment_status')
                     ->label('Płatność')

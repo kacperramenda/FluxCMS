@@ -28,7 +28,7 @@ class OrdersStats extends BaseWidget
             Stat::make('Wszystkie zamówienia', $totalOrders)
                 ->description('Łącznie zamówień')
                 ->descriptionIcon('heroicon-o-shopping-bag')
-                ->color('primary')
+                ->color('info')
                 ->url('/admin/orders'),
 
             Stat::make('Oczekujące', $pendingOrders)

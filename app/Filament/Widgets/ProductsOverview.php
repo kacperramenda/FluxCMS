@@ -28,9 +28,6 @@ class ProductsOverview extends BaseWidget
                 ->descriptionIcon('heroicon-o-shopping-cart')
                 ->color('info')
                 ->url('/admin/products')
-                ->extraAttributes([
-                    'class' => $lowStock > 0 ? 'border-l-4 border-warning-500' : '',
-                ]),
         ];
     }
 }

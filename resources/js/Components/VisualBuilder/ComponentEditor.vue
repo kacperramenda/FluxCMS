@@ -132,6 +132,18 @@ const handleFileUpload = (event, fieldName) => {
             alert("Błąd przesyłania pliku. Spróbuj ponownie.");
         });
 };
+
+const handleMediaSelect = (fieldName, mediaData) => {
+    if (mediaData) {
+        // Store both the ID (for saving) and URL (for preview)
+        formData.value[fieldName] = mediaData.url; // URL for immediate preview
+        formData.value[fieldName + "_id"] = mediaData.id; // ID for database
+    } else {
+        formData.value[fieldName] = null;
+        formData.value[fieldName + "_id"] = null;
+    }
+    handleUpdate();
+};
 </script>
 
 <template>
@@ -298,7 +310,10 @@ const handleFileUpload = (event, fieldName) => {
                                 v-model="formData[field.name]"
                                 :field-name="field.name"
                                 :is-dark-mode="isDarkMode"
-                                @update:model-value="handleUpdate"
+                                @media-select="
+                                    (data) =>
+                                        handleMediaSelect(field.name, data)
+                                "
                             />
 
                             <!-- Textarea -->

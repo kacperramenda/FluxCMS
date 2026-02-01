@@ -7,7 +7,7 @@ const props = defineProps({
     isDarkMode: Boolean,
 });
 
-const emit = defineEmits(["update:modelValue"]);
+const emit = defineEmits(["update:modelValue", "media-select"]);
 
 const isModalOpen = ref(false);
 const search = ref("");
@@ -93,8 +93,14 @@ const selectMedia = (media) => {
     selectedMediaId.value = media.id;
     previewUrl.value = media.preview_url;
     selectedMediaName.value = media.name;
-    // Emit the media ID to parent
+    // Emit the media ID to parent for v-model
     emit("update:modelValue", media.id);
+    // Also emit full media details for preview
+    emit("media-select", {
+        id: media.id,
+        url: media.preview_url || media.url,
+        name: media.name,
+    });
     closeModal();
 };
 
@@ -103,6 +109,7 @@ const removeMedia = () => {
     previewUrl.value = "";
     selectedMediaName.value = "";
     emit("update:modelValue", null);
+    emit("media-select", null);
 };
 
 // Watch search and filter changes

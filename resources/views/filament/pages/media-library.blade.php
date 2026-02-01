@@ -1,6 +1,6 @@
 <x-filament-panels::page>
     {{-- Sekcja statystyk --}}
-    <div class="grid grid-cols-2 gap-4 mb-6 sm:grid-cols-4">
+    <div class="grid grid-cols-2 gap-4 mb-6">
         <div class="p-4 bg-white rounded-lg shadow dark:bg-gray-800">
             <div class="text-sm font-medium text-gray-500 dark:text-gray-400">Wszystkie pliki</div>
             <div class="text-2xl font-bold text-gray-900 dark:text-white">{{ $this->stats['total'] }}</div>
@@ -149,7 +149,7 @@
                             {{ $formattedSize }}
                         </p>
                     </div>
-                </div>x
+                </div>
                 @endforeach
             </div>
             @endif
