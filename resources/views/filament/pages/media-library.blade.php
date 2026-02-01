@@ -70,7 +70,8 @@
         </div>
 
         {{-- Przycisk przesyłania --}}
-        <div>
+        <div class="flex gap-2">
+            {{ $this->optimizeAllAction }}
             {{ $this->uploadAction }}
         </div>
     </div>

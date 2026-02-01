@@ -156,6 +156,56 @@ class MediaLibrary extends Page implements HasActions, HasForms
     }
 
     /**
+     * Get the optimize all action.
+     */
+    public function optimizeAllAction(): Action
+    {
+        return Action::make('optimizeAll')
+            ->label('Optymalizuj wszystkie')
+            ->icon('heroicon-o-arrow-path')
+            ->color('info')
+            ->requiresConfirmation()
+            ->modalHeading('Optymalizacja obrazów')
+            ->modalDescription('Ta operacja wygeneruje ponownie wszystkie konwersje obrazów z nowymi ustawieniami kompresji. Może to potrwać kilka minut.')
+            ->modalSubmitActionLabel('Rozpocznij optymalizację')
+            ->action(function (): void {
+                $this->optimizeAllMedia();
+            });
+    }
+
+    /**
+     * Optimize all media conversions.
+     */
+    protected function optimizeAllMedia(): void
+    {
+        $mediaItems = Media::whereNotNull('disk')
+            ->where('mime_type', 'like', 'image/%')
+            ->get();
+
+        $optimized = 0;
+
+        foreach ($mediaItems as $media) {
+            try {
+                $media->clearMediaConversions();
+                $media->registerMediaConversions();
+                $optimized++;
+            } catch (\Throwable $e) {
+                // Continue with other items if one fails
+                continue;
+            }
+        }
+
+        Notification::make()
+            ->title('Optymalizacja zakończona')
+            ->body("Zoptymalizowano {$optimized} obrazów.")
+            ->success()
+            ->send();
+
+        // Reset computed property
+        unset($this->mediaItems);
+    }
+
+    /**
      * Handle the file upload.
      *
      * @param  array<int, string>  $files

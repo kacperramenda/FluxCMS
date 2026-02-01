@@ -42,19 +42,30 @@ class Media extends BaseMedia
         $this->addMediaConversion('thumbnail')
             ->fit(Fit::Crop, 300, 300)
             ->format('webp')
-            ->quality(80)
+            ->quality(75)
+            ->optimize()
             ->nonQueued();
 
         $this->addMediaConversion('preview')
             ->fit(Fit::Contain, 800, 800)
             ->format('webp')
-            ->quality(85)
+            ->quality(80)
+            ->optimize()
             ->nonQueued();
 
         $this->addMediaConversion('optimized')
             ->fit(Fit::Max, 1920, 1920)
             ->format('webp')
-            ->quality(90)
+            ->quality(85)
+            ->optimize()
+            ->nonQueued();
+        
+        // Original size but optimized and converted to WebP for smaller file size
+        $this->addMediaConversion('original-optimized')
+            ->format('webp')
+            ->quality(85)
+            ->optimize()
+            ->keepOriginalImageFormat()
             ->nonQueued();
     }
 
