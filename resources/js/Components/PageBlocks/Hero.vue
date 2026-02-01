@@ -14,9 +14,6 @@ const props = defineProps({
     ctaLink: String,
     ctaSecondaryText: String,
     ctaSecondaryLink: String,
-    backgroundImage: String,
-    overlayOpacity: { type: String, default: "0.5" },
-    alignment: { type: String, default: "left" },
 });
 
 const alignmentClass = computed(

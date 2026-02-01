@@ -2,7 +2,7 @@
 
 namespace App\Filament\Resources\Settings\Schemas;
 
-use Filament\Forms\Components\FileUpload;
+use App\Filament\Forms\Components\MediaPicker;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -35,17 +35,13 @@ class SettingsForm
                                 ->label('Opis strony')
                                 ->rows(3),
 
-                            FileUpload::make('favicon')
+                            MediaPicker::make('favicon')
                                 ->label('Favicon')
-                                ->image()
-                                ->directory('settings')
-                                ->imagePreviewHeight('50'),
+                                ->image(),
 
-                            FileUpload::make('logo')
+                            MediaPicker::make('logo')
                                 ->label('Logo')
-                                ->image()
-                                ->directory('settings')
-                                ->imagePreviewHeight('100'),
+                                ->image(),
                         ]),
 
                     Tab::make('Kontakt')
@@ -119,11 +115,9 @@ class SettingsForm
                                 ->rows(3)
                                 ->maxLength(160),
 
-                            FileUpload::make('default_og_image')
+                            MediaPicker::make('default_og_image')
                                 ->label('Domyślny obraz Open Graph')
-                                ->image()
-                                ->directory('settings/seo')
-                                ->imagePreviewHeight('100'),
+                                ->image(),
                         ]),
 
                     Tab::make('Analityka i Skrypty')

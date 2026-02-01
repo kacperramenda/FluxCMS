@@ -133,6 +133,12 @@ class MediaPicker extends Field
             return null;
         }
 
+        // If state is a URL (string starting with http or /), return null
+        // as we can't resolve media from a URL
+        if (is_string($state) && (str_starts_with($state, 'http') || str_starts_with($state, '/'))) {
+            return null;
+        }
+
         return Media::find((int) $state);
     }
 

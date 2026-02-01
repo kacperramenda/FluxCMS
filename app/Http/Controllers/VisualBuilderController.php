@@ -32,7 +32,7 @@ class VisualBuilderController extends Controller
         foreach ($imageFields as $fieldName) {
             if (isset($fieldsData[$fieldName])) {
                 $value = $fieldsData[$fieldName];
-                
+
                 // Check if it's a numeric media ID
                 if (is_numeric($value) && (int) $value > 0) {
                     $media = Media::find((int) $value);
@@ -40,8 +40,8 @@ class VisualBuilderController extends Controller
                         try {
                             // Store both the ID and the URL for frontend flexibility
                             $fieldsData[$fieldName . '_id'] = (int) $value;
-                            $fieldsData[$fieldName] = $media->hasGeneratedConversion('optimized') 
-                                ? $media->getUrl('optimized') 
+                            $fieldsData[$fieldName] = $media->hasGeneratedConversion('optimized')
+                                ? $media->getUrl('optimized')
                                 : $media->getUrl();
                             $fieldsData[$fieldName . '_alt'] = $media->getCustomProperty('alt', '');
                             $fieldsData[$fieldName . '_title'] = $media->getCustomProperty('title', '');
@@ -360,7 +360,7 @@ class VisualBuilderController extends Controller
                 $compData = $availableComponents->firstWhere('component_name', $componentName);
                 $componentSchema = $compData['schema'] ?? [];
             }
-            
+
             $fieldsData = $block['data'] ?? [];
             $fieldsData = $this->resolveMediaUrls($fieldsData, $componentSchema);
 

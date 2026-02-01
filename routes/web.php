@@ -20,7 +20,7 @@ Route::get('/', function () {
         }
         return $block;
     });
-    
+
     // Resolve media IDs to URLs for frontend display
     $content = MediaResolver::resolveContentMediaUrls($content->toArray());
 
@@ -37,7 +37,7 @@ Route::get('/{slug}', function ($slug) {
 
         if ($shopPage) {
             $content = MediaResolver::resolveContentMediaUrls($shopPage->content ?? []);
-            
+
             return inertia('PageTemplate', [
                 'page' => $shopPage,
                 'content' => $content
@@ -54,7 +54,7 @@ Route::get('/{slug}', function ($slug) {
         }
         return $block;
     });
-    
+
     // Resolve media IDs to URLs for frontend display
     $content = MediaResolver::resolveContentMediaUrls($content->toArray());
 

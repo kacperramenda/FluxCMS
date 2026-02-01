@@ -2,7 +2,7 @@
 
 namespace App\Filament\Resources\Products\Schemas;
 
-use Filament\Forms\Components\FileUpload;
+use App\Filament\Forms\Components\MediaPicker;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -46,12 +46,9 @@ class ProductForm
                     ])->columns(2),
                 Section::make('Zdjęcie')
                     ->schema([
-                        FileUpload::make('image')
+                        MediaPicker::make('image')
                             ->label('Zdjęcie produktu')
-                            ->image()
-                            ->disk('public')
-                            ->directory('products')
-                            ->visibility('public'),
+                            ->image(),
                     ]),
                 Section::make('Status')
                     ->schema([

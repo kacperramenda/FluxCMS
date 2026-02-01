@@ -2,8 +2,8 @@
 
 namespace App\Filament\Resources\Shared;
 
+use App\Filament\Forms\Components\MediaPicker;
 use Filament\Forms\Components\ColorPicker;
-use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Fieldset;
@@ -56,11 +56,9 @@ class GlobalSectionSchema
                                 ]),
                         ]),
 
-                        FileUpload::make('background_image')
+                        MediaPicker::make('background_image')
                             ->label('Zdjęcie tła')
-                            ->image()
-                            ->directory('sections/backgrounds')
-                            ->imagePreviewHeight('100'),
+                            ->image(),
                     ]),
 
                     // 2. BOXY (Marginesy i Paddingi)

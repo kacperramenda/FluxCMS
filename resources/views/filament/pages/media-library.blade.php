@@ -149,7 +149,7 @@
                             {{ $formattedSize }}
                         </p>
                     </div>
-                </div>
+                </div>x
                 @endforeach
             </div>
             @endif

@@ -1,6 +1,7 @@
 <script setup>
 import { ref, watch, computed } from "vue";
 import RichTextEditor from "./RichTextEditor.vue";
+import MediaPickerField from "./MediaPickerField.vue";
 
 const props = defineProps({
     selectedBlock: Object,
@@ -292,84 +293,13 @@ const handleFileUpload = (event, fieldName) => {
                             </div>
 
                             <!-- Image Upload -->
-                            <div
+                            <MediaPickerField
                                 v-else-if="getFieldType(field) === 'image'"
-                                class="space-y-2"
-                            >
-                                <div
-                                    v-if="formData[field.name]"
-                                    class="relative group"
-                                >
-                                    <img
-                                        :src="
-                                            formData[field.name].startsWith(
-                                                'http',
-                                            )
-                                                ? formData[field.name]
-                                                : `/storage/${formData[field.name]}`
-                                        "
-                                        class="w-full h-32 object-cover rounded-lg"
-                                        :style="{
-                                            border: `1px solid ${colors.border}`,
-                                        }"
-                                    />
-                                    <button
-                                        @click="
-                                            formData[field.name] = '';
-                                            handleUpdate();
-                                        "
-                                        class="absolute top-2 right-2 text-white p-1 rounded opacity-0 group-hover:opacity-100 transition-opacity"
-                                        style="background-color: #ef4444"
-                                        type="button"
-                                    >
-                                        <svg
-                                            class="w-4 h-4"
-                                            fill="none"
-                                            stroke="currentColor"
-                                            viewBox="0 0 24 24"
-                                        >
-                                            <path
-                                                stroke-linecap="round"
-                                                stroke-linejoin="round"
-                                                stroke-width="2"
-                                                d="M6 18L18 6M6 6l12 12"
-                                            />
-                                        </svg>
-                                    </button>
-                                </div>
-                                <input
-                                    type="file"
-                                    accept="image/*"
-                                    @change="
-                                        handleFileUpload($event, field.name)
-                                    "
-                                    class="w-full px-3 py-2 rounded-lg text-sm file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-sm file:font-semibold"
-                                    :style="{
-                                        border: `1px solid ${colors.border}`,
-                                        color: colors.text,
-                                        backgroundColor: colors.bg,
-                                    }"
-                                    style="
-                                        &::file-selector-button {
-                                            background-color: rgba(
-                                                22,
-                                                163,
-                                                74,
-                                                0.1
-                                            );
-                                            color: #16a34a;
-                                        }
-                                        &::file-selector-button:hover {
-                                            background-color: rgba(
-                                                22,
-                                                163,
-                                                74,
-                                                0.2
-                                            );
-                                        }
-                                    "
-                                />
-                            </div>
+                                v-model="formData[field.name]"
+                                :field-name="field.name"
+                                :is-dark-mode="isDarkMode"
+                                @update:model-value="handleUpdate"
+                            />
 
                             <!-- Textarea -->
                             <textarea
