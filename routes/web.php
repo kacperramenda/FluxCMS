@@ -27,28 +27,18 @@ Route::get('/', function () {
 
 Route::get('/{slug}', function ($slug) {
     // Check if it's a shop page first
-    $shopPage = \App\Models\ShopPage::where('slug', $slug)->first();
+    if (settings('enable_ecommerce', false)) {
+        $shopPage = \App\Models\ShopPage::where('slug', $slug)->first();
 
-    if ($shopPage && settings('enable_ecommerce', false)) {
-        // Normalize shop page content to match PageTemplate expectations
-        $content = collect($shopPage->content ?? [])->map(function ($block) {
-            // Convert from shop format {id, type, data} to page format
-            return [
-                'type' => 'component',
-                'data' => [
-                    'component_name' => $block['type'] ?? 'Unknown',
-                    'fields_data' => $block['data'] ?? [],
-                    'uuid' => $block['id'] ?? uniqid(),
-                ]
-            ];
-        })->toArray();
-
-        return inertia('PageTemplate', [
-            'page' => $shopPage,
-            'content' => $content
-        ]);
+        if ($shopPage) {
+            return inertia('PageTemplate', [
+                'page' => $shopPage,
+                'content' => $shopPage->content ?? []
+            ]);
+        }
     }
 
+    // Otherwise, treat it as a regular page
     $page = Page::where('slug', $slug)->firstOrFail();
 
     $content = collect($page->content)->map(function ($block) {

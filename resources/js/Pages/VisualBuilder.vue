@@ -162,7 +162,7 @@ const getPreviewUrl = () => {
 
 <template>
     <Head>
-        <title>Visual Builder - {{ page.title }}</title>
+        <title>Visual Builder - {{ page.title || page.name }}</title>
     </Head>
 
     <div
@@ -197,7 +197,7 @@ const getPreviewUrl = () => {
                     <h1 class="text-gray-900 font-bold text-xl">FluxCMS</h1>
                 </div>
                 <span class="text-sm text-gray-600 dark:text-zinc-400">{{
-                    page.title
+                    page.title || page.name
                 }}</span>
             </div>
 

@@ -44,6 +44,25 @@ defineOptions({ layout: MainLayout });
 <template>
     <Head>
         <title>{{ page.seo_title || page.title || page.name }}</title>
+        <meta 
+            v-if="page.seo_description" 
+            name="description" 
+            :content="page.seo_description" 
+        />
+        <meta 
+            v-if="page.og_image" 
+            property="og:image" 
+            :content="`${$page.props.appUrl}/storage/${page.og_image}`" 
+        />
+        <meta 
+            property="og:title" 
+            :content="page.seo_title || page.title || page.name" 
+        />
+        <meta 
+            v-if="page.seo_description" 
+            property="og:description" 
+            :content="page.seo_description" 
+        />
     </Head>
 
     <div class="flux-cms-page max-w-screen overflow-x-hidden">
@@ -55,7 +74,7 @@ defineOptions({ layout: MainLayout });
             >
                 <component
                     :is="blockComponents[block.type]"
-                    :data="block.data || {}"
+                    v-bind="block.data || {}"
                 />
             </BlockWrapper>
 

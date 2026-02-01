@@ -12,10 +12,15 @@ class ShopPage extends Model
         'slug',
         'type',
         'content',
+        'seo_title',
+        'seo_description',
+        'og_image',
+        'seo_metadata',
     ];
 
     protected $casts = [
         'content' => 'array',
+        'seo_metadata' => 'array',
     ];
 
     protected static function boot()
