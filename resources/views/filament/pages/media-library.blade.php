@@ -106,7 +106,7 @@
                         <img
                             src="{{ $thumbnailUrl }}"
                             alt="{{ $media->getCustomProperty('alt', $media->name) }}"
-                            class="object-cover w-full h-full"
+                            class="object-cover w-full h-auto"
                             loading="lazy" />
                         @elseif(str_starts_with($media->mime_type ?? '', 'video/'))
                         <div class="flex items-center justify-center w-full h-full bg-gray-100 dark:bg-gray-700">

@@ -3,12 +3,14 @@
 use Illuminate\Support\Facades\Route;
 
 use App\Models\Page;
+use App\Services\MediaResolver;
 use Inertia\Inertia;
 use App\Models\Form;
 use App\Models\Post;
 use Illuminate\Http\Request;
 use App\Http\Controllers\FormSubmissionController;
 use App\Http\Controllers\VisualBuilderController;
+use App\Http\Controllers\Api\MediaApiController;
 
 Route::get('/', function () {
     $page = Page::where('slug', null)->firstOrFail();
@@ -18,6 +20,9 @@ Route::get('/', function () {
         }
         return $block;
     });
+    
+    // Resolve media IDs to URLs for frontend display
+    $content = MediaResolver::resolveContentMediaUrls($content->toArray());
 
     return inertia('PageTemplate', [
         'page' => $page,
@@ -31,9 +36,11 @@ Route::get('/{slug}', function ($slug) {
         $shopPage = \App\Models\ShopPage::where('slug', $slug)->first();
 
         if ($shopPage) {
+            $content = MediaResolver::resolveContentMediaUrls($shopPage->content ?? []);
+            
             return inertia('PageTemplate', [
                 'page' => $shopPage,
-                'content' => $shopPage->content ?? []
+                'content' => $content
             ]);
         }
     }
@@ -47,6 +54,9 @@ Route::get('/{slug}', function ($slug) {
         }
         return $block;
     });
+    
+    // Resolve media IDs to URLs for frontend display
+    $content = MediaResolver::resolveContentMediaUrls($content->toArray());
 
     return inertia('PageTemplate', [
         'page' => $page,
@@ -97,6 +107,10 @@ Route::get('/api/products', function (Request $request) {
 
     return response()->json($products);
 })->name('api.products.index');
+
+// Media API Routes (for MediaPicker component)
+Route::get('/api/media', [MediaApiController::class, 'index'])->name('api.media.index');
+Route::get('/api/media/{id}', [MediaApiController::class, 'show'])->name('api.media.show');
 
 Route::get('/api/products/{slug}', function ($slug) {
     if (!settings('enable_ecommerce', false)) {

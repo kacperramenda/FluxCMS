@@ -20,8 +20,8 @@ const page = usePage();
 
 const logoUrl = computed(() => {
     if (!props.logo) return "";
-    if (props.logo.startsWith("https")) return props.logo;
-    return `/storage/${props.logo}`;
+    // Backend should always provide full URLs
+    return props.logo;
 });
 
 const menu1Items = computed(() => {

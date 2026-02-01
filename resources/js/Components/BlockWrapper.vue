@@ -40,10 +40,7 @@ const sectionStyle = computed(() => {
 
     // Background image
     if (fieldsData.background_image) {
-        const bgImage = fieldsData.background_image.startsWith("http")
-            ? fieldsData.background_image
-            : `/storage/${fieldsData.background_image}`;
-        style.backgroundImage = `url('${bgImage}')`;
+        style.backgroundImage = `url('${fieldsData.background_image}')`;
         style.backgroundSize = "cover";
         style.backgroundPosition = "center";
         style.backgroundRepeat = "no-repeat";

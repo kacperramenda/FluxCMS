@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Media;
 use App\Models\Page;
 use App\Models\Component;
 use Illuminate\Http\Request;
@@ -9,6 +10,52 @@ use Inertia\Inertia;
 
 class VisualBuilderController extends Controller
 {
+    /**
+     * Resolve media IDs to URLs in fields data.
+     * Converts integer media IDs to their corresponding URLs for frontend display.
+     *
+     * @param array $fieldsData The fields data from component
+     * @param array $schema The component schema to identify image fields
+     * @return array The fields data with resolved media URLs
+     */
+    protected function resolveMediaUrls(array $fieldsData, array $schema): array
+    {
+        // Find all image field names from the schema
+        $imageFields = collect($schema)
+            ->filter(fn($field) => ($field['type'] ?? '') === 'image')
+            ->pluck('name')
+            ->toArray();
+
+        // Also check common background image field
+        $imageFields[] = 'background_image';
+
+        foreach ($imageFields as $fieldName) {
+            if (isset($fieldsData[$fieldName])) {
+                $value = $fieldsData[$fieldName];
+                
+                // Check if it's a numeric media ID
+                if (is_numeric($value) && (int) $value > 0) {
+                    $media = Media::find((int) $value);
+                    if ($media && $media->disk) {
+                        try {
+                            // Store both the ID and the URL for frontend flexibility
+                            $fieldsData[$fieldName . '_id'] = (int) $value;
+                            $fieldsData[$fieldName] = $media->hasGeneratedConversion('optimized') 
+                                ? $media->getUrl('optimized') 
+                                : $media->getUrl();
+                            $fieldsData[$fieldName . '_alt'] = $media->getCustomProperty('alt', '');
+                            $fieldsData[$fieldName . '_title'] = $media->getCustomProperty('title', '');
+                        } catch (\Throwable) {
+                            // Keep original value if URL generation fails
+                        }
+                    }
+                }
+            }
+        }
+
+        return $fieldsData;
+    }
+
     public function show(Page $page)
     {
         $availableComponents = Component::all()->map(function ($component) {
@@ -53,7 +100,8 @@ class VisualBuilderController extends Controller
         });
 
         // Normalize content structure - move global styling fields into fields_data
-        $normalizedContent = collect($page->content)->map(function ($block) {
+        // and resolve media IDs to URLs
+        $normalizedContent = collect($page->content)->map(function ($block) use ($availableComponents) {
             $data = $block['data'] ?? [];
             $fieldsData = $data['fields_data'] ?? [];
 
@@ -83,6 +131,15 @@ class VisualBuilderController extends Controller
                     unset($data[$field]);
                 }
             }
+
+            // Resolve media IDs to URLs
+            $componentName = $data['component_name'] ?? null;
+            $componentSchema = [];
+            if ($componentName) {
+                $component = $availableComponents->firstWhere('component_name', $componentName);
+                $componentSchema = $component['schema'] ?? [];
+            }
+            $fieldsData = $this->resolveMediaUrls($fieldsData, $componentSchema);
 
             $data['fields_data'] = $fieldsData;
             $block['data'] = $data;
@@ -157,7 +214,8 @@ class VisualBuilderController extends Controller
         });
 
         // Normalize content structure - move global styling fields into fields_data
-        $normalizedContent = collect($post->content)->map(function ($block) {
+        // and resolve media IDs to URLs
+        $normalizedContent = collect($post->content)->map(function ($block) use ($availableComponents) {
             $data = $block['data'] ?? [];
             $fieldsData = $data['fields_data'] ?? [];
 
@@ -187,6 +245,15 @@ class VisualBuilderController extends Controller
                     unset($data[$field]);
                 }
             }
+
+            // Resolve media IDs to URLs
+            $componentName = $data['component_name'] ?? null;
+            $componentSchema = [];
+            if ($componentName) {
+                $component = $availableComponents->firstWhere('component_name', $componentName);
+                $componentSchema = $component['schema'] ?? [];
+            }
+            $fieldsData = $this->resolveMediaUrls($fieldsData, $componentSchema);
 
             $data['fields_data'] = $fieldsData;
             $block['data'] = $data;
@@ -281,12 +348,21 @@ class VisualBuilderController extends Controller
         $content = $shopPage->content ?? [];
 
         // Convert shop page content format to visual builder format
-        $normalizedContent = collect($content)->map(function ($block) {
+        // and resolve media IDs to URLs
+        $normalizedContent = collect($content)->map(function ($block) use ($availableComponents) {
             // Shop pages store content as: {id, type, data}
             // Visual builder expects: {type: 'component', data: {component_id, component_name, fields_data, uuid}}
 
             $componentName = $block['type'] ?? 'Unknown';
             $component = Component::where('component_name', $componentName)->first();
+            $componentSchema = [];
+            if ($componentName) {
+                $compData = $availableComponents->firstWhere('component_name', $componentName);
+                $componentSchema = $compData['schema'] ?? [];
+            }
+            
+            $fieldsData = $block['data'] ?? [];
+            $fieldsData = $this->resolveMediaUrls($fieldsData, $componentSchema);
 
             return [
                 'type' => 'component',
@@ -294,7 +370,7 @@ class VisualBuilderController extends Controller
                     'component_id' => $component?->id,
                     'component_name' => $componentName,
                     'display_name' => $component?->name ?? $componentName,
-                    'fields_data' => $block['data'] ?? [],
+                    'fields_data' => $fieldsData,
                     'uuid' => $block['id'] ?? uniqid(),
                 ]
             ];

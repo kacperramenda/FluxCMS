@@ -33,7 +33,7 @@ const alignmentClass = computed(
     <section class="relative min-h-[70vh] flex items-center overflow-hidden">
         <div v-if="backgroundImage" class="absolute inset-0 z-0">
             <img
-                :src="'/storage/' + backgroundImage"
+                :src="backgroundImage"
                 class="w-full h-full object-cover"
                 alt=""
             />
