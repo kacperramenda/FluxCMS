@@ -47,7 +47,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::dropIfExists('media');
-        
+
         if (Schema::hasTable('media_legacy')) {
             Schema::rename('media_legacy', 'media');
         }

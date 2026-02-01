@@ -30,7 +30,7 @@ class MediaLibrary extends Page implements HasActions, HasForms
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::Photo;
 
-    protected static ?string $navigationLabel = 'Media Library';
+    protected static ?string $navigationLabel = 'Biblioteka mediów';
 
     protected static string|UnitEnum|null $navigationGroup = 'Strona';
 
@@ -74,7 +74,7 @@ class MediaLibrary extends Page implements HasActions, HasForms
      */
     public function getTitle(): string
     {
-        return 'Media Library';
+        return 'Biblioteka mediów';
     }
 
     /**
@@ -122,12 +122,12 @@ class MediaLibrary extends Page implements HasActions, HasForms
     public function uploadAction(): Action
     {
         return Action::make('upload')
-            ->label('Upload Media')
+            ->label('Prześlij pliki')
             ->icon('heroicon-o-arrow-up-tray')
             ->color('primary')
             ->form([
                 FileUpload::make('files')
-                    ->label('Files')
+                    ->label('Pliki')
                     ->multiple()
                     ->maxFiles(20)
                     ->maxSize(10240) // 10MB
@@ -144,16 +144,14 @@ class MediaLibrary extends Page implements HasActions, HasForms
                     ->disk('public')
                     ->directory('media')
                     ->visibility('public')
-                    ->imagePreviewHeight('150')
-                    ->panelLayout('grid')
                     ->required(),
             ])
             ->action(function (array $data): void {
                 $this->handleUpload($data['files']);
             })
-            ->modalHeading('Upload Media Files')
-            ->modalDescription('Drag and drop files or click to browse. Maximum 20 files, 10MB each.')
-            ->modalSubmitActionLabel('Upload')
+            ->modalHeading('Prześlij pliki')
+            ->modalDescription('Przeciągnij i upuść pliki lub kliknij, aby przeglądać. Maksymalnie 20 plików, 10MB każdy.')
+            ->modalSubmitActionLabel('Prześlij')
             ->modalWidth('lg');
     }
 
@@ -185,8 +183,8 @@ class MediaLibrary extends Page implements HasActions, HasForms
 
         if ($uploadedCount > 0) {
             Notification::make()
-                ->title('Upload Successful')
-                ->body("Successfully uploaded {$uploadedCount} file(s).")
+                ->title('Przesyłanie zakończone')
+                ->body("Pomyślnie przesłano {$uploadedCount} plik(ów).")
                 ->success()
                 ->send();
 
@@ -237,8 +235,8 @@ class MediaLibrary extends Page implements HasActions, HasForms
         $media->save();
 
         Notification::make()
-            ->title('Media Updated')
-            ->body('Media details have been updated successfully.')
+            ->title('Zapisano')
+            ->body('Szczegóły pliku zostały zaktualizowane.')
             ->success()
             ->send();
 
@@ -280,8 +278,8 @@ class MediaLibrary extends Page implements HasActions, HasForms
         $media->delete();
 
         Notification::make()
-            ->title('Media Deleted')
-            ->body('The media file has been deleted successfully.')
+            ->title('Usunięto')
+            ->body('Plik został pomyślnie usunięty.')
             ->success()
             ->send();
 
@@ -311,14 +309,14 @@ class MediaLibrary extends Page implements HasActions, HasForms
             $this->dispatch('copy-to-clipboard', url: $url);
 
             Notification::make()
-                ->title('URL Copied')
-                ->body('The media URL has been copied to your clipboard.')
+                ->title('Skopiowano')
+                ->body('Adres URL został skopiowany do schowka.')
                 ->success()
                 ->send();
         } catch (\Throwable $e) {
             Notification::make()
-                ->title('Error')
-                ->body('Unable to get URL for this media file.')
+                ->title('Błąd')
+                ->body('Nie udało się pobrać adresu URL tego pliku.')
                 ->danger()
                 ->send();
         }
@@ -377,7 +375,7 @@ class MediaLibrary extends Page implements HasActions, HasForms
                 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
                 'text/plain',
             ])->count(),
-            'videos' => $allMedia->filter(fn ($m) => str_starts_with($m->mime_type ?? '', 'video/'))->count(),
+            'videos' => $allMedia->filter(fn($m) => str_starts_with($m->mime_type ?? '', 'video/'))->count(),
             'totalSize' => $formattedSize,
         ];
     }

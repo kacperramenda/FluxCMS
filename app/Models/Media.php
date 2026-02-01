@@ -64,8 +64,8 @@ class Media extends BaseMedia
     protected function alt(): Attribute
     {
         return Attribute::make(
-            get: fn (): ?string => $this->getCustomProperty('alt'),
-            set: fn (?string $value): array => ['custom_properties' => array_merge(
+            get: fn(): ?string => $this->getCustomProperty('alt'),
+            set: fn(?string $value): array => ['custom_properties' => array_merge(
                 $this->custom_properties ?? [],
                 ['alt' => $value]
             )],
@@ -78,8 +78,8 @@ class Media extends BaseMedia
     protected function title(): Attribute
     {
         return Attribute::make(
-            get: fn (): ?string => $this->getCustomProperty('title'),
-            set: fn (?string $value): array => ['custom_properties' => array_merge(
+            get: fn(): ?string => $this->getCustomProperty('title'),
+            set: fn(?string $value): array => ['custom_properties' => array_merge(
                 $this->custom_properties ?? [],
                 ['title' => $value]
             )],
