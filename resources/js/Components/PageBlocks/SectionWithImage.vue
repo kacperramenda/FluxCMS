@@ -17,9 +17,8 @@ const props = defineProps({
 
 const imageUrl = computed(() => {
     if (!props.img) return "";
-
-    if (props.img.startsWith("https")) return props.img;
-    return `/storage/${props.img}`;
+    // Backend should always provide full URLs
+    return props.img;
 });
 </script>
 

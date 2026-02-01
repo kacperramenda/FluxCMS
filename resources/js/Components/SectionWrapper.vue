@@ -34,7 +34,7 @@ const sectionStyle = computed(() => {
     };
 
     if (props.background_image) {
-        styles.backgroundImage = `url('/storage/${props.background_image}')`;
+        styles.backgroundImage = `url('${props.background_image}')`;
         styles.backgroundSize = "cover";
         styles.backgroundPosition = "center";
     }

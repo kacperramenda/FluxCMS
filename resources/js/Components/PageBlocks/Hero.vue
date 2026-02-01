@@ -14,9 +14,6 @@ const props = defineProps({
     ctaLink: String,
     ctaSecondaryText: String,
     ctaSecondaryLink: String,
-    backgroundImage: String,
-    overlayOpacity: { type: String, default: "0.5" },
-    alignment: { type: String, default: "left" },
 });
 
 const alignmentClass = computed(
@@ -33,7 +30,7 @@ const alignmentClass = computed(
     <section class="relative min-h-[70vh] flex items-center overflow-hidden">
         <div v-if="backgroundImage" class="absolute inset-0 z-0">
             <img
-                :src="'/storage/' + backgroundImage"
+                :src="backgroundImage"
                 class="w-full h-full object-cover"
                 alt=""
             />

@@ -2,7 +2,7 @@
 
 namespace App\Filament\Resources\Components\Schemas;
 
-use Filament\Forms\Components\FileUpload;
+use App\Filament\Forms\Components\MediaPicker;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\Select;
@@ -38,10 +38,9 @@ class ComponentForm
                             'cta' => 'Wezwanie do działania',
                         ])->required(),
 
-                    FileUpload::make('image')
+                    MediaPicker::make('image')
                         ->label('Podgląd (Screen)')
-                        ->image()
-                        ->directory('component-previews'),
+                        ->image(),
                 ])->columnSpanFull(),
 
             Section::make('Struktura pól (Inputy)')

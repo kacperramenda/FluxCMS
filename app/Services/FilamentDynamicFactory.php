@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Filament\Forms\Components\MediaPicker;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\FileUpload;
@@ -94,7 +95,11 @@ class FilamentDynamicFactory
                 ]),
             // -----------------------------------
 
-            'image' => FileUpload::make($field['name'])
+            'image' => MediaPicker::make($field['name'])
+                ->image(),
+
+            // Legacy FileUpload for backwards compatibility
+            'file_upload' => FileUpload::make($field['name'])
                 ->image()
                 ->directory('components')
                 ->multiple(false)

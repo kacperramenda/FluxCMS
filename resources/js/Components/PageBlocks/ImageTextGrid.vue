@@ -21,7 +21,7 @@ const props = defineProps({
             <div :class="{ 'md:order-2': imagePosition === 'left' }">
                 <img
                     v-if="image"
-                    :src="'/storage/' + image"
+                    :src="image"
                     alt=""
                     class="w-full rounded-2xl shadow-lg object-cover aspect-[4/3]"
                 />

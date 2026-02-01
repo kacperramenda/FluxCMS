@@ -12,7 +12,7 @@ class ItemsStats extends BaseWidget
 {
     protected static ?int $sort = 1;
 
-    protected int | string | array $columnSpan = 3;
+    protected int | string | array $columnSpan = 2;
 
     protected function getColumns(): int
     {
@@ -38,12 +38,8 @@ class ItemsStats extends BaseWidget
             Stat::make('Produkty', Product::count())
                 ->description($activeProducts . ' aktywnych')
                 ->descriptionIcon('heroicon-o-shopping-cart')
-                ->color('info')
+                ->color('warning')
                 ->url('/admin/products')
-                ->extraAttributes([
-                    'class' => $lowStock > 0 ? 'border-l-4 border-warning-500' : '',
-                ]),
-
         ];
     }
 }

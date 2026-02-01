@@ -2,12 +2,12 @@
 
 namespace App\Filament\Resources\Pages\Schemas;
 
+use App\Filament\Forms\Components\MediaPicker;
 use App\Filament\Resources\Shared\SharedBlocks;
 use Filament\Schemas\Schema;
 use Filament\Schemas\Components\Section;
 use Filament\Forms\Components\Builder;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\FileUpload;
 use Filament\Schemas\Components\Fieldset;
 use Filament\Schemas\Components\Utilities\Set;
 use Illuminate\Support\Str;
@@ -37,7 +37,7 @@ class PageForm
                     ->schema([
                         TextInput::make('seo_title')->columnSpanFull(),
                         TextInput::make('seo_description')->columnSpanFull(),
-                        FileUpload::make('og_image')->directory('pages/seo')->columnSpanFull(),
+                        MediaPicker::make('og_image')->image()->columnSpanFull(),
                     ]),
             ])->columnSpanFull()->columns(2),
 

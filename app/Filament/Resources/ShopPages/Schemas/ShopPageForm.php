@@ -2,7 +2,7 @@
 
 namespace App\Filament\Resources\ShopPages\Schemas;
 
-use Filament\Forms\Components\FileUpload;
+use App\Filament\Forms\Components\MediaPicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -49,10 +49,9 @@ class ShopPageForm
                             ->rows(3)
                             ->maxLength(500)
                             ->helperText('Opis wyświetlany w wynikach wyszukiwania (max 500 znaków)'),
-                        FileUpload::make('og_image')
+                        MediaPicker::make('og_image')
                             ->label('Obraz OpenGraph')
                             ->image()
-                            ->directory('seo-images')
                             ->helperText('Obraz wyświetlany przy udostępnianiu w mediach społecznościowych (zalecane: 1200x630px)'),
                     ])
                     ->collapsible(),

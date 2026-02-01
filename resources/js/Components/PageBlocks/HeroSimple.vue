@@ -41,7 +41,7 @@ const alignmentClass = computed(
     >
         <div v-if="backgroundImage" class="absolute inset-0 z-0">
             <img
-                :src="'/storage/' + backgroundImage"
+                :src="backgroundImage"
                 class="w-full h-full object-cover"
                 alt=""
             />
