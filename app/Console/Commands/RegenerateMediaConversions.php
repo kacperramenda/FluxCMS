@@ -30,7 +30,7 @@ class RegenerateMediaConversions extends Command
 
         if ($mediaId) {
             $media = Media::find($mediaId);
-            
+
             if (!$media) {
                 $this->error("Media with ID {$mediaId} not found.");
                 return self::FAILURE;
@@ -39,7 +39,7 @@ class RegenerateMediaConversions extends Command
             $this->info("Regenerating conversions for media ID {$mediaId}...");
             $this->regenerateForMedia($media);
             $this->info('Done!');
-            
+
             return self::SUCCESS;
         }
 
@@ -53,7 +53,7 @@ class RegenerateMediaConversions extends Command
         }
 
         $this->info("Regenerating conversions for {$total} media files...");
-        
+
         $progressBar = $this->output->createProgressBar($total);
         $progressBar->start();
 
@@ -85,4 +85,3 @@ class RegenerateMediaConversions extends Command
         }
     }
 }
-

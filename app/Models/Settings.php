@@ -37,6 +37,19 @@ class Settings extends Model
         'enable_ecommerce' => 'boolean',
     ];
 
+    protected static function booted()
+    {
+        static::saved(function () {
+            \Illuminate\Support\Facades\Cache::forget('global_settings');
+            \Illuminate\Support\Facades\Cache::forget('global_menus');
+        });
+
+        static::deleted(function () {
+            \Illuminate\Support\Facades\Cache::forget('global_settings');
+            \Illuminate\Support\Facades\Cache::forget('global_menus');
+        });
+    }
+
     public static function get()
     {
         return static::firstOrCreate([]);

@@ -46,23 +46,35 @@ class HandleInertiaRequests extends Middleware
                 // Dodaj link do koszyka automatycznie jeśli sklep jest włączony
                 if (settings('enable_ecommerce', false)) {
                     foreach ($menus as $handle => &$items) {
-                        // Sprawdź czy koszyk już nie istnieje
-                        $hasCart = collect($items)->contains(function ($item) {
-                            return isset($item['url']) && $item['url'] === '/koszyk';
+                        // Sprawdź czy koszyk z ikoną już nie istnieje
+                        $hasCartIcon = collect($items)->contains(function ($item) {
+                            return isset($item['icon']) && $item['icon'] === 'cart';
                         });
 
-                        if (!$hasCart) {
+                        if (!$hasCartIcon) {
+                            // Znajdź maksymalną kolejność w menu
+                            $maxOrder = collect($items)->max('order') ?? 0;
+                            
+                            // Znajdź następny wolny ID (największy ID + 1)
+                            $maxId = collect($items)->pluck('id')->filter()->map(fn($id) => (int)$id)->max() ?? 0;
+
                             $items[] = [
+                                'id' => (string)($maxId + 1),
                                 'label' => 'Koszyk',
                                 'type' => 'custom',
                                 'url' => '/koszyk',
-                                'icon' => 'cart', // Opcjonalna ikona
+                                'icon' => 'cart',
+                                'parent_id' => null, // Element główny
+                                'order' => $maxOrder + 1, // Na końcu menu
                             ];
                         }
                     }
                 }
 
                 return $menus;
+            }),
+            'settings' => \Illuminate\Support\Facades\Cache::remember('global_settings', 3600, function () {
+                return \App\Models\Settings::get();
             }),
         ]);
     }

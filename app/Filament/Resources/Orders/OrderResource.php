@@ -31,6 +31,11 @@ class OrderResource extends Resource
 
     protected static ?int $navigationSort = 3;
 
+    public static function shouldRegisterNavigation(): bool
+    {
+        return settings('enable_ecommerce', false);
+    }
+
     public static function form(Schema $schema): Schema
     {
         return OrderForm::configure($schema);
