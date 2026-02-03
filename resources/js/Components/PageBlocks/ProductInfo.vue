@@ -19,9 +19,7 @@
                 <div>
                     <img
                         :src="
-                            product.image
-                                ? `/storage/${product.image}`
-                                : '/images/placeholder.jpg'
+                            product.image_url || '/images/placeholder.jpg'
                         "
                         :alt="product.title"
                         class="w-full rounded-lg shadow-lg"

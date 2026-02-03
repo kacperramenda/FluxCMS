@@ -3,7 +3,9 @@
 namespace App\Filament\Resources\Products\Schemas;
 
 use App\Filament\Forms\Components\MediaPicker;
+use App\Models\Category;
 use Filament\Forms\Components\RichEditor;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
@@ -26,6 +28,12 @@ class ProductForm
                             ->required()
                             ->maxLength(255)
                             ->unique(ignoreRecord: true),
+                        Select::make('category_id')
+                            ->label('Kategoria')
+                            ->options(fn() => Category::where('is_active', true)->orderBy('name')->pluck('name', 'id'))
+                            ->searchable()
+                            ->nullable()
+                            ->helperText('Wybierz kategorię produktu'),
                         RichEditor::make('description')
                             ->label('Opis')
                             ->columnSpanFull(),

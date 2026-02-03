@@ -65,41 +65,6 @@ Route::get('/', function () {
     ]);
 });
 
-Route::get('/{slug}', function ($slug) {
-    // Check if it's a shop page first
-    if (settings('enable_ecommerce', false)) {
-        $shopPage = \App\Models\ShopPage::where('slug', $slug)->first();
-
-        if ($shopPage) {
-            $content = MediaResolver::resolveContentMediaUrls($shopPage->content ?? []);
-
-            return inertia('PageTemplate', [
-                'page' => $shopPage,
-                'content' => $content
-            ]);
-        }
-    }
-
-    // Otherwise, treat it as a regular page
-    $page = Page::where('slug', $slug)->firstOrFail();
-
-    $content = collect($page->content)->map(function ($block) {
-        if ($block['type'] === 'component' && $block['data']['component_name'] === 'PostsGrid') {
-            $block['data']['posts_data'] = \App\Models\Post::where('is_published', true)->latest()->limit(3)->get();
-        }
-        return $block;
-    });
-
-    // Resolve media IDs to URLs for frontend display
-    $content = MediaResolver::resolveContentMediaUrls($content->toArray());
-
-    return inertia('PageTemplate', [
-        'page' => $page,
-        'content' => $content
-    ]);
-});
-
-
 Route::post('/f/{handle}', [FormSubmissionController::class, 'store'])->name('forms.submit');
 
 // Visual Builder Routes
@@ -136,7 +101,8 @@ Route::get('/api/products', function (Request $request) {
         abort(404);
     }
 
-    $products = \App\Models\Product::where('is_active', true)
+    $products = \App\Models\Product::with('category')
+        ->where('is_active', true)
         ->latest()
         ->get();
 
@@ -152,7 +118,8 @@ Route::get('/api/products/{slug}', function ($slug) {
         abort(404);
     }
 
-    $product = \App\Models\Product::where('slug', $slug)
+    $product = \App\Models\Product::with('category')
+        ->where('slug', $slug)
         ->where('is_active', true)
         ->firstOrFail();
 
@@ -173,17 +140,35 @@ Route::get('/blog/{slug}', function ($slug) {
     ]);
 })->name('posts.show');
 
+// Single product page (without category) - MUST be before /{categorySlug}/{productSlug}
 Route::get('/produkt/{slug}', function ($slug) {
     if (!settings('enable_ecommerce', false)) {
         abort(404);
     }
 
-    $product = \App\Models\Product::where('slug', $slug)
+    $product = \App\Models\Product::with('category')
+        ->where('slug', $slug)
         ->where('is_active', true)
         ->firstOrFail();
 
     // Get the product page template
-    $shopPage = \App\Models\ShopPage::where('type', 'product')->firstOrFail();
+    $shopPage = \App\Models\ShopPage::where('type', 'product')->first();
+
+    if (!$shopPage) {
+        // If no shop page exists, create a default one with ProductInfo
+        return inertia('PageTemplate', [
+            'page' => (object)['title' => $product->title, 'slug' => 'produkt/' . $slug],
+            'content' => [[
+                'type' => 'component',
+                'data' => [
+                    'component_name' => 'ProductInfo',
+                    'fields_data' => [],
+                    'uuid' => uniqid(),
+                ]
+            ]],
+            'product' => $product,
+        ]);
+    }
 
     // Normalize content format
     $content = collect($shopPage->content ?? [])->map(function ($block) {
@@ -203,6 +188,105 @@ Route::get('/produkt/{slug}', function ($slug) {
         'product' => $product,
     ]);
 })->name('products.show');
+
+// Product with category URL: /category-slug/product-slug
+Route::get('/{categorySlug}/{productSlug}', function ($categorySlug, $productSlug) {
+    if (!settings('enable_ecommerce', false)) {
+        abort(404);
+    }
+
+    // First check if it's a valid category
+    $category = \App\Models\Category::where('slug', $categorySlug)
+        ->where('is_active', true)
+        ->first();
+
+    if (!$category) {
+        abort(404);
+    }
+
+    // Find the product in this category
+    $product = \App\Models\Product::where('slug', $productSlug)
+        ->where('category_id', $category->id)
+        ->where('is_active', true)
+        ->firstOrFail();
+
+    // Get the product page template
+    $shopPage = \App\Models\ShopPage::where('type', 'product')->first();
+
+    if (!$shopPage) {
+        return inertia('PageTemplate', [
+            'page' => (object)['title' => $product->title, 'slug' => $categorySlug . '/' . $productSlug],
+            'content' => [[
+                'type' => 'component',
+                'data' => [
+                    'component_name' => 'ProductInfo',
+                    'fields_data' => [],
+                    'uuid' => uniqid(),
+                ]
+            ]],
+            'product' => $product,
+            'category' => $category,
+        ]);
+    }
+
+    // Normalize content format
+    $content = collect($shopPage->content ?? [])->map(function ($block) {
+        return [
+            'type' => 'component',
+            'data' => [
+                'component_name' => $block['type'] ?? 'Unknown',
+                'fields_data' => $block['data'] ?? [],
+                'uuid' => $block['id'] ?? uniqid(),
+            ]
+        ];
+    })->toArray();
+
+    return inertia('PageTemplate', [
+        'page' => $shopPage,
+        'content' => $content,
+        'product' => $product,
+        'category' => $category,
+    ]);
+})->where('categorySlug', '(?!produkt$|kategoria$|blog$|sklep$|koszyk$|admin$|api$)[a-z0-9\-]+')->where('productSlug', '[a-z0-9\-]+')->name('products.show.category');
+
+// Category page route
+Route::get('/kategoria/{slug}', function ($slug) {
+    if (!settings('enable_ecommerce', false)) {
+        abort(404);
+    }
+
+    $category = \App\Models\Category::where('slug', $slug)->where('is_active', true)->firstOrFail();
+    
+    $products = \App\Models\Product::where('category_id', $category->id)
+        ->where('is_active', true)
+        ->latest()
+        ->get();
+
+    // Get child categories
+    $childCategories = $category->children()->where('is_active', true)->orderBy('order')->get();
+
+    return inertia('PageTemplate', [
+        'page' => (object)[
+            'title' => $category->name,
+            'slug' => 'kategoria/' . $category->slug,
+            'meta_description' => $category->description,
+        ],
+        'content' => [[
+            'type' => 'component',
+            'data' => [
+                'component_name' => 'ProductGrid',
+                'fields_data' => [
+                    'title' => $category->name,
+                    'description' => $category->description,
+                ],
+                'uuid' => uniqid(),
+            ]
+        ]],
+        'category' => $category,
+        'products' => $products,
+        'childCategories' => $childCategories,
+    ]);
+})->name('category.show');
 
 // Shop pages routes
 Route::get('/sklep', function () {
@@ -353,3 +437,38 @@ Route::post('/api/orders', function (Request $request) {
         'order_id' => $order->id,
     ]);
 })->name('api.orders.store');
+
+// CATCH-ALL ROUTE - must be last!
+Route::get('/{slug}', function ($slug) {
+    // Check if it's a shop page first
+    if (settings('enable_ecommerce', false)) {
+        $shopPage = \App\Models\ShopPage::where('slug', $slug)->first();
+
+        if ($shopPage) {
+            $content = MediaResolver::resolveContentMediaUrls($shopPage->content ?? []);
+
+            return inertia('PageTemplate', [
+                'page' => $shopPage,
+                'content' => $content
+            ]);
+        }
+    }
+
+    // Otherwise, treat it as a regular page
+    $page = Page::where('slug', $slug)->firstOrFail();
+
+    $content = collect($page->content)->map(function ($block) {
+        if ($block['type'] === 'component' && $block['data']['component_name'] === 'PostsGrid') {
+            $block['data']['posts_data'] = \App\Models\Post::where('is_published', true)->latest()->limit(3)->get();
+        }
+        return $block;
+    });
+
+    // Resolve media IDs to URLs for frontend display
+    $content = MediaResolver::resolveContentMediaUrls($content->toArray());
+
+    return inertia('PageTemplate', [
+        'page' => $page,
+        'content' => $content
+    ]);
+})->where('slug', '[^/]+'); // Single segment only, no slashes

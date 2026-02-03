@@ -39,8 +39,12 @@ class MediaResolver
                                 ? $media->getUrl('optimized')
                                 : $media->getUrl();
 
+                            // Convert to relative URL to avoid domain mismatch issues
+                            $parsed = parse_url($url);
+                            $relativeUrl = ($parsed['path'] ?? '') . (isset($parsed['query']) ? '?' . $parsed['query'] : '');
+
                             // Store the resolved URL (replacing the ID)
-                            $fieldsData[$fieldName] = $url;
+                            $fieldsData[$fieldName] = $relativeUrl;
 
                             // Store metadata in separate fields
                             $fieldsData[$fieldName . '_id'] = (int) $value;

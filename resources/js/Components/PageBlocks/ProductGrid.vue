@@ -31,14 +31,12 @@
                 <Link
                     v-for="product in filteredProducts"
                     :key="product.id"
-                    :href="`/produkt/${product.slug}`"
+                    :href="product.url || `/produkt/${product.slug}`"
                     class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow block"
                 >
                     <img
                         :src="
-                            product.image
-                                ? `/storage/${product.image}`
-                                : '/images/placeholder.jpg'
+                            product.image_url || '/images/placeholder.jpg'
                         "
                         :alt="product.title"
                         class="w-full h-48 object-contain"

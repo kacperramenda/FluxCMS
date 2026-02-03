@@ -17,14 +17,18 @@ class ProductsTable
     {
         return $table
             ->columns([
-                ImageColumn::make('image')
+                ImageColumn::make('image_url')
                     ->label('Zdjęcie')
-                    ->disk('public')
                     ->square(),
                 TextColumn::make('title')
                     ->label('Tytuł')
                     ->searchable()
                     ->sortable(),
+                TextColumn::make('category.name')
+                    ->label('Kategoria')
+                    ->searchable()
+                    ->sortable()
+                    ->placeholder('Brak kategorii'),
                 TextColumn::make('slug')
                     ->label('Slug')
                     ->searchable()

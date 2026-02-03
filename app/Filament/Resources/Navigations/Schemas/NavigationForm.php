@@ -67,6 +67,7 @@ class NavigationForm
                         ->options([
                             'page' => 'Strona wewnętrzna',
                             'shop_page' => 'Strona sklepu',
+                            'category' => 'Kategoria produktów',
                             'custom' => 'Własny URL',
                         ])
                         ->default('page')
@@ -101,6 +102,18 @@ class NavigationForm
                         }))
                         ->searchable()
                         ->visible(fn($get) => $get('type') === 'shop_page')
+                        ->required()
+                        ->columnSpanFull(),
+
+                    // Wybór kategorii produktów
+                    Select::make('url')
+                        ->label('Wybierz kategorię')
+                        ->options(fn() => \App\Models\Category::where('is_active', true)->orderBy('name')->get()->mapWithKeys(function ($category) {
+                            $displayName = $category->name . ' (/kategoria/' . $category->slug . ')';
+                            return ['/kategoria/' . $category->slug => $displayName];
+                        }))
+                        ->searchable()
+                        ->visible(fn($get) => $get('type') === 'category')
                         ->required()
                         ->columnSpanFull(),
 
