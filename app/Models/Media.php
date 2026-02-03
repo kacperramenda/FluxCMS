@@ -59,7 +59,7 @@ class Media extends BaseMedia
             ->quality(85)
             ->optimize()
             ->nonQueued();
-        
+
         // Original size but optimized and converted to WebP for smaller file size
         $this->addMediaConversion('original-optimized')
             ->format('webp')

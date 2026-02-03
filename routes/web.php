@@ -12,6 +12,41 @@ use App\Http\Controllers\FormSubmissionController;
 use App\Http\Controllers\VisualBuilderController;
 use App\Http\Controllers\Api\MediaApiController;
 
+Route::get('/debug-menu', function () {
+    \Illuminate\Support\Facades\Cache::forget('global_menus');
+    return response()->json(\Illuminate\Support\Facades\Cache::remember('global_menus', 3600, function () {
+        $menus = \App\Models\Navigation::all(['handle', 'items'])
+            ->keyBy('handle')
+            ->map->items
+            ->toArray();
+
+        if (settings('enable_ecommerce', false)) {
+            foreach ($menus as $handle => &$items) {
+                $hasCartIcon = collect($items)->contains(function ($item) {
+                    return isset($item['icon']) && $item['icon'] === 'cart';
+                });
+
+                if (!$hasCartIcon) {
+                    $maxOrder = collect($items)->max('order') ?? 0;
+                    $maxId = collect($items)->pluck('id')->filter()->map(fn($id) => (int)$id)->max() ?? 0;
+
+                    $items[] = [
+                        'id' => (string)($maxId + 1),
+                        'label' => 'Koszyk',
+                        'type' => 'custom',
+                        'url' => '/koszyk',
+                        'icon' => 'cart',
+                        'parent_id' => null,
+                        'order' => $maxOrder + 1,
+                    ];
+                }
+            }
+        }
+
+        return $menus;
+    }));
+});
+
 Route::get('/', function () {
     $page = Page::where('slug', null)->firstOrFail();
     $content = collect($page->content)->map(function ($block) {
@@ -168,6 +203,97 @@ Route::get('/produkt/{slug}', function ($slug) {
         'product' => $product,
     ]);
 })->name('products.show');
+
+// Shop pages routes
+Route::get('/sklep', function () {
+    if (!settings('enable_ecommerce', false)) {
+        abort(404);
+    }
+
+    $shopPage = \App\Models\ShopPage::where('type', 'shop')->first();
+
+    if (!$shopPage) {
+        // If no shop page exists, create a default one with ProductGrid
+        return inertia('PageTemplate', [
+            'page' => (object)['title' => 'Sklep', 'slug' => 'sklep'],
+            'content' => [[
+                'type' => 'component',
+                'data' => [
+                    'component_name' => 'ProductGrid',
+                    'fields_data' => [],
+                    'uuid' => uniqid(),
+                ]
+            ]]
+        ]);
+    }
+
+    $content = MediaResolver::resolveContentMediaUrls($shopPage->content ?? []);
+
+    return inertia('PageTemplate', [
+        'page' => $shopPage,
+        'content' => $content
+    ]);
+})->name('shop.index');
+
+Route::get('/koszyk', function () {
+    if (!settings('enable_ecommerce', false)) {
+        abort(404);
+    }
+
+    $cartPage = \App\Models\ShopPage::where('type', 'cart')->first();
+
+    if (!$cartPage) {
+        // Default cart page with Cart component
+        return inertia('PageTemplate', [
+            'page' => (object)['title' => 'Koszyk', 'slug' => 'koszyk'],
+            'content' => [[
+                'type' => 'component',
+                'data' => [
+                    'component_name' => 'Cart',
+                    'fields_data' => [],
+                    'uuid' => uniqid(),
+                ]
+            ]]
+        ]);
+    }
+
+    $content = MediaResolver::resolveContentMediaUrls($cartPage->content ?? []);
+
+    return inertia('PageTemplate', [
+        'page' => $cartPage,
+        'content' => $content
+    ]);
+})->name('cart.index');
+
+Route::get('/checkout', function () {
+    if (!settings('enable_ecommerce', false)) {
+        abort(404);
+    }
+
+    $checkoutPage = \App\Models\ShopPage::where('type', 'checkout')->first();
+
+    if (!$checkoutPage) {
+        // Default checkout page with Checkout component
+        return inertia('PageTemplate', [
+            'page' => (object)['title' => 'Kasa', 'slug' => 'checkout'],
+            'content' => [[
+                'type' => 'component',
+                'data' => [
+                    'component_name' => 'Checkout',
+                    'fields_data' => [],
+                    'uuid' => uniqid(),
+                ]
+            ]]
+        ]);
+    }
+
+    $content = MediaResolver::resolveContentMediaUrls($checkoutPage->content ?? []);
+
+    return inertia('PageTemplate', [
+        'page' => $checkoutPage,
+        'content' => $content
+    ]);
+})->name('checkout.index');
 
 // Order submission endpoint
 Route::post('/api/orders', function (Request $request) {
