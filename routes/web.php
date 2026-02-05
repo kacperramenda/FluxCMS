@@ -256,7 +256,7 @@ Route::get('/kategoria/{slug}', function ($slug) {
     }
 
     $category = \App\Models\Category::where('slug', $slug)->where('is_active', true)->firstOrFail();
-    
+
     $products = \App\Models\Product::where('category_id', $category->id)
         ->where('is_active', true)
         ->latest()

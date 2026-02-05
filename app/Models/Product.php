@@ -55,7 +55,7 @@ class Product extends Model
         if ($this->category) {
             return '/' . $this->category->slug . '/' . $this->slug;
         }
-        
+
         return '/produkt/' . $this->slug;
     }
 
@@ -76,8 +76,11 @@ class Product extends Model
                     $url = $media->hasGeneratedConversion('optimized')
                         ? $media->getUrl('optimized')
                         : $media->getUrl();
-                    
-                    // Convert to relative URL
+                    // If in Filament (admin), return full URL
+                    if (request() && str_contains(request()->path(), 'admin')) {
+                        return $url;
+                    }
+                    // Otherwise, return relative URL for frontend
                     $parsed = parse_url($url);
                     return ($parsed['path'] ?? '') . (isset($parsed['query']) ? '?' . $parsed['query'] : '');
                 } catch (\Throwable) {
@@ -93,6 +96,9 @@ class Product extends Model
         }
 
         // Otherwise, treat as storage path
-        return '/storage/' . $this->image;
+        if (request() && str_contains(request()->path(), 'admin')) {
+            return url('/storage/' . ltrim($this->image, '/'));
+        }
+        return '/storage/' . ltrim($this->image, '/');
     }
 }

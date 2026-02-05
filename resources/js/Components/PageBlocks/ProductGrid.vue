@@ -24,10 +24,7 @@
                 <p class="text-red-500 text-sm">{{ error }}</p>
             </div>
 
-            <div
-                v-else-if="filteredProducts.length > 0"
-                :class="`grid gap-6 md:grid-cols-${data.columns || 3}`"
-            >
+            <div v-else-if="filteredProducts.length > 0" :class="gridClass">
                 <Link
                     v-for="product in filteredProducts"
                     :key="product.id"
@@ -35,9 +32,7 @@
                     class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow block"
                 >
                     <img
-                        :src="
-                            product.image_url || '/images/placeholder.jpg'
-                        "
+                        :src="product.image_url || '/images/placeholder.jpg'"
                         :alt="product.title"
                         class="w-full h-48 object-contain"
                     />
@@ -110,6 +105,27 @@ const filteredProducts = computed(() => {
             product.title.toLowerCase().includes(query) ||
             product.description?.toLowerCase().includes(query),
     );
+});
+
+// Responsive columns (mobile, tablet, desktop)
+const columnsDesktop = Number(
+    props.data?.columnsDesktop ?? props.data?.columns ?? 4,
+);
+const columnsTablet = Number(
+    props.data?.columnsTablet ?? props.data?.columns ?? 3,
+);
+const columnsMobile = Number(
+    props.data?.columnsMobile ?? props.data?.columns ?? 1,
+);
+
+const gridClass = computed(() => {
+    // Clamp values to reasonable range 1..6
+    const clamp = (v) => Math.min(6, Math.max(1, isNaN(v) ? 1 : v));
+    const md = clamp(columnsTablet);
+    const lg = clamp(columnsDesktop);
+    const sm = clamp(columnsMobile);
+
+    return `grid gap-6 grid-cols-${sm} md:grid-cols-${md} lg:grid-cols-${lg}`;
 });
 
 onMounted(async () => {

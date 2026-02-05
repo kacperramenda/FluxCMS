@@ -364,6 +364,11 @@ class VisualBuilderController extends Controller
             $fieldsData = $block['data'] ?? [];
             $fieldsData = $this->resolveMediaUrls($fieldsData, $componentSchema);
 
+            // Ensure 'data' field is JSON-friendly for builder UI (avoid null)
+            if (!array_key_exists('data', $fieldsData) || is_null($fieldsData['data'])) {
+                $fieldsData['data'] = [];
+            }
+
             return [
                 'type' => 'component',
                 'data' => [

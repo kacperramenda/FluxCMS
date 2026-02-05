@@ -33,7 +33,7 @@ class NavigationForm
                             $items = $get('../../items') ?? [];
                             // Get the current item's UUID key in the repeater
                             $currentKey = $get('../../');
-                            
+
                             $options = [null => 'Brak (element główny)'];
 
                             foreach ($items as $key => $item) {
@@ -131,13 +131,13 @@ class NavigationForm
                         // Create a mapping of ID to array key (UUID in Filament)
                         $keys = array_keys($state);
                         $idToKeyMap = [];
-                        
+
                         foreach ($state as $key => $item) {
                             if (isset($item['id'])) {
                                 $idToKeyMap[$item['id']] = $key;
                             }
                         }
-                        
+
                         // Update parent_id from ID to key
                         $newState = [];
                         foreach ($state as $key => $item) {
@@ -146,7 +146,7 @@ class NavigationForm
                             }
                             $newState[$key] = $item;
                         }
-                        
+
                         $component->state($newState);
                     }
                 })

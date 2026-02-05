@@ -5,9 +5,6 @@ namespace App\Filament\Resources\Categories\Tables;
 use Filament\Actions\DeleteAction as ActionsDeleteAction;
 use Filament\Actions\DeleteBulkAction as ActionsDeleteBulkAction;
 use Filament\Actions\EditAction as ActionsEditAction;
-use Filament\Tables\Actions\DeleteBulkAction;
-use Filament\Tables\Actions\EditAction;
-use Filament\Tables\Actions\DeleteAction;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
@@ -21,10 +18,12 @@ class CategoriesTable
     {
         return $table
             ->columns([
-                ImageColumn::make('image')
+                ImageColumn::make('image_url')
                     ->label('Obrazek')
                     ->circular()
-                    ->defaultImageUrl(fn() => 'https://via.placeholder.com/40'),
+                    ->getStateUsing(fn($record) => $record->image_url ?? null)
+                    ->defaultImageUrl(fn() => null),
+
 
                 TextColumn::make('name')
                     ->label('Nazwa')
