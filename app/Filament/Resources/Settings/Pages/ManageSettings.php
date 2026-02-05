@@ -6,6 +6,8 @@ use App\Filament\Resources\Settings\SettingsResource;
 use App\Models\Settings;
 use Filament\Actions\Action;
 use Filament\Resources\Pages\EditRecord;
+use Illuminate\Support\Facades\Cache;
+use Filament\Notifications\Notification;
 
 class ManageSettings extends EditRecord
 {
@@ -35,6 +37,21 @@ class ManageSettings extends EditRecord
 
     protected function getHeaderActions(): array
     {
-        return [];
+        return [
+            Action::make('generateSitemap')
+                ->label('Regeneruj Sitemap')
+                ->icon('heroicon-o-map')
+                ->color('info')
+                ->action(function () {
+                    // Clear the sitemap cache to force regeneration
+                    Cache::forget('sitemap_xml');
+                    
+                    Notification::make()
+                        ->title('Sitemap zregenerowany')
+                        ->body('Plik sitemap.xml został pomyślnie odświeżony.')
+                        ->success()
+                        ->send();
+                }),
+        ];
     }
 }

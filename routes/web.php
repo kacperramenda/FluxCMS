@@ -453,6 +453,21 @@ Route::post('/api/orders', function (Request $request) {
     ]);
 })->name('api.orders.store');
 
+// Sitemap route
+Route::get('/sitemap.xml', [App\Http\Controllers\SitemapController::class, 'index'])->name('sitemap');
+
+// Robots.txt route
+Route::get('/robots.txt', function () {
+    $robots = "User-agent: *\n";
+    $robots .= "Allow: /\n";
+    $robots .= "Disallow: /admin/\n";
+    $robots .= "Disallow: /api/\n\n";
+    $robots .= "Sitemap: " . url('/sitemap.xml');
+
+    return response($robots, 200)
+        ->header('Content-Type', 'text/plain; charset=utf-8');
+})->name('robots');
+
 // CATCH-ALL ROUTE - must be last!
 Route::get('/{slug}', function ($slug) {
     // Check if it's a shop page first
