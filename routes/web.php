@@ -101,7 +101,7 @@ Route::get('/api/products', function (Request $request) {
         abort(404);
     }
 
-    $products = \App\Models\Product::with('category')
+    $products = \App\Models\Product::with('category', 'variants')
         ->where('is_active', true)
         ->latest()
         ->get();
@@ -118,7 +118,7 @@ Route::get('/api/products/{slug}', function ($slug) {
         abort(404);
     }
 
-    $product = \App\Models\Product::with('category')
+    $product = \App\Models\Product::with('category', 'variants')
         ->where('slug', $slug)
         ->where('is_active', true)
         ->firstOrFail();
@@ -146,7 +146,7 @@ Route::get('/produkt/{slug}', function ($slug) {
         abort(404);
     }
 
-    $product = \App\Models\Product::with('category')
+    $product = \App\Models\Product::with('category', 'variants')
         ->where('slug', $slug)
         ->where('is_active', true)
         ->firstOrFail();
@@ -205,7 +205,8 @@ Route::get('/{categorySlug}/{productSlug}', function ($categorySlug, $productSlu
     }
 
     // Find the product in this category
-    $product = \App\Models\Product::where('slug', $productSlug)
+    $product = \App\Models\Product::with('variants')
+        ->where('slug', $productSlug)
         ->where('category_id', $category->id)
         ->where('is_active', true)
         ->firstOrFail();

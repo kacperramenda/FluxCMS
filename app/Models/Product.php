@@ -11,6 +11,7 @@ class Product extends Model
     protected $fillable = [
         'title',
         'slug',
+        'sku',
         'description',
         'price',
         'image',
@@ -40,6 +41,11 @@ class Product extends Model
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
+    }
+
+    public function variants()
+    {
+        return $this->hasMany(ProductVariant::class);
     }
 
     public function orderItems()

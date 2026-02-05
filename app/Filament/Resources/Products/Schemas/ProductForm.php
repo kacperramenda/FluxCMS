@@ -8,6 +8,7 @@ use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Forms\Components\Repeater;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 
@@ -28,6 +29,11 @@ class ProductForm
                             ->required()
                             ->maxLength(255)
                             ->unique(ignoreRecord: true),
+                        TextInput::make('sku')
+                            ->label('SKU produktu')
+                            ->maxLength(255)
+                            ->unique(ignoreRecord: true)
+                            ->helperText('Główny kod produktu (opcjonalny)'),
                         Select::make('category_id')
                             ->label('Kategoria')
                             ->options(fn() => Category::where('is_active', true)->orderBy('name')->pluck('name', 'id'))
@@ -57,6 +63,43 @@ class ProductForm
                         MediaPicker::make('image')
                             ->label('Zdjęcie produktu')
                             ->image(),
+                    ]),
+                Section::make('Warianty produktu')
+                    ->schema([
+                        Repeater::make('variants')
+                            ->label('Warianty')
+                            ->relationship('variants')
+                            ->schema([
+                                TextInput::make('name')
+                                    ->label('Nazwa wariantu')
+                                    ->placeholder('np. "Czerwony", "Duży", "16GB"')
+                                    ->required()
+                                    ->maxLength(255),
+                                TextInput::make('sku')
+                                    ->label('SKU wariantu')
+                                    ->required()
+                                    ->maxLength(255)
+                                    ->unique(table: 'product_variants', column: 'sku', ignoreRecord: true),
+                                TextInput::make('stock')
+                                    ->label('Stan magazynowy')
+                                    ->required()
+                                    ->numeric()
+                                    ->default(0),
+                                MediaPicker::make('image')
+                                    ->label('Zdjęcie wariantu')
+                                    ->image(),
+                                RichEditor::make('description')
+                                    ->label('Opis wariantu')
+                                    ->columnSpanFull(),
+                                Toggle::make('is_active')
+                                    ->label('Aktywny')
+                                    ->default(true),
+                            ])
+                            ->columns(2)
+                            ->collapsible()
+                            ->collapsed()
+                            ->columnSpanFull()
+                            ->addActionLabel('Dodaj wariant'),
                     ]),
                 Section::make('Status')
                     ->schema([

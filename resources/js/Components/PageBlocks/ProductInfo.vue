@@ -19,7 +19,9 @@
                 <div>
                     <img
                         :src="
-                            product.image_url || '/images/placeholder.jpg'
+                            selectedVariant?.image_url ||
+                            product.image_url ||
+                            '/images/placeholder.jpg'
                         "
                         :alt="product.title"
                         class="w-full rounded-lg shadow-lg"
@@ -28,29 +30,84 @@
 
                 <div>
                     <h1 class="text-4xl font-bold mb-4">{{ product.title }}</h1>
-                    <div class="text-3xl font-bold text-green-600 mb-6">
-                        {{ product.price }} PLN
+
+                    <!-- Product Variants Selector -->
+                    <div v-if="activeVariants.length > 0" class="mb-6">
+                        <p class="text-sm font-semibold text-gray-700 mb-3">
+                            Dostępne warianty:
+                        </p>
+                        <div class="flex flex-wrap gap-2">
+                            <button
+                                v-for="variant in activeVariants"
+                                :key="variant.id"
+                                @click="selectVariant(variant)"
+                                :class="[
+                                    'px-4 py-2 rounded-lg border-2 font-medium transition',
+                                    selectedVariant?.id === variant.id
+                                        ? 'border-green-600 bg-green-50 text-green-700'
+                                        : 'border-gray-300 bg-white text-gray-700 hover:border-gray-400',
+                                ]"
+                            >
+                                {{ variant.name }}
+                            </button>
+                        </div>
                     </div>
 
-                    <div v-html="product.description" class="prose mb-6"></div>
+                    <!-- Price and Stock -->
+                    <div v-if="selectedVariant" class="mb-6">
+                        <div class="text-3xl font-bold text-green-600 mb-2">
+                            {{ selectedVariant.price || product.price }} PLN
+                        </div>
+                        <div class="text-gray-600">
+                            <span v-if="selectedVariant.sku">
+                                SKU: {{ selectedVariant.sku }}
+                            </span>
+                            <span v-else-if="product.sku">
+                                SKU: {{ product.sku }}
+                            </span>
+                        </div>
+                    </div>
 
+                    <div v-else class="mb-6">
+                        <div class="text-3xl font-bold text-green-600 mb-2">
+                            {{ product.price }} PLN
+                        </div>
+                        <div v-if="product.sku" class="text-gray-600">
+                            SKU: {{ product.sku }}
+                        </div>
+                    </div>
+
+                    <!-- Description -->
+                    <div
+                        v-if="selectedVariant?.description"
+                        v-html="selectedVariant.description"
+                        class="prose mb-6"
+                    ></div>
+                    <div
+                        v-else
+                        v-html="product.description"
+                        class="prose mb-6"
+                    ></div>
+
+                    <!-- Stock Status -->
                     <div class="mb-6">
                         <span class="text-gray-600">Stan magazynowy: </span>
                         <span
                             :class="
-                                product.stock > 0
+                                currentStock > 0
                                     ? 'text-green-600'
                                     : 'text-red-600'
                             "
                         >
                             {{
-                                product.stock > 0
-                                    ? `${product.stock} szt.`
+                                currentStock > 0
+                                    ? `${currentStock} szt.`
                                     : "Brak na stanie"
                             }}
                         </span>
                     </div>
 
+                    <!-- Add to Cart -->
                     <div class="mb-4">
                         <div
                             v-if="showSuccess"
@@ -64,12 +121,12 @@
                                 type="number"
                                 v-model="quantity"
                                 min="1"
-                                :max="product.stock"
+                                :max="currentStock"
                                 class="w-20 px-4 py-2 border border-gray-300 rounded-lg"
                             />
                             <button
                                 @click="addToCart"
-                                :disabled="product.stock === 0"
+                                :disabled="currentStock === 0"
                                 class="flex-1 bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 disabled:bg-gray-400 disabled:cursor-not-allowed font-semibold"
                             >
                                 Dodaj do koszyka
@@ -87,7 +144,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from "vue";
+import { ref, onMounted, computed } from "vue";
 import { usePage } from "@inertiajs/vue3";
 import axios from "axios";
 import { useCart } from "@/composables/useCart";
@@ -101,6 +158,7 @@ const props = defineProps({
 
 const page = usePage();
 const product = ref(null);
+const selectedVariant = ref(null);
 const quantity = ref(1);
 const loading = ref(true);
 const error = ref(null);
@@ -108,10 +166,43 @@ const showSuccess = ref(false);
 
 const { addToCart: addProductToCart } = useCart();
 
+// Computed property to get active variants
+const activeVariants = computed(() => {
+    if (!product.value?.variants) return [];
+    return product.value.variants.filter((v) => v.is_active);
+});
+
+// Computed property to get current stock
+const currentStock = computed(() => {
+    if (selectedVariant.value) {
+        return selectedVariant.value.stock || 0;
+    }
+    return product.value?.stock || 0;
+});
+
+const selectVariant = (variant) => {
+    selectedVariant.value = variant;
+    quantity.value = 1;
+};
+
 const addToCart = () => {
     if (!product.value) return;
 
-    const success = addProductToCart(product.value, parseInt(quantity.value));
+    // Create cart item with variant info if selected
+    const cartItem = selectedVariant.value
+        ? {
+              ...product.value,
+              variant_id: selectedVariant.value.id,
+              variant_name: selectedVariant.value.name,
+              variant_sku: selectedVariant.value.sku,
+              variant_image: selectedVariant.value.image,
+              sku: selectedVariant.value.sku,
+              image_url:
+                  selectedVariant.value.image_url || product.value.image_url,
+          }
+        : product.value;
+
+    const success = addProductToCart(cartItem, parseInt(quantity.value));
 
     if (success) {
         showSuccess.value = true;
@@ -138,8 +229,27 @@ onMounted(async () => {
                 "To jest opis produktu. W edytorze wizualnym wyświetlany jest przykładowy produkt.",
             stock: 10,
             image: null,
+            variants: [
+                {
+                    id: 1,
+                    name: "Czerwony",
+                    sku: "RED-001",
+                    stock: 5,
+                    is_active: true,
+                },
+                {
+                    id: 2,
+                    name: "Niebieski",
+                    sku: "BLUE-001",
+                    stock: 8,
+                    is_active: true,
+                },
+            ],
         };
         loading.value = false;
+        if (product.value.variants.length > 0) {
+            selectVariant(product.value.variants[0]);
+        }
         return;
     }
 
@@ -147,6 +257,9 @@ onMounted(async () => {
     if (page.props.product) {
         product.value = page.props.product;
         loading.value = false;
+        if (product.value.variants?.length > 0) {
+            selectVariant(product.value.variants[0]);
+        }
         return;
     }
 
@@ -161,6 +274,9 @@ onMounted(async () => {
             const response = await axios.get(`/api/products/${slug}`);
             console.log("ProductInfo: Received product:", response.data);
             product.value = response.data;
+            if (product.value.variants?.length > 0) {
+                selectVariant(product.value.variants[0]);
+            }
         }
         loading.value = false;
     } catch (err) {
