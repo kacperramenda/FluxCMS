@@ -14,9 +14,11 @@ const search = ref("");
 const filterType = ref("images");
 const mediaItems = ref([]);
 const isLoading = ref(false);
+const isUploading = ref(false); // Nowy stan dla uploadu
 const selectedMediaId = ref(null);
 const previewUrl = ref("");
 const selectedMediaName = ref("");
+const fileInput = ref(null); // Ref do inputa pliku
 
 // Dark mode colors
 const colors = computed(() => ({
@@ -28,28 +30,25 @@ const colors = computed(() => ({
     primary: props.isDarkMode ? "#3fb950" : "#16a34a",
 }));
 
-// Watch for modelValue changes from parent
+// Watch for modelValue changes
 watch(
     () => props.modelValue,
     async (newValue) => {
         if (newValue) {
-            // If it's already a URL, use it
-            if (typeof newValue === "string" && newValue.startsWith("http")) {
-                previewUrl.value = newValue;
-                selectedMediaName.value = "";
-            } else if (
+            if (
                 typeof newValue === "string" &&
-                newValue.startsWith("/storage")
+                (newValue.startsWith("http") || newValue.startsWith("/storage"))
             ) {
                 previewUrl.value = newValue;
                 selectedMediaName.value = "";
             } else if (typeof newValue === "number" || !isNaN(newValue)) {
-                // It's a media ID, fetch the details
                 try {
                     const response = await fetch(`/api/media/${newValue}`);
-                    const data = await response.json();
-                    previewUrl.value = data.preview_url || data.url || "";
-                    selectedMediaName.value = data.name || "";
+                    if (response.ok) {
+                        const data = await response.json();
+                        previewUrl.value = data.preview_url || data.url || "";
+                        selectedMediaName.value = data.name || "";
+                    }
                 } catch (e) {
                     console.error("Failed to fetch media:", e);
                 }
@@ -89,13 +88,57 @@ const loadMedia = async () => {
     isLoading.value = false;
 };
 
+const triggerFileUpload = () => {
+    fileInput.value.click();
+};
+
+const handleFileUpload = async (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    isUploading.value = true;
+    const formData = new FormData();
+    formData.append("file", file);
+
+    try {
+        // CSRF Token dla Laravela (jeśli potrzebny)
+        const token = document
+            .querySelector('meta[name="csrf-token"]')
+            ?.getAttribute("content");
+
+        const response = await fetch("/api/media/upload", {
+            method: "POST",
+            headers: {
+                "X-CSRF-TOKEN": token || "",
+                Accept: "application/json",
+            },
+            body: formData,
+        });
+
+        if (!response.ok) throw new Error("Upload failed");
+
+        const newMedia = await response.json();
+
+        // Dodaj nowy plik na początek listy
+        mediaItems.value.unshift(newMedia);
+
+        // Automatycznie wybierz nowy plik
+        selectMedia(newMedia);
+    } catch (e) {
+        console.error("Upload error:", e);
+        alert("Wystąpił błąd podczas przesyłania pliku.");
+    } finally {
+        isUploading.value = false;
+        // Reset inputa, aby można było wybrać ten sam plik ponownie
+        if (fileInput.value) fileInput.value.value = "";
+    }
+};
+
 const selectMedia = (media) => {
     selectedMediaId.value = media.id;
-    previewUrl.value = media.preview_url;
+    previewUrl.value = media.preview_url || media.url;
     selectedMediaName.value = media.name;
-    // Emit the media ID to parent for v-model
     emit("update:modelValue", media.id);
-    // Also emit full media details for preview
     emit("media-select", {
         id: media.id,
         url: media.preview_url || media.url,
@@ -112,7 +155,6 @@ const removeMedia = () => {
     emit("media-select", null);
 };
 
-// Watch search and filter changes
 watch([search, filterType], () => {
     const timeoutId = setTimeout(() => loadMedia(), 300);
     return () => clearTimeout(timeoutId);
@@ -121,7 +163,14 @@ watch([search, filterType], () => {
 
 <template>
     <div class="space-y-2">
-        <!-- Empty State -->
+        <input
+            type="file"
+            ref="fileInput"
+            class="hidden"
+            accept="image/*"
+            @change="handleFileUpload"
+        />
+
         <div
             v-if="!previewUrl"
             class="flex flex-col items-center justify-center p-6 border-2 border-dashed rounded-lg hover:border-opacity-60 transition-colors cursor-pointer"
@@ -157,9 +206,7 @@ watch([search, filterType], () => {
             </button>
         </div>
 
-        <!-- Filled State -->
         <div v-else class="relative group">
-            <!-- Preview Image -->
             <div
                 class="relative overflow-hidden rounded-lg aspect-video"
                 :style="{
@@ -172,8 +219,6 @@ watch([search, filterType], () => {
                     :alt="selectedMediaName"
                     class="object-contain w-full h-full"
                 />
-
-                <!-- Overlay with actions -->
                 <div
                     class="absolute inset-0 flex items-center justify-center gap-2 transition-opacity bg-black/60 opacity-0 group-hover:opacity-100"
                 >
@@ -219,8 +264,6 @@ watch([search, filterType], () => {
                     </button>
                 </div>
             </div>
-
-            <!-- File name -->
             <p
                 v-if="selectedMediaName"
                 class="mt-2 text-sm truncate"
@@ -230,20 +273,17 @@ watch([search, filterType], () => {
             </p>
         </div>
 
-        <!-- Modal -->
         <Teleport to="body">
             <div
                 v-if="isModalOpen"
                 class="fixed inset-0 z-50 overflow-y-auto"
                 @keydown.escape="closeModal"
             >
-                <!-- Backdrop -->
                 <div
                     class="fixed inset-0 bg-gray-500/75 dark:bg-gray-900/80"
                     @click="closeModal"
                 ></div>
 
-                <!-- Modal Content -->
                 <div class="flex items-center justify-center min-h-screen p-4">
                     <div
                         class="relative w-full max-w-5xl max-h-[85vh] flex flex-col rounded-xl shadow-xl"
@@ -253,7 +293,6 @@ watch([search, filterType], () => {
                         }"
                         @click.stop
                     >
-                        <!-- Header -->
                         <div
                             class="flex items-center justify-between px-6 py-4"
                             :style="{
@@ -293,14 +332,12 @@ watch([search, filterType], () => {
                             </button>
                         </div>
 
-                        <!-- Toolbar -->
                         <div
                             class="flex flex-col gap-4 px-6 py-4 sm:flex-row sm:items-center"
                             :style="{
                                 borderBottom: `1px solid ${colors.border}`,
                             }"
                         >
-                            <!-- Search -->
                             <div class="flex-1 max-w-md">
                                 <input
                                     v-model="search"
@@ -316,14 +353,14 @@ watch([search, filterType], () => {
                                 />
                             </div>
 
-                            <!-- Filter Button (Images only for now) -->
                             <div class="flex gap-2">
                                 <button
                                     type="button"
-                                    class="px-4 py-2 text-sm font-medium rounded-lg transition-colors"
+                                    class="px-4 py-2 text-sm font-medium rounded-lg transition-colors border"
                                     :style="{
-                                        backgroundColor: colors.primary,
-                                        color: 'white',
+                                        backgroundColor: colors.bgAlt,
+                                        borderColor: colors.border,
+                                        color: colors.text,
                                     }"
                                 >
                                     <span class="flex items-center gap-1">
@@ -343,15 +380,66 @@ watch([search, filterType], () => {
                                         Obrazy
                                     </span>
                                 </button>
+
+                                <button
+                                    type="button"
+                                    @click="triggerFileUpload"
+                                    class="px-4 py-2 text-sm font-medium rounded-lg transition-colors shadow-sm flex items-center gap-2"
+                                    :disabled="isUploading"
+                                    :style="{
+                                        backgroundColor: colors.primary,
+                                        color: 'white',
+                                        opacity: isUploading ? 0.7 : 1,
+                                    }"
+                                >
+                                    <svg
+                                        v-if="!isUploading"
+                                        class="w-4 h-4"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        viewBox="0 0 24 24"
+                                    >
+                                        <path
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            stroke-width="2"
+                                            d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"
+                                        />
+                                    </svg>
+                                    <svg
+                                        v-else
+                                        class="animate-spin w-4 h-4"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                    >
+                                        <circle
+                                            class="opacity-25"
+                                            cx="12"
+                                            cy="12"
+                                            r="10"
+                                            stroke="currentColor"
+                                            stroke-width="4"
+                                        ></circle>
+                                        <path
+                                            class="opacity-75"
+                                            fill="currentColor"
+                                            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                                        ></path>
+                                    </svg>
+                                    {{
+                                        isUploading
+                                            ? "Przesyłanie..."
+                                            : "Prześlij plik"
+                                    }}
+                                </button>
                             </div>
                         </div>
 
-                        <!-- Media Grid -->
-                        <div class="flex-1 p-6 overflow-y-auto">
-                            <!-- Loading State -->
+                        <div class="flex-1 p-6 overflow-y-auto relative">
                             <div
-                                v-if="isLoading"
-                                class="flex items-center justify-center py-12"
+                                v-if="isLoading && !isUploading"
+                                class="absolute inset-0 flex items-center justify-center bg-white/50 z-10"
                             >
                                 <div
                                     class="animate-spin rounded-full h-8 w-8 border-b-2"
@@ -359,7 +447,6 @@ watch([search, filterType], () => {
                                 ></div>
                             </div>
 
-                            <!-- Empty State -->
                             <div
                                 v-else-if="mediaItems.length === 0"
                                 class="flex flex-col items-center justify-center py-12"
@@ -383,7 +470,6 @@ watch([search, filterType], () => {
                                 </p>
                             </div>
 
-                            <!-- Grid -->
                             <div
                                 v-else
                                 class="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5"
@@ -405,9 +491,13 @@ watch([search, filterType], () => {
                                         <img
                                             v-if="
                                                 media.is_image &&
-                                                media.thumbnail_url
+                                                (media.thumbnail_url ||
+                                                    media.preview_url)
                                             "
-                                            :src="media.thumbnail_url"
+                                            :src="
+                                                media.thumbnail_url ||
+                                                media.preview_url
+                                            "
                                             :alt="media.name"
                                             class="object-cover w-full h-full"
                                             loading="lazy"
@@ -437,7 +527,6 @@ watch([search, filterType], () => {
                                             </svg>
                                         </div>
 
-                                        <!-- Selection indicator -->
                                         <div
                                             v-if="selectedMediaId === media.id"
                                             class="absolute inset-0 flex items-center justify-center"
@@ -488,12 +577,9 @@ watch([search, filterType], () => {
                             </div>
                         </div>
 
-                        <!-- Footer -->
                         <div
                             class="flex items-center justify-end gap-3 px-6 py-4"
-                            :style="{
-                                borderTop: `1px solid ${colors.border}`,
-                            }"
+                            :style="{ borderTop: `1px solid ${colors.border}` }"
                         >
                             <button
                                 type="button"

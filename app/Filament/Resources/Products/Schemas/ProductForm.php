@@ -99,7 +99,7 @@ class ProductForm
                             ->collapsible()
                             ->collapsed()
                             ->columnSpanFull()
-                            ->itemLabel(fn (array $state): ?string => $state['name'] ?? null)
+                            ->itemLabel(fn(array $state): ?string => $state['name'] ?? null)
                             ->addActionLabel('Dodaj wariant'),
                     ]),
                 Section::make('Status')

@@ -28,7 +28,7 @@ class DeliveryMethodsTable
                 TextColumn::make('estimated_days')
                     ->label('Szacunkowy czas (dni)')
                     ->sortable()
-                    ->formatStateUsing(fn ($state) => $state ? $state . ' dni' : '-'),
+                    ->formatStateUsing(fn($state) => $state ? $state . ' dni' : '-'),
                 IconColumn::make('is_active')
                     ->label('Aktywna')
                     ->boolean(),

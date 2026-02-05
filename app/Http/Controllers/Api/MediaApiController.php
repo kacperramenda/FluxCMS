@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Media;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class MediaApiController extends Controller
 {
@@ -81,16 +82,22 @@ class MediaApiController extends Controller
 
             try {
                 if ($media->disk) {
-                    if ($isImage) {
-                        $thumbnailUrl = $media->hasGeneratedConversion('thumbnail')
-                            ? $media->getUrl('thumbnail')
-                            : $media->getUrl();
+                    // Prefer Spatie generated conversions when available
+                    if ($isImage && $media->hasGeneratedConversion('thumbnail')) {
+                        $thumbnailUrl = $media->getUrl('thumbnail');
+                    }
 
-                        $previewUrl = $media->hasGeneratedConversion('preview')
-                            ? $media->getUrl('preview')
-                            : $media->getUrl();
-                    } else {
-                        $previewUrl = $media->getUrl();
+                    if ($isImage && $media->hasGeneratedConversion('preview')) {
+                        $previewUrl = $media->getUrl('preview');
+                    }
+
+                    // Fallback to direct storage URL if conversions aren't available
+                    if ($thumbnailUrl === null && $isImage) {
+                        $thumbnailUrl = $this->storageUrlForMedia($media);
+                    }
+
+                    if ($previewUrl === null) {
+                        $previewUrl = $this->storageUrlForMedia($media);
                     }
                 }
             } catch (\Throwable) {
@@ -147,16 +154,25 @@ class MediaApiController extends Controller
 
         try {
             if ($media->disk) {
-                $url = $media->getUrl();
+                // Try Spatie URL first, fallback to storage URL
+                try {
+                    $url = $media->getUrl();
+                } catch (\Throwable) {
+                    $url = $this->storageUrlForMedia($media);
+                }
 
                 if ($isImage) {
-                    $thumbnailUrl = $media->hasGeneratedConversion('thumbnail')
-                        ? $media->getUrl('thumbnail')
-                        : $url;
+                    if ($media->hasGeneratedConversion('thumbnail')) {
+                        $thumbnailUrl = $media->getUrl('thumbnail');
+                    } else {
+                        $thumbnailUrl = $url;
+                    }
 
-                    $previewUrl = $media->hasGeneratedConversion('preview')
-                        ? $media->getUrl('preview')
-                        : $url;
+                    if ($media->hasGeneratedConversion('preview')) {
+                        $previewUrl = $media->getUrl('preview');
+                    } else {
+                        $previewUrl = $url;
+                    }
                 }
             }
         } catch (\Throwable) {
@@ -176,6 +192,99 @@ class MediaApiController extends Controller
             'alt' => $media->getCustomProperty('alt', ''),
             'title' => $media->getCustomProperty('title', ''),
             'created_at' => $media->created_at?->toIso8601String(),
+        ]);
+    }
+
+    /**
+     * Build a public storage URL for the given media record.
+     */
+    private function storageUrlForMedia(Media $media): ?string
+    {
+        if (! $media->disk) {
+            return null;
+        }
+
+        $fileName = $media->file_name ?? '';
+
+        // If file_name looks like a path (contains a slash), use it directly.
+        $possiblePaths = [];
+        if (str_contains($fileName, '/')) {
+            $possiblePaths[] = $fileName;
+        } else {
+            // Common locations we store uploads in
+            $possiblePaths[] = 'media/' . $fileName;
+            $possiblePaths[] = $fileName;
+        }
+
+        foreach ($possiblePaths as $path) {
+            if (Storage::disk($media->disk)->exists($path)) {
+                return Storage::disk($media->disk)->url($path);
+            }
+        }
+
+        // As a last resort try Spatie's path generation (may throw)
+        try {
+            return $media->getUrl();
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
+    public function store(Request $request): JsonResponse
+    {
+        $request->validate([
+            'file' => [
+                'required',
+                'file',
+                'max:10240', // 10MB
+                'mimes:jpeg,png,jpg,gif,svg,webp,pdf,doc,docx,xls,xlsx,txt,mp4'
+            ],
+        ]);
+
+        $file = $request->file('file');
+        $diskName = 'public';
+
+        $fileName = $file->getClientOriginalName();
+        $name = pathinfo($fileName, PATHINFO_FILENAME);
+
+        $path = $file->store('media', $diskName);
+
+        $media = new Media();
+        $media->collection_name = 'default'; // Wymagane
+        $media->name = $name;
+        $media->file_name = basename($path);
+        $media->mime_type = $file->getMimeType();
+        $media->size = $file->getSize();
+        $media->disk = $diskName;
+        $media->manipulations = [];
+        $media->custom_properties = [];
+        $media->generated_conversions = [];
+        $media->responsive_images = [];
+
+        if (\Illuminate\Support\Facades\Schema::hasColumn('media', 'model_type')) {
+            $media->model_type = 'App\Models\User';
+            $media->model_id = auth()->id() ?? 1;
+        }
+
+        $media->save();
+
+        $isImage = str_starts_with($media->mime_type, 'image/');
+        $url = Storage::disk($diskName)->url($path);
+
+        return response()->json([
+            'id' => $media->id,
+            'name' => $media->name,
+            'file_name' => $media->file_name,
+            'mime_type' => $media->mime_type,
+            'size' => $media->size,
+            // USUNIĘTO: 'size_formatted' => $this->formatSize(...) - skoro robisz to w JS
+            'is_image' => $isImage,
+            'thumbnail_url' => $url, // Tymczasowo oryginał jako miniatura
+            'preview_url' => $url,
+            'url' => $url,
+            'alt' => '',
+            'title' => '',
+            'created_at' => $media->created_at->toIso8601String(),
         ]);
     }
 }

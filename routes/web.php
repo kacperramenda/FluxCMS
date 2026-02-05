@@ -123,6 +123,7 @@ Route::get('/api/delivery-methods', function () {
 })->name('api.delivery-methods.index');
 
 // Media API Routes (for MediaPicker component)
+Route::post('/api/media/upload', [MediaApiController::class, 'store'])->name('api.media.store');
 Route::get('/api/media', [MediaApiController::class, 'index'])->name('api.media.index');
 Route::get('/api/media/{id}', [MediaApiController::class, 'show'])->name('api.media.show');
 
