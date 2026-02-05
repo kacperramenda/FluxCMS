@@ -33,7 +33,7 @@ class NavigationForm
                             $items = $get('../../items') ?? [];
                             // Get the current item's UUID key in the repeater
                             $currentKey = $get('../../');
-                            
+
                             $options = [null => 'Brak (element główny)'];
 
                             foreach ($items as $key => $item) {
@@ -67,6 +67,7 @@ class NavigationForm
                         ->options([
                             'page' => 'Strona wewnętrzna',
                             'shop_page' => 'Strona sklepu',
+                            'category' => 'Kategoria produktów',
                             'custom' => 'Własny URL',
                         ])
                         ->default('page')
@@ -104,6 +105,18 @@ class NavigationForm
                         ->required()
                         ->columnSpanFull(),
 
+                    // Wybór kategorii produktów
+                    Select::make('url')
+                        ->label('Wybierz kategorię')
+                        ->options(fn() => \App\Models\Category::where('is_active', true)->orderBy('name')->get()->mapWithKeys(function ($category) {
+                            $displayName = $category->name . ' (/kategoria/' . $category->slug . ')';
+                            return ['/kategoria/' . $category->slug => $displayName];
+                        }))
+                        ->searchable()
+                        ->visible(fn($get) => $get('type') === 'category')
+                        ->required()
+                        ->columnSpanFull(),
+
                     // Wpisanie URL (tylko jeśli typ to 'custom')
                     TextInput::make('url')
                         ->label('Adres URL')
@@ -118,13 +131,13 @@ class NavigationForm
                         // Create a mapping of ID to array key (UUID in Filament)
                         $keys = array_keys($state);
                         $idToKeyMap = [];
-                        
+
                         foreach ($state as $key => $item) {
                             if (isset($item['id'])) {
                                 $idToKeyMap[$item['id']] = $key;
                             }
                         }
-                        
+
                         // Update parent_id from ID to key
                         $newState = [];
                         foreach ($state as $key => $item) {
@@ -133,7 +146,7 @@ class NavigationForm
                             }
                             $newState[$key] = $item;
                         }
-                        
+
                         $component->state($newState);
                     }
                 })

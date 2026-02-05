@@ -54,7 +54,7 @@ class HandleInertiaRequests extends Middleware
                         if (!$hasCartIcon) {
                             // Znajdź maksymalną kolejność w menu
                             $maxOrder = collect($items)->max('order') ?? 0;
-                            
+
                             // Znajdź następny wolny ID (największy ID + 1)
                             $maxId = collect($items)->pluck('id')->filter()->map(fn($id) => (int)$id)->max() ?? 0;
 

@@ -62,10 +62,54 @@ class ShopComponentsSeeder extends Seeder
         ];
 
         foreach ($components as $componentData) {
-            Component::firstOrCreate(
-                ['component_name' => $componentData['component_name']],
-                $componentData
-            );
+            $component = Component::firstOrCreate([
+                'component_name' => $componentData['component_name']
+            ], $componentData);
+
+            // Ensure responsive columns fields exist for ProductGrid (idempotent update)
+            if ($component->component_name === 'ProductGrid') {
+                $fields = $component->fields_definition ?? [];
+
+                // Helper to check if field exists
+                $exists = fn($name) => collect($fields)->contains(fn($f) => ($f['name'] ?? null) === $name);
+
+                $responsiveFields = [
+                    [
+                        'name' => 'columnsDesktop',
+                        'type' => 'select',
+                        'label' => 'Kolumny (desktop)',
+                        'options' => array_map(fn($n) => ['value' => $n, 'label' => "{$n} kolumn"], [1, 2, 3, 4, 5, 6]),
+                        'default' => 4,
+                    ],
+                    [
+                        'name' => 'columnsTablet',
+                        'type' => 'select',
+                        'label' => 'Kolumny (tablet)',
+                        'options' => array_map(fn($n) => ['value' => $n, 'label' => "{$n} kolumn"], [1, 2, 3, 4, 5, 6]),
+                        'default' => 3,
+                    ],
+                    [
+                        'name' => 'columnsMobile',
+                        'type' => 'select',
+                        'label' => 'Kolumny (mobile)',
+                        'options' => array_map(fn($n) => ['value' => $n, 'label' => "{$n} kolumn"], [1, 2, 3, 4, 5, 6]),
+                        'default' => 1,
+                    ],
+                ];
+
+                $changed = false;
+                foreach ($responsiveFields as $field) {
+                    if (! $exists($field['name'])) {
+                        $fields[] = $field;
+                        $changed = true;
+                    }
+                }
+
+                if ($changed) {
+                    $component->fields_definition = $fields;
+                    $component->save();
+                }
+            }
         }
     }
 }

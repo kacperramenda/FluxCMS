@@ -17,12 +17,12 @@ class Navigation extends Model
                 // Create mappings BEFORE converting to values
                 $keyMapping = [];
                 $index = 0;
-                
+
                 foreach ($navigation->items as $key => $item) {
                     $keyMapping[$key] = (string)($index + 1);
                     $index++;
                 }
-                
+
                 // Now convert to values for clean array
                 $items = array_values($navigation->items);
 
@@ -30,7 +30,7 @@ class Navigation extends Model
                 $navigation->items = collect($items)->map(function ($item, $index) use ($keyMapping) {
                     // Auto-generate ID based on index
                     $item['id'] = (string)($index + 1);
-                    
+
                     // Convert parent_id from Filament UUID key to numeric ID
                     if (isset($item['parent_id']) && $item['parent_id'] !== null) {
                         if (isset($keyMapping[$item['parent_id']])) {
@@ -44,7 +44,7 @@ class Navigation extends Model
                             $item['parent_id'] = null;
                         }
                     }
-                    
+
                     return $item;
                 })->toArray();
             }
