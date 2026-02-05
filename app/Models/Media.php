@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Support\Facades\Storage;
 use Spatie\Image\Enums\Fit;
 use Spatie\MediaLibrary\MediaCollections\Models\Media as BaseMedia;
 use Spatie\MediaLibrary\Support\ImageFactory;
@@ -97,6 +98,41 @@ class Media extends BaseMedia
         );
     }
 
+    /**correct storage URL for the media file.
+     * This is preferred over getUrl() since we store files directly in storage.
+     */
+    public function getStorageUrl(): ?string
+    {
+        if (!$this->disk) {
+            return null;
+        }
+
+        $fileName = $this->file_name ?? '';
+
+        // If file_name looks like a path (contains a slash), use it directly.
+        $possiblePaths = [];
+        if (str_contains($fileName, '/')) {
+            $possiblePaths[] = $fileName;
+        } else {
+            // Common locations we store uploads in
+            $possiblePaths[] = 'media/' . $fileName;
+            $possiblePaths[] = $fileName;
+        }
+
+        foreach ($possiblePaths as $path) {
+            if (Storage::disk($this->disk)->exists($path)) {
+                return Storage::disk($this->disk)->url($path);
+            }
+        }
+
+        // As a last resort try Spatie's path generation
+        try {
+            return $this->getUrl();
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
     /**
      * Get the thumbnail URL for the media.
      */
@@ -106,7 +142,8 @@ class Media extends BaseMedia
             return $this->getUrl('thumbnail');
         }
 
-        return $this->getUrl();
+        return $this->getStorageUrl() ??
+            $this->getUrl();
     }
 
     /**

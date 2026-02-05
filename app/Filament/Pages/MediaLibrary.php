@@ -355,7 +355,7 @@ class MediaLibrary extends Page implements HasActions, HasForms
         }
 
         try {
-            $url = $media->getUrl();
+            $url = $media->getStorageUrl();
             $this->dispatch('copy-to-clipboard', url: $url);
 
             Notification::make()

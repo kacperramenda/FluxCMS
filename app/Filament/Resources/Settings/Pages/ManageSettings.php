@@ -39,13 +39,13 @@ class ManageSettings extends EditRecord
     {
         return [
             Action::make('generateSitemap')
-                ->label('Regeneruj Sitemap')
+                ->label('Generuj Sitemap')
                 ->icon('heroicon-o-map')
                 ->color('info')
                 ->action(function () {
                     // Clear the sitemap cache to force regeneration
                     Cache::forget('sitemap_xml');
-                    
+
                     Notification::make()
                         ->title('Sitemap zregenerowany')
                         ->body('Plik sitemap.xml został pomyślnie odświeżony.')

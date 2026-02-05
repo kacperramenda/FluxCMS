@@ -99,7 +99,7 @@
                         @if(str_starts_with($media->mime_type ?? '', 'image/'))
                         @php
                         try {
-                        $thumbnailUrl = $media->disk ? ($media->hasGeneratedConversion('thumbnail') ? $media->getUrl('thumbnail') : $media->getUrl()) : '';
+                        $thumbnailUrl = $media->disk ? $media->getStorageUrl() : '';
                         } catch (\Throwable $e) {
                         $thumbnailUrl = '';
                         }
@@ -107,7 +107,7 @@
                         <img
                             src="{{ $thumbnailUrl }}"
                             alt="{{ $media->getCustomProperty('alt', $media->name) }}"
-                            class="object-cover w-full h-auto"
+                            class="object-cover w-full h-full object-cover"
                             loading="lazy" />
                         @elseif(str_starts_with($media->mime_type ?? '', 'video/'))
                         <div class="flex items-center justify-center w-full h-full bg-gray-100 dark:bg-gray-700">
@@ -245,7 +245,7 @@
                         <div class="flex gap-2">
                             @php
                             try {
-                            $mediaUrl = $this->selectedMedia->disk ? $this->selectedMedia->getUrl() : '';
+                            $mediaUrl = $this->selectedMedia->disk ? $this->selectedMedia->getStorageUrl() : '';
                             } catch (\Throwable $e) {
                             $mediaUrl = '';
                             }

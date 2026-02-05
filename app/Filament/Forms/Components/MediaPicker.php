@@ -162,7 +162,7 @@ class MediaPicker extends Field
                 return $media->getUrl($this->previewConversion);
             }
 
-            return $media->getUrl();
+            return $media->getStorageUrl();
         } catch (\Throwable) {
             return null;
         }

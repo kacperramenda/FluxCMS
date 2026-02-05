@@ -44,24 +44,24 @@ defineOptions({ layout: MainLayout });
 <template>
     <Head>
         <title>{{ page.seo_title || page.title || page.name }}</title>
-        <meta 
-            v-if="page.seo_description" 
-            name="description" 
-            :content="page.seo_description" 
+        <meta
+            v-if="page.seo_description"
+            name="description"
+            :content="page.seo_description"
         />
-        <meta 
-            v-if="page.og_image" 
-            property="og:image" 
-            :content="`${$page.props.appUrl}/storage/${page.og_image}`" 
+        <meta
+            v-if="page.og_image"
+            property="og:image"
+            :content="`${$page.props.appUrl}/storage/${page.og_image}`"
         />
-        <meta 
-            property="og:title" 
-            :content="page.seo_title || page.title || page.name" 
+        <meta
+            property="og:title"
+            :content="page.seo_title || page.title || page.name"
         />
-        <meta 
-            v-if="page.seo_description" 
-            property="og:description" 
-            :content="page.seo_description" 
+        <meta
+            v-if="page.seo_description"
+            property="og:description"
+            :content="page.seo_description"
         />
     </Head>
 

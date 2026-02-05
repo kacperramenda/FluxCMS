@@ -81,7 +81,7 @@ class Product extends Model
                 try {
                     $url = $media->hasGeneratedConversion('optimized')
                         ? $media->getUrl('optimized')
-                        : $media->getUrl();
+                        : $media->getStorageUrl();
                     // If in Filament (admin), return full URL
                     if (request() && str_contains(request()->path(), 'admin')) {
                         return $url;

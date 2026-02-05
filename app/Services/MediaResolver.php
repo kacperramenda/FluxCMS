@@ -37,7 +37,7 @@ class MediaResolver
                             // Get the URL
                             $url = $media->hasGeneratedConversion('optimized')
                                 ? $media->getUrl('optimized')
-                                : $media->getUrl();
+                                : $media->getStorageUrl();
 
                             // Convert to relative URL to avoid domain mismatch issues
                             $parsed = parse_url($url);
@@ -133,7 +133,7 @@ class MediaResolver
                             // Get the URL
                             $url = $media->hasGeneratedConversion('optimized')
                                 ? $media->getUrl('optimized')
-                                : $media->getUrl();
+                                : $media->getStorageUrl();
 
                             // For frontend: replace ID with URL
                             // For Filament: keep ID in original field, add URL to _resolved field
@@ -182,7 +182,7 @@ class MediaResolver
             if ($conversion !== '' && $media->hasGeneratedConversion($conversion)) {
                 return $media->getUrl($conversion);
             }
-            return $media->getUrl();
+            return $media->getStorageUrl();
         } catch (\Throwable) {
             return null;
         }

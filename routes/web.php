@@ -197,7 +197,7 @@ Route::get('/produkt/{slug}', function ($slug) {
     })->toArray();
 
     return inertia('PageTemplate', [
-        'page' => $shopPage,
+        'page' => $shopPage->toArray(),
         'content' => $content,
         'product' => $product,
     ]);
@@ -257,7 +257,7 @@ Route::get('/{categorySlug}/{productSlug}', function ($categorySlug, $productSlu
     })->toArray();
 
     return inertia('PageTemplate', [
-        'page' => $shopPage,
+        'page' => $shopPage->toArray(),
         'content' => $content,
         'product' => $product,
         'category' => $category,
@@ -329,7 +329,7 @@ Route::get('/sklep', function () {
     $content = MediaResolver::resolveContentMediaUrls($shopPage->content ?? []);
 
     return inertia('PageTemplate', [
-        'page' => $shopPage,
+        'page' => $shopPage->toArray(),
         'content' => $content
     ]);
 })->name('shop.index');
@@ -359,7 +359,7 @@ Route::get('/koszyk', function () {
     $content = MediaResolver::resolveContentMediaUrls($cartPage->content ?? []);
 
     return inertia('PageTemplate', [
-        'page' => $cartPage,
+        'page' => $cartPage->toArray(),
         'content' => $content
     ]);
 })->name('cart.index');
@@ -389,7 +389,7 @@ Route::get('/checkout', function () {
     $content = MediaResolver::resolveContentMediaUrls($checkoutPage->content ?? []);
 
     return inertia('PageTemplate', [
-        'page' => $checkoutPage,
+        'page' => $checkoutPage->toArray(),
         'content' => $content
     ]);
 })->name('checkout.index');
@@ -468,17 +468,19 @@ Route::get('/robots.txt', function () {
         ->header('Content-Type', 'text/plain; charset=utf-8');
 })->name('robots');
 
-// CATCH-ALL ROUTE - must be last!
+// DYNAMIC SHOP PAGES ROUTE - before generic catch-all
 Route::get('/{slug}', function ($slug) {
-    // Check if it's a shop page first
+    // First, check if it's a shop page
     if (settings('enable_ecommerce', false)) {
         $shopPage = \App\Models\ShopPage::where('slug', $slug)->first();
-
+        
         if ($shopPage) {
+            // Convert to array to ensure all fields are included
+            $pageData = $shopPage->toArray();
             $content = MediaResolver::resolveContentMediaUrls($shopPage->content ?? []);
 
             return inertia('PageTemplate', [
-                'page' => $shopPage,
+                'page' => $pageData,
                 'content' => $content
             ]);
         }
@@ -501,4 +503,4 @@ Route::get('/{slug}', function ($slug) {
         'page' => $page,
         'content' => $content
     ]);
-})->where('slug', '[^/]+'); // Single segment only, no slashes
+})->where('slug', '[^/]+')->name('dynamic-page'); // Single segment only, no slashes

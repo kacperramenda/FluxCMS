@@ -6,14 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ settings('site_title', 'FluxCMS') }}</title>
-
     @if(settings('favicon'))
     <link rel="icon" type="image/x-icon" href="{{ Storage::url(settings('favicon')) }}">
-    @endif
-
-    @if(settings('default_meta_description'))
-    <meta name="description" content="{{ settings('default_meta_description') }}">
     @endif
 
     @if(settings('default_og_image'))
