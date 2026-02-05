@@ -16,6 +16,7 @@ $imagesOnly = $acceptedTypes !== null && count($acceptedTypes) === 1 && $accepte
     <div
         x-data="{
             state: $wire.$entangle('{{ $statePath }}').live,
+            isUploading: false,
             isModalOpen: false,
             search: '',
             filterType: '{{ $imagesOnly ? 'images' : 'all' }}',
@@ -34,14 +35,59 @@ $imagesOnly = $acceptedTypes !== null && count($acceptedTypes) === 1 && $accepte
                 this.isModalOpen = true;
                 await this.loadMedia();
             },
-            
+
+            triggerFileUpload() {
+                this.$refs.fileInput.click();
+            },
+
+            async handleFileUpload(event) {
+                const file = event.target.files && event.target.files[0];
+                if (!file) return;
+
+                this.isUploading = true;
+                const formData = new FormData();
+                formData.append('file', file);
+
+                try {
+                    const token = document.querySelector('meta[name=\'csrf-token\']')?.getAttribute('content') || '';
+                    console.log('[MediaPicker] Uploading file:', file.name);
+
+                    const response = await fetch('/api/media/upload', {
+                        method: 'POST',
+                        headers: { 
+                            'X-CSRF-TOKEN': token, 
+                            'Accept': 'application/json',
+                        },
+                        body: formData,
+                    });
+
+                    if (!response.ok) throw new Error('Upload failed: ' + response.status);
+
+                    const newMedia = await response.json();
+                    console.log('[MediaPicker] Upload response:', newMedia);
+                    console.log('[MediaPicker] Preview URL:', newMedia.preview_url);
+
+                    this.mediaItems.unshift(newMedia);
+                    console.log('[MediaPicker] Before selectMedia - state:', this.state);
+                    this.selectMedia(newMedia);
+                    console.log('[MediaPicker] After selectMedia - state:', this.state, 'previewUrl:', this.previewUrl);
+                } catch (e) {
+                    console.error('Upload error:', e);
+                    alert('Wystąpił błąd podczas przesyłania pliku.');
+                } finally {
+                    this.isUploading = false;
+                    if (this.$refs.fileInput) this.$refs.fileInput.value = '';
+                }
+            },
+
             closeModal() {
                 this.isModalOpen = false;
             },
-            
+
             async loadMedia() {
                 this.isLoading = true;
                 try {
+                    // Używamy template literals (backticks) które są bezpieczne wewnątrz x-data
                     const response = await fetch(`/api/media?search=${encodeURIComponent(this.search)}&filter=${this.filterType}&accepted_types={{ urlencode(json_encode($acceptedTypes)) }}`);
                     const data = await response.json();
                     this.mediaItems = data.items;
@@ -50,21 +96,21 @@ $imagesOnly = $acceptedTypes !== null && count($acceptedTypes) === 1 && $accepte
                 }
                 this.isLoading = false;
             },
-            
+
             async fetchMediaDetails(mediaId) {
                 if (!mediaId || mediaId === '' || mediaId === null) {
                     this.previewUrl = null;
                     this.selectedMediaName = null;
                     return;
                 }
-                
+
                 // If it's already a URL, just use it directly
                 if (this.isUrl(mediaId)) {
                     this.previewUrl = mediaId;
                     this.selectedMediaName = '';
                     return;
                 }
-                
+
                 try {
                     const response = await fetch(`/api/media/${mediaId}`);
                     if (!response.ok) {
@@ -72,26 +118,26 @@ $imagesOnly = $acceptedTypes !== null && count($acceptedTypes) === 1 && $accepte
                         return;
                     }
                     const data = await response.json();
-                    this.previewUrl = data.preview_url || data.url;
+                    this.previewUrl = data.preview_url || data.url || data.thumbnail_url;
                     this.selectedMediaName = data.name;
                 } catch (e) {
                     console.error('Failed to fetch media details:', e);
                 }
             },
-            
+
             selectMedia(media) {
                 this.state = media.id;
-                this.previewUrl = media.preview_url;
+                this.previewUrl = media.preview_url || media.url || media.thumbnail_url;
                 this.selectedMediaName = media.name;
                 this.closeModal();
             },
-            
+
             removeMedia() {
                 this.state = null;
                 this.previewUrl = null;
                 this.selectedMediaName = null;
             },
-            
+
             init() {
                 // Initial load if state exists
                 const initialState = this.state;
@@ -99,7 +145,7 @@ $imagesOnly = $acceptedTypes !== null && count($acceptedTypes) === 1 && $accepte
                     this.fetchMediaDetails(initialState);
                     this.initialStateSet = true;
                 }
-                
+
                 // Watch for state changes
                 this.$watch('state', async (newValue, oldValue) => {
                     // Skip initial set
@@ -110,7 +156,7 @@ $imagesOnly = $acceptedTypes !== null && count($acceptedTypes) === 1 && $accepte
                         }
                         return;
                     }
-                    
+
                     if (newValue && newValue !== oldValue) {
                         await this.fetchMediaDetails(newValue);
                     } else if (!newValue) {
@@ -118,7 +164,7 @@ $imagesOnly = $acceptedTypes !== null && count($acceptedTypes) === 1 && $accepte
                         this.selectedMediaName = null;
                     }
                 });
-                
+
                 this.$watch('search', () => {
                     clearTimeout(this.searchTimeout);
                     this.searchTimeout = setTimeout(() => this.loadMedia(), 300);
@@ -127,6 +173,13 @@ $imagesOnly = $acceptedTypes !== null && count($acceptedTypes) === 1 && $accepte
             }
         }"
         class="w-full">
+
+        <input
+            type="file"
+            x-ref="fileInput"
+            class="hidden"
+            @change="handleFileUpload"
+            accept="{{ $acceptedTypes ? implode(',', $acceptedTypes) : 'image/*' }}" />
 
         {{-- Empty State --}}
         <template x-if="!state">
@@ -260,6 +313,21 @@ $imagesOnly = $acceptedTypes !== null && count($acceptedTypes) === 1 && $accepte
                                 </button>
                             </div>
                             @endunless
+
+                            <div class="flex items-center gap-2">
+                                <button type="button"
+                                    @click="triggerFileUpload()"
+                                    :disabled="isUploading"
+                                    :class="isUploading ? 'opacity-70 cursor-not-allowed' : ''"
+                                    class="px-4 py-2 text-sm font-medium rounded-lg bg-primary-600 text-white">
+                                    <template x-if="!isUploading">
+                                        <span>Prześlij plik</span>
+                                    </template>
+                                    <template x-if="isUploading">
+                                        <span>Przesyłanie...</span>
+                                    </template>
+                                </button>
+                            </div>
                         </div>
 
                         {{-- Media Grid --}}

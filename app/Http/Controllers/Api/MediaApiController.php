@@ -82,22 +82,19 @@ class MediaApiController extends Controller
 
             try {
                 if ($media->disk) {
-                    // Prefer Spatie generated conversions when available
+                    // PREFER storage URL over Spatie's getUrl() since we store files directly
+                    $storageUrl = $this->storageUrlForMedia($media);
+
                     if ($isImage && $media->hasGeneratedConversion('thumbnail')) {
                         $thumbnailUrl = $media->getUrl('thumbnail');
+                    } else {
+                        $thumbnailUrl = $storageUrl;
                     }
 
                     if ($isImage && $media->hasGeneratedConversion('preview')) {
                         $previewUrl = $media->getUrl('preview');
-                    }
-
-                    // Fallback to direct storage URL if conversions aren't available
-                    if ($thumbnailUrl === null && $isImage) {
-                        $thumbnailUrl = $this->storageUrlForMedia($media);
-                    }
-
-                    if ($previewUrl === null) {
-                        $previewUrl = $this->storageUrlForMedia($media);
+                    } else {
+                        $previewUrl = $storageUrl;
                     }
                 }
             } catch (\Throwable) {
@@ -154,12 +151,8 @@ class MediaApiController extends Controller
 
         try {
             if ($media->disk) {
-                // Try Spatie URL first, fallback to storage URL
-                try {
-                    $url = $media->getUrl();
-                } catch (\Throwable) {
-                    $url = $this->storageUrlForMedia($media);
-                }
+                // PREFER storage URL over Spatie's getUrl() since we store files directly
+                $url = $this->storageUrlForMedia($media);
 
                 if ($isImage) {
                     if ($media->hasGeneratedConversion('thumbnail')) {
@@ -252,7 +245,7 @@ class MediaApiController extends Controller
         $media = new Media();
         $media->collection_name = 'default'; // Wymagane
         $media->name = $name;
-        $media->file_name = basename($path);
+        $media->file_name = $path;  // Store full relative path for correct URL reconstruction
         $media->mime_type = $file->getMimeType();
         $media->size = $file->getSize();
         $media->disk = $diskName;
@@ -271,15 +264,25 @@ class MediaApiController extends Controller
         $isImage = str_starts_with($media->mime_type, 'image/');
         $url = Storage::disk($diskName)->url($path);
 
+        // Format size
+        $size = $media->size ?? 0;
+        if ($size >= 1048576) {
+            $sizeFormatted = number_format($size / 1048576, 2) . ' MB';
+        } elseif ($size >= 1024) {
+            $sizeFormatted = number_format($size / 1024, 2) . ' KB';
+        } else {
+            $sizeFormatted = $size . ' B';
+        }
+
         return response()->json([
             'id' => $media->id,
             'name' => $media->name,
             'file_name' => $media->file_name,
             'mime_type' => $media->mime_type,
             'size' => $media->size,
-            // USUNIĘTO: 'size_formatted' => $this->formatSize(...) - skoro robisz to w JS
+            'size_formatted' => $sizeFormatted,
             'is_image' => $isImage,
-            'thumbnail_url' => $url, // Tymczasowo oryginał jako miniatura
+            'thumbnail_url' => $url,
             'preview_url' => $url,
             'url' => $url,
             'alt' => '',
