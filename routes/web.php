@@ -109,6 +109,19 @@ Route::get('/api/products', function (Request $request) {
     return response()->json($products);
 })->name('api.products.index');
 
+// Delivery Methods API
+Route::get('/api/delivery-methods', function () {
+    if (!settings('enable_ecommerce', false)) {
+        abort(404);
+    }
+
+    $methods = \App\Models\DeliveryMethod::where('is_active', true)
+        ->orderBy('name')
+        ->get();
+
+    return response()->json($methods);
+})->name('api.delivery-methods.index');
+
 // Media API Routes (for MediaPicker component)
 Route::get('/api/media', [MediaApiController::class, 'index'])->name('api.media.index');
 Route::get('/api/media/{id}', [MediaApiController::class, 'show'])->name('api.media.show');

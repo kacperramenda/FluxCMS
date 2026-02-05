@@ -189,6 +189,37 @@
                             </label>
                         </div>
                     </div>
+
+                    <div class="bg-white rounded-lg shadow-md p-6">
+                        <h2 class="text-2xl font-semibold mb-4">
+                            Metoda dostawy
+                        </h2>
+                        <div v-if="deliveryMethods.length > 0" class="space-y-3">
+                            <label
+                                v-for="method in deliveryMethods"
+                                :key="method.id"
+                                class="flex items-start gap-3 cursor-pointer p-3 border border-gray-200 rounded-lg hover:bg-gray-50"
+                            >
+                                <input
+                                    type="radio"
+                                    v-model="form.deliveryMethodId"
+                                    :value="method.id"
+                                    class="w-5 h-5 mt-1"
+                                />
+                                <div class="flex-1">
+                                    <p class="font-semibold">{{ method.name }}</p>
+                                    <p class="text-sm text-gray-600">{{ method.description ? stripHtml(method.description) : '' }}</p>
+                                    <p v-if="method.estimated_days" class="text-xs text-gray-500">
+                                        Przesyłka w {{ method.estimated_days }} dniu
+                                    </p>
+                                </div>
+                                <span class="font-semibold text-green-600">{{ method.price }} PLN</span>
+                            </label>
+                        </div>
+                        <div v-else class="text-gray-600">
+                            Ładowanie metod dostawy...
+                        </div>
+                    </div>
                 </div>
 
                 <div>
@@ -218,7 +249,7 @@
 
                         <div class="flex justify-between items-center mb-2">
                             <span>Wysyłka:</span>
-                            <span>15.00 PLN</span>
+                            <span>{{ deliveryPrice }} PLN</span>
                         </div>
 
                         <div
@@ -246,7 +277,7 @@
 </template>
 
 <script setup>
-import { ref, computed } from "vue";
+import { ref, computed, onMounted } from "vue";
 import { useCart } from "@/composables/useCart";
 import axios from "axios";
 import { router } from "@inertiajs/vue3";
@@ -268,6 +299,7 @@ const form = ref({
     city: "",
     notes: "",
     paymentMethod: "transfer",
+    deliveryMethodId: null,
 });
 
 const { cartItems, totalPrice, clearCart } = useCart();
@@ -275,16 +307,44 @@ const isSubmitting = ref(false);
 const orderSuccess = ref(false);
 const orderNumber = ref("");
 const errorMessage = ref("");
+const deliveryMethods = ref([]);
 
-const shippingCost = 15.0;
+const stripHtml = (html) => {
+    const div = document.createElement("div");
+    div.innerHTML = html;
+    return div.textContent || div.innerText || "";
+};
+
+const selectedDeliveryMethod = computed(() => {
+    return deliveryMethods.value.find(
+        (m) => m.id === form.value.deliveryMethodId
+    );
+});
+
+const deliveryPrice = computed(() => {
+    return selectedDeliveryMethod.value?.price || 0;
+});
 
 const subtotal = computed(() => {
     return parseFloat(totalPrice.value);
 });
 
 const totalWithShipping = computed(() => {
-    return (subtotal.value + shippingCost).toFixed(2);
+    return (subtotal.value + parseFloat(deliveryPrice.value)).toFixed(2);
 });
+
+const loadDeliveryMethods = async () => {
+    try {
+        const response = await axios.get("/api/delivery-methods");
+        deliveryMethods.value = response.data;
+        // Auto-select first method if available
+        if (deliveryMethods.value.length > 0) {
+            form.value.deliveryMethodId = deliveryMethods.value[0].id;
+        }
+    } catch (error) {
+        console.error("Failed to load delivery methods:", error);
+    }
+};
 
 const submitOrder = async () => {
     if (cartItems.value.length === 0) {
@@ -305,6 +365,11 @@ const submitOrder = async () => {
         return;
     }
 
+    if (!form.value.deliveryMethodId) {
+        errorMessage.value = "Wybierz metodę dostawy";
+        return;
+    }
+
     isSubmitting.value = true;
     errorMessage.value = "";
 
@@ -315,6 +380,7 @@ const submitOrder = async () => {
             customer_phone: form.value.phone,
             shipping_address: `${form.value.address}, ${form.value.postalCode} ${form.value.city}`,
             payment_method: form.value.paymentMethod,
+            delivery_method_id: form.value.deliveryMethodId,
             notes: form.value.notes,
             items: cartItems.value.map((item) => ({
                 id: item.id,
@@ -340,4 +406,8 @@ const submitOrder = async () => {
         isSubmitting.value = false;
     }
 };
+
+onMounted(() => {
+    loadDeliveryMethods();
+});
 </script>

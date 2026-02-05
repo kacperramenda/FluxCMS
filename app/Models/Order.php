@@ -21,6 +21,7 @@ class Order extends Model
         'billing_address',
         'payment_method',
         'payment_status',
+        'delivery_method_id',
         'notes',
     ];
 
@@ -47,6 +48,11 @@ class Order extends Model
     public function items()
     {
         return $this->hasMany(OrderItem::class);
+    }
+
+    public function deliveryMethod()
+    {
+        return $this->belongsTo(DeliveryMethod::class);
     }
 
     public function getStatusColorAttribute()
