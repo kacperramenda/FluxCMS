@@ -14,6 +14,15 @@
     <meta property="og:image" content="{{ Storage::url(settings('default_og_image')) }}">
     @endif
 
+    {{-- Font Links --}}
+    @if(theme())
+    @foreach(theme()->getFontLinks() as $fontLink)
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="{{ $fontLink }}" rel="stylesheet">
+    @endforeach
+    @endif
+
     @if(settings('header_scripts'))
     {!! settings('header_scripts') !!}
     @endif

@@ -27,6 +27,7 @@ class DatabaseSeeder extends Seeder
         // Seed shop pages for e-commerce
         $this->call([
             ShopPageSeeder::class,
+            ThemeSettingsSeeder::class,
         ]);
     }
 }

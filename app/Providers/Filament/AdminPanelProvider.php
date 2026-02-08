@@ -38,6 +38,9 @@ class AdminPanelProvider extends PanelProvider
                 'primary' => Color::Green,
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
+            ->resources([
+                \App\Filament\Resources\ThemeSettings\ThemeSettingsResource::class,
+            ])
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             ->pages([
                 Dashboard::class,
@@ -63,11 +66,12 @@ class AdminPanelProvider extends PanelProvider
                 Authenticate::class,
             ])
             ->navigationGroups([
+                'Witryna',
                 'Strona',
                 'Blog',
                 'Sklep',
                 'Formularze',
-                'Ustawienia', // Jeśli masz taką grupę (np. dla UserResource)
+                'Konfiguracja',
             ]);
     }
 }

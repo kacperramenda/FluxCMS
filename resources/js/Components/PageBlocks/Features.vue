@@ -4,12 +4,15 @@ category: "Treść"
 -->
 <script setup>
 import { computed } from "vue";
+import { useTheme } from "@/composables/useTheme";
 
 const props = defineProps({
     title: String,
     subtitle: String,
     features: { type: Array, default: () => [] },
 });
+
+const { headingClasses, getColor, getSpacing } = useTheme();
 
 // Parse features if it's a string (from rich_text field)
 const parsedFeatures = computed(() => {
@@ -22,20 +25,35 @@ const parsedFeatures = computed(() => {
     }
     return props.features || [];
 });
+
+const sectionStyle = computed(() => ({
+    paddingTop: getSpacing("section"),
+    paddingBottom: getSpacing("section"),
+}));
 </script>
 
 <template>
-    <section class="py-16 md:py-24">
+    <section :style="sectionStyle">
         <div class="text-center mb-12">
             <p
                 v-if="subtitle"
-                class="text-sm font-medium text-zinc-500 uppercase tracking-wide mb-3"
+                class="uppercase tracking-wide mb-3"
+                :style="{
+                    fontSize: 'var(--font-size-small)',
+                    fontWeight: 500,
+                    color: getColor('text-secondary'),
+                }"
             >
                 {{ subtitle }}
             </p>
             <h2
                 v-if="title"
-                class="text-3xl md:text-4xl font-bold text-zinc-900"
+                :style="{
+                    fontFamily: headingClasses.fontFamily,
+                    fontWeight: headingClasses.fontWeight,
+                    fontSize: 'var(--font-size-h2)',
+                    color: getColor('text'),
+                }"
             >
                 {{ title }}
             </h2>
@@ -45,17 +63,41 @@ const parsedFeatures = computed(() => {
             <div
                 v-for="(feature, index) in parsedFeatures"
                 :key="index"
-                class="flex flex-col items-start p-6 rounded-xl border border-zinc-200 hover:border-zinc-300 hover:shadow-lg transition-all duration-300"
+                class="flex flex-col items-start p-6 border hover:shadow-lg transition-all duration-300"
+                :style="{
+                    borderRadius: 'var(--border-radius-lg)',
+                    borderColor: getColor('text-secondary'),
+                }"
             >
                 <div
-                    class="w-12 h-12 rounded-lg bg-zinc-900 text-white flex items-center justify-center mb-4 text-xl font-bold"
+                    class="w-12 h-12 flex items-center justify-center mb-4"
+                    :style="{
+                        borderRadius: 'var(--border-radius-md)',
+                        backgroundColor: getColor('primary'),
+                        color: '#ffffff',
+                        fontSize: 'var(--font-size-large)',
+                        fontWeight: headingClasses.fontWeight,
+                    }"
                 >
                     {{ index + 1 }}
                 </div>
-                <h3 class="text-xl font-bold text-zinc-900 mb-2">
+                <h3
+                    class="mb-2"
+                    :style="{
+                        fontSize: 'var(--font-size-h5)',
+                        fontWeight: headingClasses.fontWeight,
+                        color: getColor('text'),
+                    }"
+                >
                     {{ feature.title }}
                 </h3>
-                <p class="text-zinc-600 leading-relaxed">
+                <p
+                    class="leading-relaxed"
+                    :style="{
+                        fontSize: 'var(--font-size-base)',
+                        color: getColor('text-secondary'),
+                    }"
+                >
                     {{ feature.description }}
                 </p>
             </div>

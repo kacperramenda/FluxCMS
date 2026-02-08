@@ -4,12 +4,15 @@ category: "Treść"
 -->
 <script setup>
 import { computed } from "vue";
+import { useTheme } from "@/composables/useTheme";
 
 const props = defineProps({
     title: String,
     subtitle: String,
     testimonials: { type: Array, default: () => [] },
 });
+
+const { headingClasses, getColor, getSpacing } = useTheme();
 
 const parsedTestimonials = computed(() => {
     if (typeof props.testimonials === "string") {
@@ -21,20 +24,35 @@ const parsedTestimonials = computed(() => {
     }
     return props.testimonials || [];
 });
+
+const sectionStyle = computed(() => ({
+    paddingTop: getSpacing("section"),
+    paddingBottom: getSpacing("section"),
+}));
 </script>
 
 <template>
-    <section class="py-16 md:py-24">
+    <section :style="sectionStyle">
         <div class="text-center mb-12">
             <p
                 v-if="subtitle"
-                class="text-sm font-medium text-zinc-500 uppercase tracking-wide mb-3"
+                class="uppercase tracking-wide mb-3"
+                :style="{
+                    fontSize: 'var(--font-size-small)',
+                    fontWeight: 500,
+                    color: getColor('text-secondary'),
+                }"
             >
                 {{ subtitle }}
             </p>
             <h2
                 v-if="title"
-                class="text-3xl md:text-4xl font-bold text-zinc-900"
+                :style="{
+                    fontFamily: headingClasses.fontFamily,
+                    fontWeight: headingClasses.fontWeight,
+                    fontSize: 'var(--font-size-h2)',
+                    color: getColor('text'),
+                }"
             >
                 {{ title }}
             </h2>
@@ -44,7 +62,12 @@ const parsedTestimonials = computed(() => {
             <div
                 v-for="(testimonial, index) in parsedTestimonials"
                 :key="index"
-                class="flex flex-col p-8 bg-white rounded-xl border border-zinc-200 shadow-sm hover:shadow-md transition-shadow"
+                class="flex flex-col p-8 border shadow-sm hover:shadow-md transition-shadow"
+                :style="{
+                    backgroundColor: getColor('background'),
+                    borderRadius: 'var(--border-radius-lg)',
+                    borderColor: getColor('text-secondary'),
+                }"
             >
                 <div class="flex items-center mb-4">
                     <div class="flex text-yellow-400">
@@ -61,14 +84,32 @@ const parsedTestimonials = computed(() => {
                         </svg>
                     </div>
                 </div>
-                <p class="text-zinc-700 mb-6 leading-relaxed italic">
+                <p
+                    class="mb-6 leading-relaxed italic"
+                    :style="{
+                        fontSize: 'var(--font-size-base)',
+                        color: getColor('text'),
+                    }"
+                >
                     "{{ testimonial.quote }}"
                 </p>
                 <div class="mt-auto">
-                    <p class="font-bold text-zinc-900">
+                    <p
+                        :style="{
+                            fontWeight: headingClasses.fontWeight,
+                            color: getColor('text'),
+                        }"
+                    >
                         {{ testimonial.author }}
                     </p>
-                    <p class="text-sm text-zinc-500">{{ testimonial.role }}</p>
+                    <p
+                        :style="{
+                            fontSize: 'var(--font-size-small)',
+                            color: getColor('text-secondary'),
+                        }"
+                    >
+                        {{ testimonial.role }}
+                    </p>
                 </div>
             </div>
         </div>
