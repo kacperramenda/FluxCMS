@@ -14,6 +14,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use BackedEnum;
 use UnitEnum;
+use Illuminate\Support\Facades\Auth;
 
 class DeliveryMethodResource extends Resource
 {
@@ -32,6 +33,26 @@ class DeliveryMethodResource extends Resource
     public static function shouldRegisterNavigation(): bool
     {
         return settings('enable_ecommerce', false);
+    }
+
+    public static function canViewAny(): bool
+    {
+        return Auth::user()?->role->canManageProducts() ?? false;
+    }
+
+    public static function canCreate(): bool
+    {
+        return Auth::user()?->role->canManageProducts() ?? false;
+    }
+
+    public static function canEdit($record): bool
+    {
+        return Auth::user()?->role->canManageProducts() ?? false;
+    }
+
+    public static function canDelete($record): bool
+    {
+        return Auth::user()?->role->canManageProducts() ?? false;
     }
 
     public static function form(Schema $schema): Schema

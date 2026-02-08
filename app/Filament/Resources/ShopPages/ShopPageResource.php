@@ -14,6 +14,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use UnitEnum;
+use Illuminate\Support\Facades\Auth;
 
 class ShopPageResource extends Resource
 {
@@ -30,6 +31,26 @@ class ShopPageResource extends Resource
     public static function shouldRegisterNavigation(): bool
     {
         return settings('enable_ecommerce', false);
+    }
+
+    public static function canViewAny(): bool
+    {
+        return Auth::user()?->role->canManageShopPages() ?? false;
+    }
+
+    public static function canCreate(): bool
+    {
+        return Auth::user()?->role->canManageShopPages() ?? false;
+    }
+
+    public static function canEdit($record): bool
+    {
+        return Auth::user()?->role->canManageShopPages() ?? false;
+    }
+
+    public static function canDelete($record): bool
+    {
+        return Auth::user()?->role->canManageShopPages() ?? false;
     }
 
     public static function form(Schema $schema): Schema

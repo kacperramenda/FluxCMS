@@ -14,6 +14,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use App\Filament\Resources\Posts\Schemas\PostForm;
 use UnitEnum;
+use Illuminate\Support\Facades\Auth;
 
 class PostResource extends Resource
 {
@@ -28,6 +29,26 @@ class PostResource extends Resource
     public static function shouldRegisterNavigation(): bool
     {
         return settings('enable_blog', true);
+    }
+
+    public static function canViewAny(): bool
+    {
+        return Auth::user()?->role->canManagePosts() ?? false;
+    }
+
+    public static function canCreate(): bool
+    {
+        return Auth::user()?->role->canManagePosts() ?? false;
+    }
+
+    public static function canEdit($record): bool
+    {
+        return Auth::user()?->role->canManagePosts() ?? false;
+    }
+
+    public static function canDelete($record): bool
+    {
+        return Auth::user()?->role->canManagePosts() ?? false;
     }
 
     public static function getModelLabel(): string

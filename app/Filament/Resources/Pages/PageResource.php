@@ -14,6 +14,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use UnitEnum;
+use Illuminate\Support\Facades\Auth;
 
 class PageResource extends Resource
 {
@@ -26,6 +27,26 @@ class PageResource extends Resource
     protected static ?int $navigationSort = 1; // Kolejność wewnątrz grupy
 
     protected static ?string $recordTitleAttribute = 'title';
+
+    public static function canViewAny(): bool
+    {
+        return Auth::user()?->role->canManagePages() ?? false;
+    }
+
+    public static function canCreate(): bool
+    {
+        return Auth::user()?->role->canManagePages() ?? false;
+    }
+
+    public static function canEdit($record): bool
+    {
+        return Auth::user()?->role->canManagePages() ?? false;
+    }
+
+    public static function canDelete($record): bool
+    {
+        return Auth::user()?->role->canManagePages() ?? false;
+    }
 
     public static function getModelLabel(): string
     {
