@@ -56,6 +56,86 @@ class VisualBuilderController extends Controller
         return $fieldsData;
     }
 
+    /**
+     * Normalize a block structure for Visual Builder
+     *
+     * @param array $block The block to normalize
+     * @param \Illuminate\Support\Collection $availableComponents Available components
+     * @param bool $isTemplateBlock Whether this block comes from a template
+     * @return array Normalized block
+     */
+    protected function normalizeBlock(array $block, $availableComponents, bool $isTemplateBlock = false): array
+    {
+        $data = $block['data'] ?? [];
+        $type = $block['type'] ?? 'component';
+
+        // OLD FORMAT DETECTION: If type is not 'component' or 'custom_code', it's the component name
+        if ($type !== 'component' && $type !== 'custom_code' && $type !== 'Unknown') {
+            $componentName = $type;
+            $component = Component::where('component_name', $componentName)->first();
+
+            $data['component_id'] = $component?->id;
+            $data['component_name'] = $componentName;
+            $data['display_name'] = $component?->name ?? $componentName;
+            $data['uuid'] = $block['id'] ?? uniqid();
+            $data['fields_data'] = array_diff_key($data, array_flip(['component_name', 'fields_data', 'component_id', 'display_name', 'uuid']));
+            $block['type'] = 'component';
+        }
+
+        // Ensure UUID exists for all blocks
+        if (!isset($data['uuid'])) {
+            $data['uuid'] = $block['id'] ?? uniqid();
+        }
+
+        // Mark as template block if needed
+        if ($isTemplateBlock) {
+            $data['is_template_block'] = true;
+        }
+
+        $fieldsData = $data['fields_data'] ?? [];
+
+        // Global styling field names
+        $globalFields = [
+            'is_container',
+            'maxWidth',
+            'text_color',
+            'background_color',
+            'background_image',
+            'borderRadius',
+            'shadow',
+            'paddingTop',
+            'paddingRight',
+            'paddingBottom',
+            'paddingLeft',
+            'marginTop',
+            'marginRight',
+            'marginBottom',
+            'marginLeft'
+        ];
+
+        // Move global fields from root data to fields_data
+        foreach ($globalFields as $field) {
+            if (isset($data[$field]) && !isset($fieldsData[$field])) {
+                $fieldsData[$field] = $data[$field];
+                unset($data[$field]);
+            }
+        }
+
+        // Resolve media IDs to URLs
+        $componentName = $data['component_name'] ?? null;
+        $componentSchema = [];
+        if ($componentName) {
+            $component = $availableComponents->firstWhere('component_name', $componentName);
+            $componentSchema = $component['schema'] ?? [];
+        }
+        $fieldsData = $this->resolveMediaUrls($fieldsData, $componentSchema);
+
+        $data['fields_data'] = $fieldsData;
+        $block['data'] = $data;
+
+        return $block;
+    }
+
     public function show(Page $page)
     {
         $availableComponents = Component::all()->map(function ($component) {
@@ -99,36 +179,25 @@ class VisualBuilderController extends Controller
             ];
         });
 
-        // Normalize content structure - move global styling fields into fields_data
-        // and resolve media IDs to URLs
-        $normalizedContent = collect($page->content)->map(function ($block) use ($availableComponents) {
-            $data = $block['data'] ?? [];
-            $fieldsData = $data['fields_data'] ?? [];
+        // Merge template components with page content
+        $contentToDisplay = [];
+        $pageContentBlocks = $page->page_content ?? [];
 
-            // Global styling field names
-            $globalFields = [
-                'is_container',
-                'maxWidth',
-                'text_color',
-                'background_color',
-                'background_image',
-                'borderRadius',
-                'shadow',
-                'paddingTop',
-                'paddingRight',
-                'paddingBottom',
-                'paddingLeft',
-                'marginTop',
-                'marginRight',
-                'marginBottom',
-                'marginLeft'
-            ];
+        if ($page->template_id && $page->template) {
+            $templateComponents = $page->template->components ?? [];
 
-            // Move global fields from root to fields_data
-            foreach ($globalFields as $field) {
-                if (isset($data[$field]) && !isset($fieldsData[$field])) {
-                    $fieldsData[$field] = $data[$field];
-                    unset($data[$field]);
+            // Find ContentPlaceholder and replace it with page content
+            foreach ($templateComponents as $block) {
+                $componentName = $block['data']['component_name'] ?? ($block['type'] ?? null);
+
+                if ($componentName === 'ContentPlaceholder') {
+                    // Insert page content blocks here
+                    foreach ($pageContentBlocks as $pageBlock) {
+                        $contentToDisplay[] = $this->normalizeBlock($pageBlock, $availableComponents, false);
+                    }
+                } else {
+                    // Add template block as locked
+                    $contentToDisplay[] = $this->normalizeBlock($block, $availableComponents, true);
                 }
             }
 
@@ -213,36 +282,25 @@ class VisualBuilderController extends Controller
             ];
         });
 
-        // Normalize content structure - move global styling fields into fields_data
-        // and resolve media IDs to URLs
-        $normalizedContent = collect($post->content)->map(function ($block) use ($availableComponents) {
-            $data = $block['data'] ?? [];
-            $fieldsData = $data['fields_data'] ?? [];
+        // Merge template components with page content
+        $contentToDisplay = [];
+        $pageContentBlocks = $post->page_content ?? [];
 
-            // Global styling field names
-            $globalFields = [
-                'is_container',
-                'maxWidth',
-                'text_color',
-                'background_color',
-                'background_image',
-                'borderRadius',
-                'shadow',
-                'paddingTop',
-                'paddingRight',
-                'paddingBottom',
-                'paddingLeft',
-                'marginTop',
-                'marginRight',
-                'marginBottom',
-                'marginLeft'
-            ];
+        if ($post->template_id && $post->template) {
+            $templateComponents = $post->template->components ?? [];
 
-            // Move global fields from root to fields_data
-            foreach ($globalFields as $field) {
-                if (isset($data[$field]) && !isset($fieldsData[$field])) {
-                    $fieldsData[$field] = $data[$field];
-                    unset($data[$field]);
+            // Find ContentPlaceholder and replace it with page content
+            foreach ($templateComponents as $block) {
+                $componentName = $block['data']['component_name'] ?? ($block['type'] ?? null);
+
+                if ($componentName === 'ContentPlaceholder') {
+                    // Insert page content blocks here
+                    foreach ($pageContentBlocks as $pageBlock) {
+                        $contentToDisplay[] = $this->normalizeBlock($pageBlock, $availableComponents, false);
+                    }
+                } else {
+                    // Add template block as locked
+                    $contentToDisplay[] = $this->normalizeBlock($block, $availableComponents, true);
                 }
             }
 
@@ -344,21 +402,30 @@ class VisualBuilderController extends Controller
             ];
         });
 
-        // Normalize shop page content to match expected structure
-        $content = $shopPage->content ?? [];
+        // Get template components if shop page has a template
+        $templateBlocks = [];
+        $contentPlaceholderIndex = -1;
 
-        // Convert shop page content format to visual builder format
-        // and resolve media IDs to URLs
-        $normalizedContent = collect($content)->map(function ($block) use ($availableComponents) {
-            // Shop pages store content as: {id, type, data}
-            // Visual builder expects: {type: 'component', data: {component_id, component_name, fields_data, uuid}}
+        if ($shopPage->template_id) {
+            $template = \App\Models\Template::find($shopPage->template_id);
+            if ($template && $template->components) {
+                $templateComponents = is_string($template->components)
+                    ? json_decode($template->components, true)
+                    : $template->components;
 
-            $componentName = $block['type'] ?? 'Unknown';
-            $component = Component::where('component_name', $componentName)->first();
-            $componentSchema = [];
-            if ($componentName) {
-                $compData = $availableComponents->firstWhere('component_name', $componentName);
-                $componentSchema = $compData['schema'] ?? [];
+                foreach ($templateComponents as $index => $block) {
+                    $normalized = $this->normalizeBlock($block, $availableComponents, true);
+
+                    // Check if this is the ContentPlaceholder
+                    if (
+                        isset($normalized['data']['component_name']) &&
+                        $normalized['data']['component_name'] === 'ContentPlaceholder'
+                    ) {
+                        $contentPlaceholderIndex = $index;
+                    } else {
+                        $templateBlocks[] = $normalized;
+                    }
+                }
             }
 
             $fieldsData = $block['data'] ?? [];
@@ -419,6 +486,138 @@ class VisualBuilderController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Strona sklepu zaktualizowana',
+        ]);
+    }
+
+    public function showTemplate(\App\Models\Template $template)
+    {
+        $availableComponents = Component::all()->map(function ($component) {
+            $schema = $component->fields_definition ?? [];
+
+            $globalFields = [
+                ['type' => 'divider', 'label' => 'Stylizacja i układ'],
+                ['name' => 'is_container', 'type' => 'toggle', 'label' => 'Kontener', 'helperText' => 'Opakuj zawartość w kontener'],
+                ['name' => 'maxWidth', 'type' => 'text', 'label' => 'Maks. szerokość', 'placeholder' => 'np. 1200px'],
+                ['name' => 'text_color', 'type' => 'color', 'label' => 'Kolor tekstu'],
+                ['name' => 'background_color', 'type' => 'color', 'label' => 'Kolor tła'],
+                ['name' => 'background_image', 'type' => 'image', 'label' => 'Zdjęcie tła'],
+                ['name' => 'borderRadius', 'type' => 'text', 'label' => 'Zaokrąglenie rogów', 'placeholder' => 'np. 8px'],
+                ['name' => 'shadow', 'type' => 'select', 'label' => 'Cień', 'options' => [
+                    ['value' => '', 'label' => 'Brak'],
+                    ['value' => 'shadow-sm', 'label' => 'Mały'],
+                    ['value' => 'shadow-md', 'label' => 'Średni'],
+                    ['value' => 'shadow-lg', 'label' => 'Duży'],
+                    ['value' => 'shadow-xl', 'label' => 'Bardzo duży'],
+                ]],
+                ['type' => 'divider', 'label' => 'Odstępy'],
+                ['name' => 'paddingTop', 'type' => 'text', 'label' => 'Padding góra', 'placeholder' => 'np. 2rem'],
+                ['name' => 'paddingRight', 'type' => 'text', 'label' => 'Padding prawo', 'placeholder' => 'np. 2rem'],
+                ['name' => 'paddingBottom', 'type' => 'text', 'label' => 'Padding dół', 'placeholder' => 'np. 2rem'],
+                ['name' => 'paddingLeft', 'type' => 'text', 'label' => 'Padding lewo', 'placeholder' => 'np. 2rem'],
+                ['name' => 'marginTop', 'type' => 'text', 'label' => 'Margines góra', 'placeholder' => 'np. 2rem'],
+                ['name' => 'marginRight', 'type' => 'text', 'label' => 'Margines prawo', 'placeholder' => 'np. 2rem'],
+                ['name' => 'marginBottom', 'type' => 'text', 'label' => 'Margines dół', 'placeholder' => 'np. 2rem'],
+                ['name' => 'marginLeft', 'type' => 'text', 'label' => 'Margines lewo', 'placeholder' => 'np. 2rem'],
+            ];
+
+            return [
+                'id' => $component->id,
+                'name' => $component->name,
+                'component_name' => $component->component_name,
+                'category' => $component->category,
+                'icon' => $component->icon,
+                'schema' => array_merge($schema, $globalFields),
+            ];
+        });
+
+        $normalizedContent = collect($template->components ?? [])->map(function ($block) use ($availableComponents) {
+            $data = $block['data'] ?? [];
+            $type = $block['type'] ?? 'component';
+
+            // OLD FORMAT DETECTION: If type is not 'component' or 'custom_code', it's the component name
+            // Convert: [type => "Navigation", data => [...]] 
+            // To:      [type => "component", data => [component_name => "Navigation", fields_data => [...]]]
+            if ($type !== 'component' && $type !== 'custom_code' && $type !== 'Unknown') {
+                // Old format: type is the component name
+                $componentName = $type;
+                $component = Component::where('component_name', $componentName)->first();
+
+                $data['component_id'] = $component?->id;
+                $data['component_name'] = $componentName;
+                $data['display_name'] = $component?->name ?? $componentName;
+                $data['uuid'] = $block['id'] ?? uniqid();
+                $data['fields_data'] = array_diff_key($data, array_flip(['component_name', 'fields_data', 'component_id', 'display_name', 'uuid']));
+                $block['type'] = 'component';
+            }
+
+            // Ensure UUID exists for all blocks
+            if (!isset($data['uuid'])) {
+                $data['uuid'] = $block['id'] ?? uniqid();
+            }
+
+            $fieldsData = $data['fields_data'] ?? [];
+
+            $globalFields = [
+                'is_container',
+                'maxWidth',
+                'text_color',
+                'background_color',
+                'background_image',
+                'borderRadius',
+                'shadow',
+                'paddingTop',
+                'paddingRight',
+                'paddingBottom',
+                'paddingLeft',
+                'marginTop',
+                'marginRight',
+                'marginBottom',
+                'marginLeft'
+            ];
+
+            foreach ($globalFields as $field) {
+                if (isset($data[$field]) && !isset($fieldsData[$field])) {
+                    $fieldsData[$field] = $data[$field];
+                    unset($data[$field]);
+                }
+            }
+
+            $componentName = $data['component_name'] ?? null;
+            $componentSchema = [];
+            if ($componentName) {
+                $component = $availableComponents->firstWhere('component_name', $componentName);
+                $componentSchema = $component['schema'] ?? [];
+            }
+            $fieldsData = $this->resolveMediaUrls($fieldsData, $componentSchema);
+
+            $data['fields_data'] = $fieldsData;
+            $block['data'] = $data;
+
+            return $block;
+        })->toArray();
+
+        return Inertia::render('VisualBuilder', [
+            'template' => $template,
+            'content' => $normalizedContent,
+            'availableComponents' => $availableComponents,
+        ]);
+    }
+
+    public function updateTemplate(Request $request, \App\Models\Template $template)
+    {
+        $validated = $request->validate([
+            'content' => 'required|array',
+        ]);
+
+        // Save content directly in the new format
+        // Visual Builder sends: [type: 'component', data: {component_id, component_name, fields_data, uuid}]
+        $template->update([
+            'components' => $validated['content'],
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Szablon zaktualizowany',
         ]);
     }
 }

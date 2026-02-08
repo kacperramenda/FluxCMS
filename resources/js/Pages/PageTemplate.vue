@@ -65,15 +65,24 @@ defineOptions({ layout: MainLayout });
         />
     </Head>
 
-    <div class="flux-cms-page max-w-screen overflow-x-hidden">
+    <div
+        class="flux-cms-page max-w-screen overflow-x-hidden flex-1 flex flex-col"
+    >
         <template v-for="(block, index) in pageContent" :key="index">
             <!-- Handle shop page blocks (direct component format) -->
             <BlockWrapper
-                v-if="block.type && blockComponents[block.type]"
-                :block-data="block.data || {}"
+                v-if="
+                    block.type &&
+                    (blockComponents[block.type] ||
+                        blockComponents[block.type?.toLowerCase()])
+                "
+                :block-data="{ ...block.data, component_name: block.type }"
             >
                 <component
-                    :is="blockComponents[block.type]"
+                    :is="
+                        blockComponents[block.type] ||
+                        blockComponents[block.type?.toLowerCase()]
+                    "
                     v-bind="block.data || {}"
                 />
             </BlockWrapper>

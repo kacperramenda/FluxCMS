@@ -376,9 +376,12 @@ const colors = computed(() => ({
                                     class="p-1 disabled:opacity-30 disabled:cursor-not-allowed"
                                     :style="{ color: colors.textMuted }"
                                     :title="
-                                        isBlockLocked && isBlockLocked(index)
-                                            ? 'Sekcja zablokowana'
-                                            : 'Przenieś w górę'
+                                        isTemplateBlock(block)
+                                            ? 'Blok z szablonu'
+                                            : isBlockLocked &&
+                                                isBlockLocked(index)
+                                              ? 'Sekcja zablokowana'
+                                              : 'Przenieś w górę'
                                     "
                                 >
                                     <svg
@@ -405,9 +408,12 @@ const colors = computed(() => ({
                                     class="p-1 disabled:opacity-30 disabled:cursor-not-allowed"
                                     :style="{ color: colors.textMuted }"
                                     :title="
-                                        isBlockLocked && isBlockLocked(index)
-                                            ? 'Sekcja zablokowana'
-                                            : 'Przenieś w dół'
+                                        isTemplateBlock(block)
+                                            ? 'Blok z szablonu'
+                                            : isBlockLocked &&
+                                                isBlockLocked(index)
+                                              ? 'Sekcja zablokowana'
+                                              : 'Przenieś w dół'
                                     "
                                 >
                                     <svg
@@ -433,9 +439,12 @@ const colors = computed(() => ({
                                     class="p-1 disabled:opacity-30 disabled:cursor-not-allowed"
                                     :style="{ color: colors.textMuted }"
                                     :title="
-                                        isBlockLocked && isBlockLocked(index)
-                                            ? 'Sekcja zablokowana'
-                                            : 'Usuń'
+                                        isTemplateBlock(block)
+                                            ? 'Blok z szablonu'
+                                            : isBlockLocked &&
+                                                isBlockLocked(index)
+                                              ? 'Sekcja zablokowana'
+                                              : 'Usuń'
                                     "
                                 >
                                     <svg

@@ -69,6 +69,12 @@ const sectionClass = computed(() => {
         classes.push(fieldsData.shadow);
     }
 
+    // Check if this is a Footer component and add mt-auto to push it to bottom
+    const componentName = data.component_name || "";
+    if (componentName.toLowerCase() === "footer") {
+        classes.push("mt-auto");
+    }
+
     return classes.join(" ");
 });
 

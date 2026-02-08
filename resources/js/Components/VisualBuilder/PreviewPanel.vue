@@ -317,6 +317,9 @@ const resetZoom = () => {
                                     v-else-if="
                                         blockComponents[
                                             block.data?.component_name
+                                        ] ||
+                                        blockComponents[
+                                            block.data?.component_name?.toLowerCase()
                                         ]
                                     "
                                     :block-data="block.data"
@@ -325,6 +328,9 @@ const resetZoom = () => {
                                         :is="
                                             blockComponents[
                                                 block.data.component_name
+                                            ] ||
+                                            blockComponents[
+                                                block.data.component_name?.toLowerCase()
                                             ]
                                         "
                                         v-bind="block.data.fields_data || {}"

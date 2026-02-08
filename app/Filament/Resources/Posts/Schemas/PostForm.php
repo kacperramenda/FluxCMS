@@ -30,6 +30,14 @@ class PostForm
                         TextInput::make('slug')->unique('posts', 'slug', ignoreRecord: true)->columnSpanFull(),
                         MediaPicker::make('thumbnail')->label('Miniaturka')->image()->columnSpanFull(),
 
+                        Select::make('template_id')
+                            ->label('Szablon')
+                            ->options(Template::all()->pluck('name', 'id'))
+                            ->searchable()
+                            ->nullable()
+                            ->helperText('Szablon zawiera bloki, które będą wyświetlane na każdej stronie używającej tego szablonu.')
+                            ->columnSpanFull(),
+
                         Section::make('Status')->schema([
                             Toggle::make('is_published')->label('Opublikowany'),
                             DateTimePicker::make('published_at')->label('Data publikacji'),
