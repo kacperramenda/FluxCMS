@@ -166,6 +166,32 @@
                         </h2>
                         <div class="space-y-3">
                             <label
+                                v-if="stripeConfig.enabled"
+                                class="flex items-start gap-3 cursor-pointer p-3 border border-gray-200 rounded-lg hover:bg-gray-50"
+                            >
+                                <input
+                                    type="radio"
+                                    v-model="form.paymentMethod"
+                                    value="stripe"
+                                    class="w-5 h-5 mt-1"
+                                />
+                                <div class="flex-1">
+                                    <span class="font-semibold"
+                                        >Płatność kartą (Stripe)</span
+                                    >
+                                    <p class="text-sm text-gray-600">
+                                        Bezpieczna płatność online kartą, BLIK
+                                        lub Przelewy24
+                                    </p>
+                                    <p
+                                        v-if="stripeConfig.test_mode"
+                                        class="text-xs text-orange-600 mt-1"
+                                    >
+                                        ⚠️ Tryb testowy
+                                    </p>
+                                </div>
+                            </label>
+                            <label
                                 class="flex items-center gap-3 cursor-pointer"
                             >
                                 <input
@@ -194,7 +220,10 @@
                         <h2 class="text-2xl font-semibold mb-4">
                             Metoda dostawy
                         </h2>
-                        <div v-if="deliveryMethods.length > 0" class="space-y-3">
+                        <div
+                            v-if="deliveryMethods.length > 0"
+                            class="space-y-3"
+                        >
                             <label
                                 v-for="method in deliveryMethods"
                                 :key="method.id"
@@ -207,13 +236,27 @@
                                     class="w-5 h-5 mt-1"
                                 />
                                 <div class="flex-1">
-                                    <p class="font-semibold">{{ method.name }}</p>
-                                    <p class="text-sm text-gray-600">{{ method.description ? stripHtml(method.description) : '' }}</p>
-                                    <p v-if="method.estimated_days" class="text-xs text-gray-500">
-                                        Przesyłka w {{ method.estimated_days }} dniu
+                                    <p class="font-semibold">
+                                        {{ method.name }}
+                                    </p>
+                                    <p class="text-sm text-gray-600">
+                                        {{
+                                            method.description
+                                                ? stripHtml(method.description)
+                                                : ""
+                                        }}
+                                    </p>
+                                    <p
+                                        v-if="method.estimated_days"
+                                        class="text-xs text-gray-500"
+                                    >
+                                        Przesyłka w
+                                        {{ method.estimated_days }} dniu
                                     </p>
                                 </div>
-                                <span class="font-semibold text-green-600">{{ method.price }} PLN</span>
+                                <span class="font-semibold text-green-600"
+                                    >{{ method.price }} PLN</span
+                                >
                             </label>
                         </div>
                         <div v-else class="text-gray-600">
@@ -308,6 +351,11 @@ const orderSuccess = ref(false);
 const orderNumber = ref("");
 const errorMessage = ref("");
 const deliveryMethods = ref([]);
+const stripeConfig = ref({
+    enabled: false,
+    publishable_key: null,
+    test_mode: false,
+});
 
 const stripHtml = (html) => {
     const div = document.createElement("div");
@@ -317,7 +365,7 @@ const stripHtml = (html) => {
 
 const selectedDeliveryMethod = computed(() => {
     return deliveryMethods.value.find(
-        (m) => m.id === form.value.deliveryMethodId
+        (m) => m.id === form.value.deliveryMethodId,
     );
 });
 
@@ -343,6 +391,19 @@ const loadDeliveryMethods = async () => {
         }
     } catch (error) {
         console.error("Failed to load delivery methods:", error);
+    }
+};
+
+const loadStripeConfig = async () => {
+    try {
+        const response = await axios.get("/api/stripe/config");
+        stripeConfig.value = response.data;
+        // Set Stripe as default payment method if enabled
+        if (stripeConfig.value.enabled) {
+            form.value.paymentMethod = "stripe";
+        }
+    } catch (error) {
+        console.error("Failed to load Stripe config:", error);
     }
 };
 
@@ -384,18 +445,44 @@ const submitOrder = async () => {
             notes: form.value.notes,
             items: cartItems.value.map((item) => ({
                 id: item.id,
+                variant_id: item.variant_id || null,
                 quantity: item.quantity,
             })),
             total_amount: parseFloat(totalWithShipping.value),
         });
 
         if (response.data.success) {
-            orderNumber.value = response.data.order_number;
-            orderSuccess.value = true;
-            clearCart();
+            const orderId = response.data.order_id;
 
-            // Scroll to top to show success message
-            window.scrollTo({ top: 0, behavior: "smooth" });
+            // If Stripe payment is selected, redirect to Stripe Checkout
+            if (
+                form.value.paymentMethod === "stripe" &&
+                stripeConfig.value.enabled
+            ) {
+                try {
+                    const stripeResponse = await axios.post(
+                        "/api/stripe/create-checkout-session",
+                        {
+                            order_id: orderId,
+                        },
+                    );
+
+                    if (stripeResponse.data.url) {
+                        // Redirect to Stripe Checkout
+                        window.location.href = stripeResponse.data.url;
+                        return;
+                    }
+                } catch (stripeError) {
+                    console.error("Stripe checkout failed:", stripeError);
+                    errorMessage.value =
+                        "Nie udało się zainicjować płatności Stripe. Spróbuj innej metody płatności.";
+                    isSubmitting.value = false;
+                    return;
+                }
+            }
+
+            // For other payment methods, show success message
+            window.location.href = `/dziekujemy-za-zamowienie?order=${response.data.order_number}`;
         }
     } catch (error) {
         console.error("Order submission failed:", error);
@@ -409,5 +496,6 @@ const submitOrder = async () => {
 
 onMounted(() => {
     loadDeliveryMethods();
+    loadStripeConfig();
 });
 </script>

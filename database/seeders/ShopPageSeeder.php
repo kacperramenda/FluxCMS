@@ -64,6 +64,18 @@ class ShopPageSeeder extends Seeder
                     ],
                 ],
             ],
+            [
+                'name' => 'Dziękujemy za zamówienie',
+                'slug' => 'dziekujemy-za-zamowienie',
+                'type' => 'order-confirmation',
+                'content' => [
+                    [
+                        'id' => uniqid(),
+                        'type' => 'OrderConfirmation',
+                        'data' => [],
+                    ],
+                ],
+            ],
         ];
 
         foreach ($shopPages as $pageData) {

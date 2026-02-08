@@ -33,6 +33,7 @@ class ShopPageForm
                                 'product' => 'Produkt',
                                 'cart' => 'Koszyk',
                                 'checkout' => 'Zamówienie',
+                                'order-confirmation' => 'Potwierdzenie zamówienia',
                             ])
                             ->required()
                             ->disabled(),

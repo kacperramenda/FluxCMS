@@ -112,6 +112,7 @@ class SitemapController extends Controller
             $xml .= $this->addUrl(route('shop.index'), now(), 'weekly', 0.9);
             $xml .= $this->addUrl(route('cart.index'), now(), 'monthly', 0.7);
             $xml .= $this->addUrl(route('checkout.index'), now(), 'monthly', 0.7);
+            $xml .= $this->addUrl(route('order-confirmation.index'), now(), 'monthly', 0.5);
 
             // Custom shop pages
             $shopPages = ShopPage::where('slug', '!=', null)

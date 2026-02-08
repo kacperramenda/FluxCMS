@@ -149,6 +149,50 @@ class SettingsForm
                                 ->label('Tekst copyright')
                                 ->default('© 2026 FluxCMS. Wszelkie prawa zastrzeżone.'),
                         ]),
+
+                    Tab::make('Integracje')
+                        ->icon('heroicon-o-puzzle-piece')
+                        ->schema([
+                            Section::make('Stripe - Płatności Online')
+                                ->description('Konfiguracja bramki płatniczej Stripe')
+                                ->schema([
+                                    Toggle::make('stripe_enabled')
+                                        ->label('Włącz płatności Stripe')
+                                        ->default(false)
+                                        ->helperText('Umożliwia przyjmowanie płatności kartą online')
+                                        ->reactive(),
+
+                                    Toggle::make('stripe_test_mode')
+                                        ->label('Tryb testowy')
+                                        ->default(true)
+                                        ->helperText('Włącz aby używać testowych kluczy API i nie pobierać prawdziwych płatności')
+                                        ->visible(fn($get) => $get('stripe_enabled')),
+
+                                    TextInput::make('stripe_publishable_key')
+                                        ->label('Publishable Key')
+                                        ->helperText('Klucz publiczny Stripe (zaczyna się od pk_)')
+                                        ->placeholder('pk_test_...')
+                                        ->visible(fn($get) => $get('stripe_enabled'))
+                                        ->password()
+                                        ->revealable(),
+
+                                    TextInput::make('stripe_secret_key')
+                                        ->label('Secret Key')
+                                        ->helperText('Klucz prywatny Stripe (zaczyna się od sk_)')
+                                        ->placeholder('sk_test_...')
+                                        ->visible(fn($get) => $get('stripe_enabled'))
+                                        ->password()
+                                        ->revealable(),
+
+                                    TextInput::make('stripe_webhook_secret')
+                                        ->label('Webhook Secret')
+                                        ->helperText('Sekret webhooka dla weryfikacji zdarzeń (zaczyna się od whsec_)')
+                                        ->placeholder('whsec_...')
+                                        ->visible(fn($get) => $get('stripe_enabled'))
+                                        ->password()
+                                        ->revealable(),
+                                ]),
+                        ]),
                 ])->columnSpanFull(),
         ]);
     }

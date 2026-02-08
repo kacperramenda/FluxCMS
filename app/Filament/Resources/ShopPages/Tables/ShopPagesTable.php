@@ -32,12 +32,15 @@ class ShopPagesTable
                         'product' => 'info',
                         'cart' => 'warning',
                         'checkout' => 'danger',
+                        'order-confirmation' => 'primary',
+                        default => 'secondary',
                     })
                     ->formatStateUsing(fn(string $state): string => match ($state) {
                         'shop' => 'Sklep',
                         'product' => 'Produkt',
                         'cart' => 'Koszyk',
                         'checkout' => 'Zamówienie',
+                        'order-confirmation' => 'Potwierdzenie zamówienia',
                         default => $state,
                     }),
                 TextColumn::make('created_at')

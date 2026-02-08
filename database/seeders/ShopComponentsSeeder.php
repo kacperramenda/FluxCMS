@@ -59,6 +59,13 @@ class ShopComponentsSeeder extends Seeder
                 'image' => null,
                 'fields_definition' => [],
             ],
+            [
+                'name' => 'Potwierdzenie zamówienia',
+                'component_name' => 'OrderConfirmation',
+                'category' => 'Sklep',
+                'image' => null,
+                'fields_definition' => [],
+            ],
         ];
 
         foreach ($components as $componentData) {
