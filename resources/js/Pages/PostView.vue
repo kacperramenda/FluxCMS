@@ -14,7 +14,9 @@ const pageBlockModules = import.meta.glob("../Components/PageBlocks/*.vue", {
 const blockComponents = Object.entries(pageBlockModules).reduce(
     (acc, [path, module]) => {
         const componentName = path.split("/").pop().replace(".vue", "");
+        // Store with both original casing and lowercase for case-insensitive lookup
         acc[componentName] = module.default;
+        acc[componentName.toLowerCase()] = module.default;
         return acc;
     },
     {},
@@ -44,8 +46,8 @@ const formatDate = (date) => {
         ></div>
 
         <component
-            v-else-if="block.type === 'component'"
-            :is="blockComponents[block.data.component_name]"
+            v-else-if="block.type === 'component' && (blockComponents[block.data.component_name] || blockComponents[block.data.component_name?.toLowerCase()])"
+            :is="blockComponents[block.data.component_name] || blockComponents[block.data.component_name?.toLowerCase()]"
             v-bind="block.data.fields_data"
             :component-id="block.data.component_id"
         />

@@ -8,7 +8,7 @@ const { cssVariables } = useTheme();
 </script>
 
 <template>
-    <div class="min-h-screen flex flex-col" :style="cssVariables">
+    <div class="theme-enabled min-h-screen flex flex-col" :style="cssVariables">
         <main class="grow">
             <slot />
         </main>

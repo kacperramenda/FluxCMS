@@ -9,13 +9,20 @@ class Page extends Model
     protected $fillable = [
         'title',
         'slug',
-        'content',
+        'page_content',
+        'template_id',
         'seo_title',
         'seo_description',
         'og_image',
         'seo_metadata',
     ];
+
     protected $casts = [
-        'content' => 'array',
+        'page_content' => 'array',
     ];
+
+    public function template()
+    {
+        return $this->belongsTo(Template::class);
+    }
 }

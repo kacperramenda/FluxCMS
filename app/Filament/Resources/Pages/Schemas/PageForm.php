@@ -4,12 +4,14 @@ namespace App\Filament\Resources\Pages\Schemas;
 
 use App\Filament\Forms\Components\MediaPicker;
 use App\Filament\Resources\Shared\SharedBlocks;
-use Filament\Schemas\Schema;
-use Filament\Schemas\Components\Section;
+use App\Models\Template;
 use Filament\Forms\Components\Builder;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Fieldset;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Set;
+use Filament\Schemas\Schema;
 use Illuminate\Support\Str;
 
 class PageForm
@@ -41,11 +43,24 @@ class PageForm
                     ]),
             ])->columnSpanFull()->columns(2),
 
-            // DÓŁ: BUILDER
-            Section::make('Projektant strony')
-                ->description('Dodawaj i edytuj sekcje. Możesz zmieniać ich kolejność przeciągając.')
+            // SZABLON
+            Section::make('Szablon')
+                ->description('Wybierz szablon strony. Bloki szablonu (np. nawigacja, stopka) będą automatycznie dodane do każdej strony.')
                 ->schema([
-                    Builder::make('content')
+                    Select::make('template_id')
+                        ->label('Szablon')
+                        ->options(Template::active()->pluck('name', 'id'))
+                        ->searchable()
+                        ->nullable()
+                        ->helperText('Szablon zawiera bloki wspólne dla wielu stron (np. header, footer). Edycja szablonu zmieni wszystkie strony które go używają.')
+                ])->columnSpanFull()
+                ->collapsible(),
+
+            // DÓŁ: BUILDER
+            Section::make('Treść strony')
+                ->description('Dodawaj bloki treści specyficzne dla tej strony. Bloki z szablonu (np. nawigacja) nie są tu widoczne - są wstawiane automatycznie.')
+                ->schema([
+                    Builder::make('page_content')
                         ->label('') // Pusta etykieta dla czystości
                         ->blocks(SharedBlocks::get())
                         ->collapsible()

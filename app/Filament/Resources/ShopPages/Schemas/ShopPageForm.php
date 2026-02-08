@@ -6,8 +6,11 @@ use App\Filament\Forms\Components\MediaPicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Builder;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use App\Models\Template;
+use App\Filament\Resources\Shared\SharedBlocks;
 
 class ShopPageForm
 {
@@ -37,7 +40,22 @@ class ShopPageForm
                             ])
                             ->required()
                             ->disabled(),
+                        Select::make('template_id')
+                            ->label('Szablon')
+                            ->options(Template::all()->pluck('name', 'id'))
+                            ->searchable()
+                            ->nullable()
+                            ->helperText('Szablon zawiera bloki, które będą wyświetlane na każdej stronie używającej tego szablonu.'),
                     ]),
+
+                Section::make('Projektant treści')
+                    ->schema([
+                        Builder::make('page_content')
+                            ->label('Treść strony')
+                            ->helperText('Dodaj bloki, które będą częścią tej strony. Zawartość zostanie wstawiona w miejscu "Zawartość strony" w szablonie.')
+                            ->blocks(SharedBlocks::get()),
+                    ])
+                    ->collapsible(),
 
                 Section::make('SEO')
                     ->schema([
