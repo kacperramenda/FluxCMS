@@ -14,6 +14,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use UnitEnum;
+use Illuminate\Support\Facades\Auth;
 
 class CategoryResource extends Resource
 {
@@ -34,6 +35,26 @@ class CategoryResource extends Resource
     public static function shouldRegisterNavigation(): bool
     {
         return settings('enable_ecommerce', false);
+    }
+
+    public static function canViewAny(): bool
+    {
+        return Auth::user()?->role->canManageCategories() ?? false;
+    }
+
+    public static function canCreate(): bool
+    {
+        return Auth::user()?->role->canManageCategories() ?? false;
+    }
+
+    public static function canEdit($record): bool
+    {
+        return Auth::user()?->role->canManageCategories() ?? false;
+    }
+
+    public static function canDelete($record): bool
+    {
+        return Auth::user()?->role->canManageCategories() ?? false;
     }
 
     public static function form(Schema $schema): Schema

@@ -16,6 +16,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use UnitEnum;
+use Illuminate\Support\Facades\Auth;
 
 class ComponentResource extends Resource
 {
@@ -26,6 +27,26 @@ class ComponentResource extends Resource
     protected static ?int $navigationSort = 3; // Kolejność wewnątrz grupy
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::CodeBracketSquare;
+
+    public static function canViewAny(): bool
+    {
+        return Auth::user()?->role->canManageComponents() ?? false;
+    }
+
+    public static function canCreate(): bool
+    {
+        return Auth::user()?->role->canManageComponents() ?? false;
+    }
+
+    public static function canEdit($record): bool
+    {
+        return Auth::user()?->role->canManageComponents() ?? false;
+    }
+
+    public static function canDelete($record): bool
+    {
+        return Auth::user()?->role->canManageComponents() ?? false;
+    }
 
     public static function getModelLabel(): string
     {

@@ -8,12 +8,18 @@ use Filament\Tables;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget as BaseWidget;
 use Filament\Forms\Components\KeyValue;
+use Illuminate\Support\Facades\Auth;
 
 class RecentSubmissions extends BaseWidget
 {
     protected static ?int $sort = 4;
 
     protected int | string | array $columnSpan = 'full';
+
+    public static function canView(): bool
+    {
+        return Auth::user()?->role->canManageForms() ?? false;
+    }
 
     public function table(Table $table): Table
     {

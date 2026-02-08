@@ -5,12 +5,21 @@ namespace App\Filament\Widgets;
 use App\Models\Order;
 use Filament\Widgets\StatsOverviewWidget as BaseWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
+use Illuminate\Support\Facades\Auth;
 
 class OrdersStats extends BaseWidget
 {
     protected static ?int $sort = 3;
 
     protected int | string | array $columnSpan = 'full';
+
+    public static function canView(): bool
+    {
+        if (!settings('enable_ecommerce', false)) {
+            return false;
+        }
+        return Auth::user()?->role->canManageOrders() ?? false;
+    }
 
     protected function getColumns(): int
     {

@@ -7,12 +7,21 @@ use Filament\Actions\Action;
 use Filament\Tables;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget as BaseWidget;
+use Illuminate\Support\Facades\Auth;
 
 class RecentOrders extends BaseWidget
 {
     protected static ?int $sort = 3;
 
     protected int | string | array $columnSpan = 'full';
+
+    public static function canView(): bool
+    {
+        if (!settings('enable_ecommerce', false)) {
+            return false;
+        }
+        return Auth::user()?->role->canManageOrders() ?? false;
+    }
 
     public function table(Table $table): Table
     {

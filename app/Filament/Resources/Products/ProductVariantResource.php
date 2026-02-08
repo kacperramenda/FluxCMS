@@ -14,6 +14,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use BackedEnum;
 use UnitEnum;
+use Illuminate\Support\Facades\Auth;
 
 class ProductVariantResource extends Resource
 {
@@ -32,6 +33,26 @@ class ProductVariantResource extends Resource
     public static function shouldRegisterNavigation(): bool
     {
         return false; // This will be accessed as a relation manager
+    }
+
+    public static function canViewAny(): bool
+    {
+        return Auth::user()?->role->canManageProducts() ?? false;
+    }
+
+    public static function canCreate(): bool
+    {
+        return Auth::user()?->role->canManageProducts() ?? false;
+    }
+
+    public static function canEdit($record): bool
+    {
+        return Auth::user()?->role->canManageProducts() ?? false;
+    }
+
+    public static function canDelete($record): bool
+    {
+        return Auth::user()?->role->canManageProducts() ?? false;
     }
 
     public static function form(Schema $schema): Schema

@@ -16,6 +16,7 @@ use Filament\Tables\Table;
 use Filament\Tables;
 use Filament\Tables\Columns\TextColumn;
 use UnitEnum;
+use Illuminate\Support\Facades\Auth;
 
 class NavigationResource extends Resource
 {
@@ -26,6 +27,26 @@ class NavigationResource extends Resource
     protected static string | UnitEnum | null $navigationGroup = 'Strona';
 
     protected static ?int $navigationSort = 3; // Kolejność wewnątrz grupy
+
+    public static function canViewAny(): bool
+    {
+        return Auth::user()?->role->canManageNavigation() ?? false;
+    }
+
+    public static function canCreate(): bool
+    {
+        return Auth::user()?->role->canManageNavigation() ?? false;
+    }
+
+    public static function canEdit($record): bool
+    {
+        return Auth::user()?->role->canManageNavigation() ?? false;
+    }
+
+    public static function canDelete($record): bool
+    {
+        return Auth::user()?->role->canManageNavigation() ?? false;
+    }
 
     public static function getModelLabel(): string
     {
