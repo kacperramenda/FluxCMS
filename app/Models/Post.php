@@ -10,7 +10,8 @@ class Post extends Model
         'title',
         'slug',
         'thumbnail',
-        'content',
+        'page_content',
+        'template_id',
         'seo_title',
         'seo_description',
         'og_image',
@@ -19,8 +20,13 @@ class Post extends Model
     ];
 
     protected $casts = [
-        'content' => 'array',
+        'page_content' => 'array',
         'is_published' => 'boolean',
         'published_at' => 'datetime',
     ];
+
+    public function template()
+    {
+        return $this->belongsTo(Template::class);
+    }
 }

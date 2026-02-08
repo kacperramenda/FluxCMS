@@ -16,6 +16,10 @@ const emit = defineEmits(["update"]);
 
 const formData = ref({});
 
+const isTemplateBlock = computed(() => {
+    return props.selectedBlock?.data?.is_template_block === true;
+});
+
 // Dark mode colors
 const colors = computed(() => ({
     bg: props.isDarkMode ? "#09090b" : "#ffffff",
@@ -205,10 +209,16 @@ const handleMediaSelect = (fieldName, mediaData) => {
                         />
                     </svg>
                     <div>
-                        <h4 class="text-sm font-medium" style="color: #8b5cf6">
+                        <h4
+                            class="text-sm font-medium"
+                            style="color: #8b5cf6"
+                        >
                             Blok z szablonu
                         </h4>
-                        <p class="text-xs mt-1" style="color: #6b7280">
+                        <p
+                            class="text-xs mt-1"
+                            style="color: #6b7280"
+                        >
                             Ten blok pochodzi z szablonu i nie można go edytować
                             z poziomu tej strony. Aby zmienić ten blok, edytuj
                             szablon.
@@ -236,7 +246,7 @@ const handleMediaSelect = (fieldName, mediaData) => {
             </div>
 
             <!-- Form Fields -->
-            <div class="flex-1 overflow-y-auto p-4">
+            <div v-if="!isTemplateBlock" class="flex-1 overflow-y-auto p-4">
                 <div
                     v-if="!componentSchema || !componentSchema.length"
                     class="text-center py-8"

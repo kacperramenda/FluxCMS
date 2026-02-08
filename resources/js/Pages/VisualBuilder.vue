@@ -2,20 +2,38 @@
 import { ref, computed, onMounted } from "vue";
 import { Head, router, usePage } from "@inertiajs/vue3";
 import { v4 as uuidv4 } from "uuid";
+import { useTheme } from "@/composables/useTheme";
 import ComponentsList from "../Components/VisualBuilder/ComponentsList.vue";
 import ComponentEditor from "../Components/VisualBuilder/ComponentEditor.vue";
 import PreviewPanel from "../Components/VisualBuilder/PreviewPanel.vue";
 
 const props = defineProps({
     page: Object,
+    template: Object,
     content: Array,
     availableComponents: Array,
+});
+
+// Computed property to get the current item (page, post, or template)
+const currentItem = computed(() => {
+    return props.template || props.page;
+});
+
+// Computed property to get the current item type
+const itemType = computed(() => {
+    if (props.template) return "template";
+    if (window.location.pathname.includes("/post/")) return "post";
+    if (window.location.pathname.includes("/shop-page/")) return "shop-page";
+    return "page";
 });
 
 const pageContent = ref([...props.content]);
 const selectedBlockIndex = ref(null);
 const isSaving = ref(false);
 const isDarkMode = ref(false);
+
+// Theme settings for preview
+const { cssVariables } = useTheme();
 
 onMounted(() => {
     const savedTheme = localStorage.getItem("vb-theme");
@@ -96,17 +114,8 @@ const saveChanges = async () => {
             .querySelector('meta[name="csrf-token"]')
             ?.getAttribute("content");
 
-        // Determine if this is a page or post based on the current URL
-        const isPost = window.location.pathname.includes("/post/");
-        const isShopPage = window.location.pathname.includes("/shop-page/");
-        const resourceType = isShopPage
-            ? "shop-page"
-            : isPost
-              ? "post"
-              : "page";
-
         const response = await fetch(
-            `/api/visual-builder/${resourceType}/${props.page.id}`,
+            `/api/visual-builder/${itemType.value}/${currentItem.value.id}`,
             {
                 method: "POST",
                 headers: {
@@ -141,28 +150,32 @@ const exitBuilder = () => {
 };
 
 const getPreviewUrl = () => {
-    const isPost = window.location.pathname.includes("/post/");
-    const isShopPage = window.location.pathname.includes("/shop-page/");
+    if (itemType.value === "template") {
+        // Templates don't have preview URL
+        return "#";
+    }
 
-    if (isShopPage) {
+    if (itemType.value === "shop-page") {
         // For product page type, show with first product as example
-        if (props.page.type === "product") {
+        if (currentItem.value.type === "product") {
             return `/produkt/przykladowy-produkt`;
         }
-        return `/${props.page.slug}`;
+        return `/${currentItem.value.slug}`;
     }
 
-    if (isPost) {
-        return `/blog/${props.page.slug}`;
+    if (itemType.value === "post") {
+        return `/blog/${currentItem.value.slug}`;
     }
 
-    return props.page.slug ? `/${props.page.slug}` : "/";
+    return currentItem.value.slug ? `/${currentItem.value.slug}` : "/";
 };
 </script>
 
 <template>
     <Head>
-        <title>Visual Builder - {{ page.title || page.name }}</title>
+        <title>
+            Visual Builder - {{ currentItem.title || currentItem.name }}
+        </title>
     </Head>
 
     <div
@@ -197,7 +210,7 @@ const getPreviewUrl = () => {
                     <h1 class="text-gray-900 font-bold text-xl">FluxCMS</h1>
                 </div>
                 <span class="text-sm text-gray-600 dark:text-zinc-400">{{
-                    page.title || page.name
+                    currentItem.title || currentItem.name
                 }}</span>
             </div>
 
@@ -317,6 +330,7 @@ const getPreviewUrl = () => {
                 :content="pageContent"
                 :selected-index="selectedBlockIndex"
                 :is-dark-mode="isDarkMode"
+                :theme-styles="cssVariables"
                 @select-block="selectBlock"
             />
 

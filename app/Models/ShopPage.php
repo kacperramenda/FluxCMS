@@ -11,7 +11,8 @@ class ShopPage extends Model
         'name',
         'slug',
         'type',
-        'content',
+        'page_content',
+        'template_id',
         'seo_title',
         'seo_description',
         'og_image',
@@ -19,9 +20,14 @@ class ShopPage extends Model
     ];
 
     protected $casts = [
-        'content' => 'array',
+        'page_content' => 'array',
         'seo_metadata' => 'array',
     ];
+
+    public function template()
+    {
+        return $this->belongsTo(Template::class);
+    }
 
     protected static function boot()
     {

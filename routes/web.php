@@ -50,16 +50,16 @@ Route::get('/debug-menu', function () {
 
 Route::get('/', function () {
     $page = Page::where('slug', null)->firstOrFail();
-
+    
     // Merge template components with page content
     $content = [];
     if ($page->template_id && $page->template) {
         $templateComponents = $page->template->components ?? [];
-
+        
         // Find ContentPlaceholder and replace it with page content
         foreach ($templateComponents as $block) {
             $componentName = $block['data']['component_name'] ?? ($block['type'] ?? null);
-
+            
             if ($componentName === 'ContentPlaceholder') {
                 // Insert page content blocks here
                 foreach ($page->page_content ?? [] as $pageBlock) {
@@ -74,7 +74,7 @@ Route::get('/', function () {
         // No template, just use page content
         $content = $page->page_content ?? [];
     }
-
+    
     $content = collect($content)->map(function ($block) {
         if ($block['type'] === 'component' && $block['data']['component_name'] === 'PostsGrid') {
             $block['data']['posts_data'] = \App\Models\Post::where('is_published', true)->latest()->limit(3)->get();
@@ -100,6 +100,8 @@ Route::get('/admin/visual-builder/post/{post}', [VisualBuilderController::class,
 Route::post('/api/visual-builder/post/{post}', [VisualBuilderController::class, 'updatePost'])->name('visual-builder.post.update');
 Route::get('/admin/visual-builder/shop-page/{id}', [VisualBuilderController::class, 'showShopPage'])->name('visual-builder.shop-page');
 Route::post('/api/visual-builder/shop-page/{id}', [VisualBuilderController::class, 'updateShopPage'])->name('visual-builder.shop-page.update');
+Route::get('/admin/visual-builder/template/{template}', [VisualBuilderController::class, 'showTemplate'])->name('visual-builder.template');
+Route::post('/api/visual-builder/template/{template}', [VisualBuilderController::class, 'updateTemplate'])->name('visual-builder.template.update');
 Route::post('/api/upload-file', [VisualBuilderController::class, 'uploadFile'])->name('visual-builder.upload');
 
 Route::get('/api/forms/{handle}', function ($handle) {
@@ -218,11 +220,11 @@ Route::get('/blog/{slug}', function ($slug) {
     $content = [];
     if ($post->template_id && $post->template) {
         $templateComponents = $post->template->components ?? [];
-
+        
         // Find ContentPlaceholder and replace it with post content
         foreach ($templateComponents as $block) {
             $componentName = $block['data']['component_name'] ?? ($block['type'] ?? null);
-
+            
             if ($componentName === 'ContentPlaceholder') {
                 // Insert post content blocks here
                 foreach ($post->page_content ?? [] as $postBlock) {
@@ -242,7 +244,8 @@ Route::get('/blog/{slug}', function ($slug) {
     $content = MediaResolver::resolveContentMediaUrls($content);
 
     return inertia('PostView', [
-        'post' => $post
+        'post' => $post,
+        'content' => $content
     ]);
 })->name('posts.show');
 
@@ -280,11 +283,11 @@ Route::get('/produkt/{slug}', function ($slug) {
     $content = [];
     if ($shopPage->template_id && $shopPage->template) {
         $templateComponents = $shopPage->template->components ?? [];
-
+        
         // Find ContentPlaceholder and replace it with page content
         foreach ($templateComponents as $block) {
             $componentName = $block['data']['component_name'] ?? ($block['type'] ?? null);
-
+            
             if ($componentName === 'ContentPlaceholder') {
                 // Insert shop page content blocks here
                 foreach ($shopPage->page_content ?? [] as $pageBlock) {
@@ -315,6 +318,9 @@ Route::get('/produkt/{slug}', function ($slug) {
         }
         return $block;
     })->toArray();
+
+    // Resolve media IDs to URLs
+    $content = MediaResolver::resolveContentMediaUrls($content);
 
     return inertia('PageTemplate', [
         'page' => $shopPage->toArray(),
@@ -368,10 +374,10 @@ Route::get('/{categorySlug}/{productSlug}', function ($categorySlug, $productSlu
     $content = [];
     if ($shopPage->template_id && $shopPage->template) {
         $templateComponents = $shopPage->template->components ?? [];
-
+        
         foreach ($templateComponents as $block) {
             $componentName = $block['data']['component_name'] ?? ($block['type'] ?? null);
-
+            
             if ($componentName === 'ContentPlaceholder') {
                 foreach ($shopPage->page_content ?? [] as $pageBlock) {
                     $content[] = $pageBlock;
@@ -398,6 +404,8 @@ Route::get('/{categorySlug}/{productSlug}', function ($categorySlug, $productSlu
         }
         return $block;
     })->toArray();
+
+    $content = MediaResolver::resolveContentMediaUrls($content);
 
     return inertia('PageTemplate', [
         'page' => $shopPage->toArray(),
@@ -473,10 +481,10 @@ Route::get('/sklep', function () {
     $content = [];
     if ($shopPage->template_id && $shopPage->template) {
         $templateComponents = $shopPage->template->components ?? [];
-
+        
         foreach ($templateComponents as $block) {
             $componentName = $block['data']['component_name'] ?? ($block['type'] ?? null);
-
+            
             if ($componentName === 'ContentPlaceholder') {
                 foreach ($shopPage->page_content ?? [] as $pageBlock) {
                     $content[] = $pageBlock;
@@ -523,10 +531,10 @@ Route::get('/koszyk', function () {
     $content = [];
     if ($cartPage->template_id && $cartPage->template) {
         $templateComponents = $cartPage->template->components ?? [];
-
+        
         foreach ($templateComponents as $block) {
             $componentName = $block['data']['component_name'] ?? ($block['type'] ?? null);
-
+            
             if ($componentName === 'ContentPlaceholder') {
                 foreach ($cartPage->page_content ?? [] as $pageBlock) {
                     $content[] = $pageBlock;
@@ -573,10 +581,10 @@ Route::get('/checkout', function () {
     $content = [];
     if ($checkoutPage->template_id && $checkoutPage->template) {
         $templateComponents = $checkoutPage->template->components ?? [];
-
+        
         foreach ($templateComponents as $block) {
             $componentName = $block['data']['component_name'] ?? ($block['type'] ?? null);
-
+            
             if ($componentName === 'ContentPlaceholder') {
                 foreach ($checkoutPage->page_content ?? [] as $pageBlock) {
                     $content[] = $pageBlock;
@@ -619,10 +627,10 @@ Route::get('/dziekujemy-za-zamowienie', function () {
     $content = [];
     if ($confirmationPage->template_id && $confirmationPage->template) {
         $templateComponents = $confirmationPage->template->components ?? [];
-
+        
         foreach ($templateComponents as $block) {
             $componentName = $block['data']['component_name'] ?? ($block['type'] ?? null);
-
+            
             if ($componentName === 'ContentPlaceholder') {
                 foreach ($confirmationPage->page_content ?? [] as $pageBlock) {
                     $content[] = $pageBlock;
@@ -774,11 +782,11 @@ Route::get('/{slug}', function ($slug) {
     $content = [];
     if ($page->template_id && $page->template) {
         $templateComponents = $page->template->components ?? [];
-
+        
         // Find ContentPlaceholder and replace it with page content
         foreach ($templateComponents as $block) {
             $componentName = $block['data']['component_name'] ?? ($block['type'] ?? null);
-
+            
             if ($componentName === 'ContentPlaceholder') {
                 // Insert page content blocks here
                 foreach ($page->page_content ?? [] as $pageBlock) {

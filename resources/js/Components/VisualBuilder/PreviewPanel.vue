@@ -7,6 +7,7 @@ const props = defineProps({
     content: Array,
     selectedIndex: Number,
     isDarkMode: Boolean,
+    themeStyles: Object,
 });
 
 const emit = defineEmits(["select-block"]);
@@ -31,7 +32,9 @@ const pageBlockModules = import.meta.glob("../PageBlocks/*.vue", {
 const blockComponents = Object.entries(pageBlockModules).reduce(
     (acc, [path, module]) => {
         const componentName = path.split("/").pop().replace(".vue", "");
+        // Store with both original casing and lowercase for case-insensitive lookup
         acc[componentName] = module.default;
+        acc[componentName.toLowerCase()] = module.default;
         return acc;
     },
     {},
@@ -261,10 +264,11 @@ const resetZoom = () => {
         <div class="flex-1 overflow-auto p-8">
             <div class="mx-auto" :style="{ width: viewportWidths[viewMode] }">
                 <div
-                    class="shadow-lg mx-auto origin-top transition-all duration-200"
+                    class="theme-enabled shadow-lg mx-auto origin-top transition-all duration-200"
                     :style="{
                         transform: `scale(${scale / 100})`,
                         backgroundColor: '#ffffff',
+                        ...themeStyles,
                     }"
                 >
                     <div class="flux-cms-page">
@@ -317,8 +321,7 @@ const resetZoom = () => {
                                     v-else-if="
                                         blockComponents[
                                             block.data?.component_name
-                                        ] ||
-                                        blockComponents[
+                                        ] || blockComponents[
                                             block.data?.component_name?.toLowerCase()
                                         ]
                                     "
@@ -328,8 +331,7 @@ const resetZoom = () => {
                                         :is="
                                             blockComponents[
                                                 block.data.component_name
-                                            ] ||
-                                            blockComponents[
+                                            ] || blockComponents[
                                                 block.data.component_name?.toLowerCase()
                                             ]
                                         "

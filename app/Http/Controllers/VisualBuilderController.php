@@ -68,12 +68,12 @@ class VisualBuilderController extends Controller
     {
         $data = $block['data'] ?? [];
         $type = $block['type'] ?? 'component';
-
+        
         // OLD FORMAT DETECTION: If type is not 'component' or 'custom_code', it's the component name
         if ($type !== 'component' && $type !== 'custom_code' && $type !== 'Unknown') {
             $componentName = $type;
             $component = Component::where('component_name', $componentName)->first();
-
+            
             $data['component_id'] = $component?->id;
             $data['component_name'] = $componentName;
             $data['display_name'] = $component?->name ?? $componentName;
@@ -81,17 +81,17 @@ class VisualBuilderController extends Controller
             $data['fields_data'] = array_diff_key($data, array_flip(['component_name', 'fields_data', 'component_id', 'display_name', 'uuid']));
             $block['type'] = 'component';
         }
-
+        
         // Ensure UUID exists for all blocks
         if (!isset($data['uuid'])) {
             $data['uuid'] = $block['id'] ?? uniqid();
         }
-
+        
         // Mark as template block if needed
         if ($isTemplateBlock) {
             $data['is_template_block'] = true;
         }
-
+        
         $fieldsData = $data['fields_data'] ?? [];
 
         // Global styling field names
@@ -182,14 +182,14 @@ class VisualBuilderController extends Controller
         // Merge template components with page content
         $contentToDisplay = [];
         $pageContentBlocks = $page->page_content ?? [];
-
+        
         if ($page->template_id && $page->template) {
             $templateComponents = $page->template->components ?? [];
-
+            
             // Find ContentPlaceholder and replace it with page content
             foreach ($templateComponents as $block) {
                 $componentName = $block['data']['component_name'] ?? ($block['type'] ?? null);
-
+                
                 if ($componentName === 'ContentPlaceholder') {
                     // Insert page content blocks here
                     foreach ($pageContentBlocks as $pageBlock) {
@@ -200,25 +200,16 @@ class VisualBuilderController extends Controller
                     $contentToDisplay[] = $this->normalizeBlock($block, $availableComponents, true);
                 }
             }
-
-            // Resolve media IDs to URLs
-            $componentName = $data['component_name'] ?? null;
-            $componentSchema = [];
-            if ($componentName) {
-                $component = $availableComponents->firstWhere('component_name', $componentName);
-                $componentSchema = $component['schema'] ?? [];
+        } else {
+            // No template, just show page content
+            foreach ($pageContentBlocks as $block) {
+                $contentToDisplay[] = $this->normalizeBlock($block, $availableComponents, false);
             }
-            $fieldsData = $this->resolveMediaUrls($fieldsData, $componentSchema);
-
-            $data['fields_data'] = $fieldsData;
-            $block['data'] = $data;
-
-            return $block;
-        })->toArray();
+        }
 
         return Inertia::render('VisualBuilder', [
             'page' => $page,
-            'content' => $normalizedContent,
+            'content' => $contentToDisplay,
             'availableComponents' => $availableComponents,
         ]);
     }
@@ -229,8 +220,16 @@ class VisualBuilderController extends Controller
             'content' => 'required|array',
         ]);
 
+        // Filter out template blocks - only save page content blocks
+        $pageContentBlocks = collect($validated['content'])
+            ->filter(function ($block) {
+                return !($block['data']['is_template_block'] ?? false);
+            })
+            ->values()
+            ->toArray();
+
         $page->update([
-            'content' => $validated['content'],
+            'page_content' => $pageContentBlocks,
         ]);
 
         return response()->json([
@@ -285,14 +284,14 @@ class VisualBuilderController extends Controller
         // Merge template components with page content
         $contentToDisplay = [];
         $pageContentBlocks = $post->page_content ?? [];
-
+        
         if ($post->template_id && $post->template) {
             $templateComponents = $post->template->components ?? [];
-
+            
             // Find ContentPlaceholder and replace it with page content
             foreach ($templateComponents as $block) {
                 $componentName = $block['data']['component_name'] ?? ($block['type'] ?? null);
-
+                
                 if ($componentName === 'ContentPlaceholder') {
                     // Insert page content blocks here
                     foreach ($pageContentBlocks as $pageBlock) {
@@ -303,25 +302,16 @@ class VisualBuilderController extends Controller
                     $contentToDisplay[] = $this->normalizeBlock($block, $availableComponents, true);
                 }
             }
-
-            // Resolve media IDs to URLs
-            $componentName = $data['component_name'] ?? null;
-            $componentSchema = [];
-            if ($componentName) {
-                $component = $availableComponents->firstWhere('component_name', $componentName);
-                $componentSchema = $component['schema'] ?? [];
+        } else {
+            // No template, just show page content
+            foreach ($pageContentBlocks as $block) {
+                $contentToDisplay[] = $this->normalizeBlock($block, $availableComponents, false);
             }
-            $fieldsData = $this->resolveMediaUrls($fieldsData, $componentSchema);
-
-            $data['fields_data'] = $fieldsData;
-            $block['data'] = $data;
-
-            return $block;
-        })->toArray();
+        }
 
         return Inertia::render('VisualBuilder', [
             'page' => $post,
-            'content' => $normalizedContent,
+            'content' => $contentToDisplay,
             'availableComponents' => $availableComponents,
         ]);
     }
@@ -332,8 +322,16 @@ class VisualBuilderController extends Controller
             'content' => 'required|array',
         ]);
 
+        // Filter out template blocks - only save page content blocks
+        $pageContentBlocks = collect($validated['content'])
+            ->filter(function ($block) {
+                return !($block['data']['is_template_block'] ?? false);
+            })
+            ->values()
+            ->toArray();
+
         $post->update([
-            'content' => $validated['content'],
+            'page_content' => $pageContentBlocks,
         ]);
 
         return response()->json([
@@ -405,52 +403,47 @@ class VisualBuilderController extends Controller
         // Get template components if shop page has a template
         $templateBlocks = [];
         $contentPlaceholderIndex = -1;
-
+        
         if ($shopPage->template_id) {
             $template = \App\Models\Template::find($shopPage->template_id);
             if ($template && $template->components) {
-                $templateComponents = is_string($template->components)
-                    ? json_decode($template->components, true)
+                $templateComponents = is_string($template->components) 
+                    ? json_decode($template->components, true) 
                     : $template->components;
 
                 foreach ($templateComponents as $index => $block) {
                     $normalized = $this->normalizeBlock($block, $availableComponents, true);
-
+                    
                     // Check if this is the ContentPlaceholder
-                    if (
-                        isset($normalized['data']['component_name']) &&
-                        $normalized['data']['component_name'] === 'ContentPlaceholder'
-                    ) {
+                    if (isset($normalized['data']['component_name']) && 
+                        $normalized['data']['component_name'] === 'ContentPlaceholder') {
                         $contentPlaceholderIndex = $index;
                     } else {
                         $templateBlocks[] = $normalized;
                     }
                 }
             }
+        }
 
-            $fieldsData = $block['data'] ?? [];
-            $fieldsData = $this->resolveMediaUrls($fieldsData, $componentSchema);
-
-            // Ensure 'data' field is JSON-friendly for builder UI (avoid null)
-            if (!array_key_exists('data', $fieldsData) || is_null($fieldsData['data'])) {
-                $fieldsData['data'] = [];
-            }
-
-            return [
-                'type' => 'component',
-                'data' => [
-                    'component_id' => $component?->id,
-                    'component_name' => $componentName,
-                    'display_name' => $component?->name ?? $componentName,
-                    'fields_data' => $fieldsData,
-                    'uuid' => $block['id'] ?? uniqid(),
-                ]
-            ];
+        // Get shop page content
+        $pageContent = $shopPage->page_content ?? [];
+        $normalizedPageContent = collect($pageContent)->map(function ($block) use ($availableComponents) {
+            return $this->normalizeBlock($block, $availableComponents, false);
         })->toArray();
+
+        // Merge: template blocks + page content at ContentPlaceholder position
+        if ($contentPlaceholderIndex >= 0) {
+            // Insert page content at the placeholder position
+            array_splice($templateBlocks, $contentPlaceholderIndex, 0, $normalizedPageContent);
+            $finalContent = $templateBlocks;
+        } else {
+            // No placeholder or no template - just show page content with template blocks before
+            $finalContent = array_merge($templateBlocks, $normalizedPageContent);
+        }
 
         return Inertia::render('VisualBuilder', [
             'page' => $shopPage,
-            'content' => $normalizedContent,
+            'content' => $finalContent,
             'availableComponents' => $availableComponents,
         ]);
     }
@@ -463,24 +456,27 @@ class VisualBuilderController extends Controller
             'content' => 'required|array',
         ]);
 
-        // Convert visual builder format back to shop page format
-        $content = collect($validated['content'])->map(function ($block) {
-            // Visual builder sends: {type: 'component', data: {component_name, fields_data, uuid}}
-            // Shop page needs: {id, type, data}
+        // Filter out template blocks (user can only edit page content)
+        $pageContent = collect($validated['content'])
+            ->filter(function ($block) {
+                return !($block['data']['is_template_block'] ?? false);
+            })
+            ->map(function ($block) {
+                $componentName = $block['data']['component_name'] ?? 'Unknown';
+                $fieldsData = $block['data']['fields_data'] ?? [];
+                $uuid = $block['data']['uuid'] ?? uniqid();
 
-            $componentName = $block['data']['component_name'] ?? 'Unknown';
-            $fieldsData = $block['data']['fields_data'] ?? [];
-            $uuid = $block['data']['uuid'] ?? uniqid();
-
-            return [
-                'id' => $uuid,
-                'type' => $componentName,
-                'data' => $fieldsData,
-            ];
-        })->toArray();
+                return [
+                    'id' => $uuid,
+                    'type' => $componentName,
+                    'data' => $fieldsData,
+                ];
+            })
+            ->values()
+            ->toArray();
 
         $shopPage->update([
-            'content' => $content,
+            'page_content' => $pageContent,
         ]);
 
         return response()->json([
@@ -533,7 +529,7 @@ class VisualBuilderController extends Controller
         $normalizedContent = collect($template->components ?? [])->map(function ($block) use ($availableComponents) {
             $data = $block['data'] ?? [];
             $type = $block['type'] ?? 'component';
-
+            
             // OLD FORMAT DETECTION: If type is not 'component' or 'custom_code', it's the component name
             // Convert: [type => "Navigation", data => [...]] 
             // To:      [type => "component", data => [component_name => "Navigation", fields_data => [...]]]
@@ -541,7 +537,7 @@ class VisualBuilderController extends Controller
                 // Old format: type is the component name
                 $componentName = $type;
                 $component = Component::where('component_name', $componentName)->first();
-
+                
                 $data['component_id'] = $component?->id;
                 $data['component_name'] = $componentName;
                 $data['display_name'] = $component?->name ?? $componentName;
@@ -549,12 +545,12 @@ class VisualBuilderController extends Controller
                 $data['fields_data'] = array_diff_key($data, array_flip(['component_name', 'fields_data', 'component_id', 'display_name', 'uuid']));
                 $block['type'] = 'component';
             }
-
+            
             // Ensure UUID exists for all blocks
             if (!isset($data['uuid'])) {
                 $data['uuid'] = $block['id'] ?? uniqid();
             }
-
+            
             $fieldsData = $data['fields_data'] ?? [];
 
             $globalFields = [

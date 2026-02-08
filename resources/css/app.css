@@ -12,24 +12,24 @@
         "Noto Color Emoji";
 }
 
-/* Bazowe style wykorzystujące theme settings */
-body,
-p,
-div,
-span,
-a,
-li,
-td,
-th,
-label,
-input,
-textarea,
-select,
-button {
+/* Bazowe style wykorzystujące theme settings - tylko dla frontendu */
+.theme-enabled body,
+.theme-enabled p,
+.theme-enabled div,
+.theme-enabled span,
+.theme-enabled a,
+.theme-enabled li,
+.theme-enabled td,
+.theme-enabled th,
+.theme-enabled label,
+.theme-enabled input,
+.theme-enabled textarea,
+.theme-enabled select,
+.theme-enabled button {
     font-family: var(--font-family-body, "Inter, system-ui, sans-serif");
 }
 
-body {
+.theme-enabled body {
     font-size: var(--font-size-base, 1rem);
     font-weight: var(--font-weight-body, 400);
     line-height: var(--line-height-body, 1.6);
@@ -37,36 +37,44 @@ body {
     background-color: var(--color-background, #ffffff);
 }
 
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
+.theme-enabled h1,
+.theme-enabled h2,
+.theme-enabled h3,
+.theme-enabled h4,
+.theme-enabled h5,
+.theme-enabled h6 {
     font-family: var(--font-family-heading, "Inter, system-ui, sans-serif");
     font-weight: var(--font-weight-heading, 700);
     line-height: var(--line-height-heading, 1.2);
     color: var(--color-text, #111827);
 }
 
-h1 {
+.theme-enabled h1 {
     font-size: var(--font-size-h1, 3.75rem);
 }
 
-h2 {
+.theme-enabled h2 {
     font-size: var(--font-size-h2, 3rem);
 }
 
-h3 {
+.theme-enabled h3 {
     font-size: var(--font-size-h3, 2.25rem);
 }
 
-h4 {
+.theme-enabled h4 {
     font-size: var(--font-size-h4, 1.875rem);
 }
 
-h5 {
+.theme-enabled h5 {
     font-size: var(--font-size-h5, 1.5rem);
+}
+
+.theme-enabled h6 {
+    font-size: var(--font-size-h6, 1.25rem);
+}
+
+.theme-enabled .container {
+    max-width: var(--max-content-width, 1280px);
 }
 
 h6 {

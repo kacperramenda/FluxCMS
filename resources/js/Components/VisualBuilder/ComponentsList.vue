@@ -52,8 +52,17 @@ const handleSelectBlock = (index) => {
     emit("select-block", index);
 };
 
+const isTemplateBlock = (block) => {
+    return block.data?.is_template_block === true;
+};
+
 const handleDeleteBlock = (index, event) => {
     event.stopPropagation();
+    const block = props.pageContent[index];
+    if (isTemplateBlock(block)) {
+        alert("Nie można usunąć bloku z szablonu");
+        return;
+    }
     if (confirm("Czy na pewno chcesz usunąć ten blok?")) {
         emit("delete-block", index);
     }
@@ -61,6 +70,11 @@ const handleDeleteBlock = (index, event) => {
 
 const handleMoveUp = (index, event) => {
     event.stopPropagation();
+    const block = props.pageContent[index];
+    if (isTemplateBlock(block)) {
+        alert("Nie można przesuwać bloków z szablonu");
+        return;
+    }
     if (index > 0) {
         emit("move-block", index, index - 1);
     }
@@ -68,6 +82,11 @@ const handleMoveUp = (index, event) => {
 
 const handleMoveDown = (index, event) => {
     event.stopPropagation();
+    const block = props.pageContent[index];
+    if (isTemplateBlock(block)) {
+        alert("Nie można przesuwać bloków z szablonu");
+        return;
+    }
     if (index < props.pageContent.length - 1) {
         emit("move-block", index, index + 1);
     }
@@ -264,9 +283,44 @@ const colors = computed(() => ({
                                         {{ getComponentName(block) }}
                                     </p>
 
+                                    <!-- Template Block Badge -->
+                                    <span
+                                        v-if="isTemplateBlock(block)"
+                                        class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium"
+                                        style="
+                                            background-color: rgba(
+                                                139,
+                                                92,
+                                                246,
+                                                0.1
+                                            );
+                                            color: #8b5cf6;
+                                            border: 1px solid
+                                                rgba(139, 92, 246, 0.3);
+                                        "
+                                        title="Blok z szablonu - nie można edytować, usunąć ani przesunąć"
+                                    >
+                                        <svg
+                                            class="w-3 h-3"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            viewBox="0 0 24 24"
+                                        >
+                                            <path
+                                                stroke-linecap="round"
+                                                stroke-linejoin="round"
+                                                stroke-width="2"
+                                                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                                            />
+                                        </svg>
+                                        <span class="hidden sm:inline"
+                                            >Szablon</span
+                                        >
+                                    </span>
+
                                     <!-- Locked Block Badge -->
                                     <span
-                                        v-if="
+                                        v-else-if="
                                             isBlockLocked &&
                                             isBlockLocked(index)
                                         "
@@ -371,6 +425,7 @@ const colors = computed(() => ({
                                     @click="handleMoveUp(index, $event)"
                                     :disabled="
                                         index === 0 ||
+                                        isTemplateBlock(block) ||
                                         (isBlockLocked && isBlockLocked(index))
                                     "
                                     class="p-1 disabled:opacity-30 disabled:cursor-not-allowed"
@@ -378,8 +433,7 @@ const colors = computed(() => ({
                                     :title="
                                         isTemplateBlock(block)
                                             ? 'Blok z szablonu'
-                                            : isBlockLocked &&
-                                                isBlockLocked(index)
+                                            : isBlockLocked && isBlockLocked(index)
                                               ? 'Sekcja zablokowana'
                                               : 'Przenieś w górę'
                                     "
@@ -403,6 +457,7 @@ const colors = computed(() => ({
                                     @click="handleMoveDown(index, $event)"
                                     :disabled="
                                         index === pageContent.length - 1 ||
+                                        isTemplateBlock(block) ||
                                         (isBlockLocked && isBlockLocked(index))
                                     "
                                     class="p-1 disabled:opacity-30 disabled:cursor-not-allowed"
@@ -410,8 +465,7 @@ const colors = computed(() => ({
                                     :title="
                                         isTemplateBlock(block)
                                             ? 'Blok z szablonu'
-                                            : isBlockLocked &&
-                                                isBlockLocked(index)
+                                            : isBlockLocked && isBlockLocked(index)
                                               ? 'Sekcja zablokowana'
                                               : 'Przenieś w dół'
                                     "
@@ -434,15 +488,15 @@ const colors = computed(() => ({
                                 <button
                                     @click="handleDeleteBlock(index, $event)"
                                     :disabled="
-                                        isBlockLocked && isBlockLocked(index)
+                                        isTemplateBlock(block) ||
+                                        (isBlockLocked && isBlockLocked(index))
                                     "
                                     class="p-1 disabled:opacity-30 disabled:cursor-not-allowed"
                                     :style="{ color: colors.textMuted }"
                                     :title="
                                         isTemplateBlock(block)
                                             ? 'Blok z szablonu'
-                                            : isBlockLocked &&
-                                                isBlockLocked(index)
+                                            : isBlockLocked && isBlockLocked(index)
                                               ? 'Sekcja zablokowana'
                                               : 'Usuń'
                                     "
