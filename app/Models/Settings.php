@@ -50,11 +50,14 @@ class Settings extends Model
         static::saved(function () {
             \Illuminate\Support\Facades\Cache::forget('global_settings');
             \Illuminate\Support\Facades\Cache::forget('global_menus');
+            // Clear all page caches since settings affect the entire site
+            clearCmsCache();
         });
 
         static::deleted(function () {
             \Illuminate\Support\Facades\Cache::forget('global_settings');
             \Illuminate\Support\Facades\Cache::forget('global_menus');
+            clearCmsCache();
         });
     }
 

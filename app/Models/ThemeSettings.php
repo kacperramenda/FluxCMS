@@ -91,10 +91,13 @@ class ThemeSettings extends Model
     {
         static::saved(function () {
             \Illuminate\Support\Facades\Cache::forget('theme_settings');
+            // Clear all page caches since theme affects all pages
+            clearCmsCache();
         });
 
         static::deleted(function () {
             \Illuminate\Support\Facades\Cache::forget('theme_settings');
+            clearCmsCache();
         });
     }
 

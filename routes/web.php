@@ -778,12 +778,31 @@ Route::get('/{slug}', function ($slug) {
             $shopPage = \App\Models\ShopPage::where('slug', $slug)->first();
 
             if ($shopPage) {
-                // Convert to array to ensure all fields are included
-                $pageData = $shopPage->toArray();
-                $content = MediaResolver::resolveContentMediaUrls($shopPage->content ?? []);
+                // Merge template components with shop page content
+                $content = [];
+                if ($shopPage->template_id && $shopPage->template) {
+                    $templateComponents = $shopPage->template->components ?? [];
+                    
+                    foreach ($templateComponents as $block) {
+                        $componentName = $block['data']['component_name'] ?? ($block['type'] ?? null);
+                        
+                        if ($componentName === 'ContentPlaceholder') {
+                            foreach ($shopPage->page_content ?? [] as $pageBlock) {
+                                $content[] = $pageBlock;
+                            }
+                        } else {
+                            $content[] = $block;
+                        }
+                    }
+                } else {
+                    $content = $shopPage->page_content ?? [];
+                }
+
+                // Resolve media IDs to URLs for frontend display
+                $content = MediaResolver::resolveContentMediaUrls($content);
 
                 return inertia('PageTemplate', [
-                    'page' => $pageData,
+                    'page' => $shopPage->toArray(),
                     'content' => $content
                 ]);
             }

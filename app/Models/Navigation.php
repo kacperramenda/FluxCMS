@@ -52,10 +52,13 @@ class Navigation extends Model
 
         static::saved(function () {
             \Illuminate\Support\Facades\Cache::forget('global_menus');
+            // Clear all page caches since navigation affects the entire site
+            clearCmsCache();
         });
 
         static::deleted(function () {
             \Illuminate\Support\Facades\Cache::forget('global_menus');
+            clearCmsCache();
         });
     }
 }

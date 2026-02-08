@@ -18,52 +18,62 @@ if (!function_exists('clearCmsCache')) {
             Cache::forget('theme_settings');
             Cache::forget('sitemap_xml');
             
-            // Clear specific cache types
+            // Clear all content caches
+            $allKeys = [
+                'cms_page_home',
+                'cms_posts_api_3',
+                'cms_posts_api_6',
+                'cms_posts_api_9',
+                'cms_products_api_all',
+            ];
+            
+            foreach ($allKeys as $key) {
+                Cache::forget($key);
+            }
+            
+            // Also flush by type
             clearCmsCache('pages');
             clearCmsCache('posts');
             clearCmsCache('products');
             clearCmsCache('categories');
             clearCmsCache('shop_pages');
-            clearCmsCache('templates');
-            clearCmsCache('components');
             
             return;
         }
 
-        // Use pattern matching to clear cache keys for specific types
-        // This works with all cache drivers, not just Redis
-        $patterns = [
-            'pages' => ['cms_page_*', 'cms_dynamic_page_*'],
-            'posts' => ['cms_post_*', 'cms_posts_api_*'],
-            'products' => ['cms_product_*', 'cms_products_api_*'],
-            'categories' => ['cms_category_*'],
-            'shop_pages' => ['cms_shop_page_*'],
-            'templates' => ['cms_page_*', 'cms_post_*', 'cms_shop_page_*'],
-            'components' => ['cms_page_*', 'cms_post_*', 'cms_shop_page_*', 'cms_template_*'],
-        ];
-
-        if (isset($patterns[$type])) {
-            foreach ($patterns[$type] as $pattern) {
-                // For simple cache drivers, we'll track keys and clear them
-                // This is a simplified approach - in production with Redis you'd use scan
-                $prefix = str_replace('*', '', $pattern);
-                
-                // Try to flush based on known patterns
-                // For now, we'll just rely on specific cache clears in routes
-            }
+        // Define specific cache keys to clear for each type
+        $keysToDelete = [];
+        
+        switch ($type) {
+            case 'pages':
+                $keysToDelete = ['cms_page_home'];
+                break;
+            case 'posts':
+                $keysToDelete = ['cms_posts_api_3', 'cms_posts_api_6', 'cms_posts_api_9'];
+                break;
+            case 'products':
+                $keysToDelete = ['cms_products_api_all'];
+                break;
+            case 'categories':
+                $keysToDelete = [];
+                break;
+            case 'shop_pages':
+                $keysToDelete = [];
+                break;
+            case 'templates':
+                // Templates affect pages, posts, and shop pages
+                clearCmsCache('pages');
+                clearCmsCache('posts');
+                clearCmsCache('shop_pages');
+                return;
+            case 'components':
+                // Components affect everything
+                clearCmsCache();
+                return;
         }
         
-        // Clear commonly cached pages
-        $commonKeys = [
-            'cms_page_home',
-            'cms_posts_api_3',
-            'cms_products_api_all',
-        ];
-        
-        foreach ($commonKeys as $key) {
-            if (str_contains($key, $type ?? '')) {
-                Cache::forget($key);
-            }
+        foreach ($keysToDelete as $key) {
+            Cache::forget($key);
         }
     }
 }

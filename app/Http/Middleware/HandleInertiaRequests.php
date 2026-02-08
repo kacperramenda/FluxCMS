@@ -23,7 +23,13 @@ class HandleInertiaRequests extends Middleware
      */
     public function version(Request $request): ?string
     {
-        return parent::version($request);
+        // Create a version hash based on theme and settings last update
+        $themeUpdated = \App\Models\ThemeSettings::first()?->updated_at?->timestamp ?? 0;
+        $settingsUpdated = \App\Models\Settings::first()?->updated_at?->timestamp ?? 0;
+        $navUpdated = \App\Models\Navigation::max('updated_at') ?? 0;
+        
+        // Combine with parent version (usually mix-manifest or vite manifest)
+        return md5(parent::version($request) . $themeUpdated . $settingsUpdated . $navUpdated);
     }
 
     /**
@@ -76,9 +82,7 @@ class HandleInertiaRequests extends Middleware
             'settings' => \Illuminate\Support\Facades\Cache::remember('global_settings', 3600, function () {
                 return \App\Models\Settings::get();
             }),
-            'theme' => \Illuminate\Support\Facades\Cache::remember('theme_settings', 3600, function () {
-                return \App\Models\ThemeSettings::first() ?? \App\Models\ThemeSettings::create([]);
-            }),
+            'theme' => \App\Models\ThemeSettings::first() ?? \App\Models\ThemeSettings::create([]),
         ]);
     }
 }
