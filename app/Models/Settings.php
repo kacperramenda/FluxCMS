@@ -30,11 +30,19 @@ class Settings extends Model
         'footer_scripts',
         'footer_text',
         'copyright_text',
+        // Stripe Integration
+        'stripe_enabled',
+        'stripe_publishable_key',
+        'stripe_secret_key',
+        'stripe_webhook_secret',
+        'stripe_test_mode',
     ];
 
     protected $casts = [
         'enable_blog' => 'boolean',
         'enable_ecommerce' => 'boolean',
+        'stripe_enabled' => 'boolean',
+        'stripe_test_mode' => 'boolean',
     ];
 
     protected static function booted()

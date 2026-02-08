@@ -16,6 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
         ])->validateCsrfTokens(except: [
             'livewire/*',
             'livewire/upload-file',
+            'stripe/webhook',
         ])->trustProxies(at: '*');
     })
     ->withExceptions(function (Exceptions $exceptions): void {

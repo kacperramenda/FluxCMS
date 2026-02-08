@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use App\Http\Controllers\FormSubmissionController;
 use App\Http\Controllers\VisualBuilderController;
 use App\Http\Controllers\Api\MediaApiController;
+use App\Http\Controllers\StripePaymentController;
 
 Route::get('/debug-menu', function () {
     \Illuminate\Support\Facades\Cache::forget('global_menus');
@@ -126,6 +127,45 @@ Route::get('/api/delivery-methods', function () {
 Route::post('/api/media/upload', [MediaApiController::class, 'store'])->name('api.media.store');
 Route::get('/api/media', [MediaApiController::class, 'index'])->name('api.media.index');
 Route::get('/api/media/{id}', [MediaApiController::class, 'show'])->name('api.media.show');
+
+// Stripe Payment Routes
+Route::get('/api/stripe/config', [StripePaymentController::class, 'getConfig'])->name('stripe.config');
+Route::post('/api/stripe/create-checkout-session', [StripePaymentController::class, 'createCheckoutSession'])->name('stripe.create-checkout-session');
+Route::get('/checkout/success', [StripePaymentController::class, 'success'])->name('stripe.success');
+Route::get('/checkout/cancel', [StripePaymentController::class, 'cancel'])->name('stripe.cancel');
+Route::post('/stripe/webhook', [StripePaymentController::class, 'webhook'])->name('stripe.webhook');
+
+// Order Details API
+Route::get('/api/orders/details', function (Request $request) {
+    if (!settings('enable_ecommerce', false)) {
+        abort(404);
+    }
+
+    $orderNumber = $request->query('order_number');
+    $sessionId = $request->query('session_id');
+
+    if (!$orderNumber && !$sessionId) {
+        return response()->json(['error' => 'Missing order_number or session_id'], 400);
+    }
+
+    $query = \App\Models\Order::with(['items', 'deliveryMethod']);
+
+    if ($orderNumber) {
+        $order = $query->where('order_number', $orderNumber)->first();
+    } else {
+        $order = $query->where('stripe_session_id', $sessionId)->first();
+    }
+
+    if (!$order) {
+        return response()->json(['error' => 'Order not found'], 404);
+    }
+
+    // Refresh order to get latest data from database
+    $order->refresh();
+    $order->load(['items', 'deliveryMethod']);
+
+    return response()->json($order);
+})->name('api.orders.details');
 
 Route::get('/api/products/{slug}', function ($slug) {
     if (!settings('enable_ecommerce', false)) {
@@ -394,6 +434,32 @@ Route::get('/checkout', function () {
     ]);
 })->name('checkout.index');
 
+Route::get('/dziekujemy-za-zamowienie', function () {
+    if (!settings('enable_ecommerce', false)) {
+        abort(404);
+    }
+
+    $confirmationPage = \App\Models\ShopPage::where('type', 'order-confirmation')->first();
+
+    if (!$confirmationPage) {
+        // Default order confirmation page
+        return inertia('PageTemplate', [
+            'page' => (object)['title' => 'Dziękujemy za zamówienie', 'slug' => 'dziekujemy-za-zamowienie'],
+            'content' => [[
+                'type' => 'OrderConfirmation',
+                'data' => []
+            ]]
+        ]);
+    }
+
+    $content = MediaResolver::resolveContentMediaUrls($confirmationPage->content ?? []);
+
+    return inertia('PageTemplate', [
+        'page' => $confirmationPage->toArray(),
+        'content' => $content
+    ]);
+})->name('order-confirmation.index');
+
 // Order submission endpoint
 Route::post('/api/orders', function (Request $request) {
     if (!settings('enable_ecommerce', false)) {
@@ -405,10 +471,12 @@ Route::post('/api/orders', function (Request $request) {
         'customer_email' => 'required|email|max:255',
         'customer_phone' => 'required|string|max:20',
         'shipping_address' => 'required|string',
-        'payment_method' => 'required|in:transfer,cod',
+        'payment_method' => 'required|in:transfer,cod,stripe',
+        'delivery_method_id' => 'required|exists:delivery_methods,id',
         'notes' => 'nullable|string',
         'items' => 'required|array|min:1',
         'items.*.id' => 'required|exists:products,id',
+        'items.*.variant_id' => 'nullable|exists:product_variants,id',
         'items.*.quantity' => 'required|integer|min:1',
         'total_amount' => 'required|numeric|min:0',
     ]);
@@ -425,24 +493,40 @@ Route::post('/api/orders', function (Request $request) {
         'status' => 'pending',
         'notes' => $validated['notes'] ?? null,
         'total_amount' => $validated['total_amount'],
+        'delivery_method_id' => $validated['delivery_method_id'],
     ]);
 
     // Create order items
     foreach ($validated['items'] as $item) {
         $product = \App\Models\Product::find($item['id']);
+        $variant = isset($item['variant_id']) ? \App\Models\ProductVariant::find($item['variant_id']) : null;
 
-        \App\Models\OrderItem::create([
+        $orderItem = [
             'order_id' => $order->id,
             'product_id' => $product->id,
             'product_name' => $product->title,
-            'price' => $product->price,
+            'price' => $variant ? $variant->price : $product->price,
             'quantity' => $item['quantity'],
-            // total is calculated automatically in the model's saving event
-        ]);
+        ];
+
+        // Add variant info if exists
+        if ($variant) {
+            $orderItem['variant_id'] = $variant->id;
+            $orderItem['variant_name'] = $variant->name;
+            $orderItem['variant_sku'] = $variant->sku;
+        }
+
+        \App\Models\OrderItem::create($orderItem);
 
         // Decrease stock
-        if ($product->stock > 0) {
-            $product->decrement('stock', $item['quantity']);
+        if ($variant) {
+            if ($variant->stock > 0) {
+                $variant->decrement('stock', $item['quantity']);
+            }
+        } else {
+            if ($product->stock > 0) {
+                $product->decrement('stock', $item['quantity']);
+            }
         }
     }
 
@@ -452,6 +536,20 @@ Route::post('/api/orders', function (Request $request) {
         'order_id' => $order->id,
     ]);
 })->name('api.orders.store');
+
+// Stripe Payment Routes
+Route::prefix('stripe')->group(function () {
+    Route::get('/config', [StripePaymentController::class, 'getConfig'])->name('stripe.config');
+    Route::post('/create-checkout-session', [StripePaymentController::class, 'createCheckoutSession'])->name('stripe.create-session');
+    Route::get('/success', [StripePaymentController::class, 'success'])->name('stripe.success');
+    Route::get('/cancel', [StripePaymentController::class, 'cancel'])->name('stripe.cancel');
+    Route::post('/webhook', [StripePaymentController::class, 'webhook'])->name('stripe.webhook');
+});
+
+// Delivery Methods API
+Route::get('/api/delivery-methods', function () {
+    return response()->json(\App\Models\DeliveryMethod::where('is_active', true)->get());
+})->name('api.delivery-methods');
 
 // Sitemap route
 Route::get('/sitemap.xml', [App\Http\Controllers\SitemapController::class, 'index'])->name('sitemap');
@@ -473,7 +571,7 @@ Route::get('/{slug}', function ($slug) {
     // First, check if it's a shop page
     if (settings('enable_ecommerce', false)) {
         $shopPage = \App\Models\ShopPage::where('slug', $slug)->first();
-        
+
         if ($shopPage) {
             // Convert to array to ensure all fields are included
             $pageData = $shopPage->toArray();

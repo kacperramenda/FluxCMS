@@ -23,6 +23,8 @@ class Order extends Model
         'payment_status',
         'delivery_method_id',
         'notes',
+        'stripe_session_id',
+        'stripe_payment_intent_id',
     ];
 
     protected $casts = [
