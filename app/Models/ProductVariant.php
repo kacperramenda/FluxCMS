@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Cache;
 
 class ProductVariant extends Model
 {
@@ -22,6 +23,17 @@ class ProductVariant extends Model
     ];
 
     protected $appends = ['image_url'];
+
+    protected static function booted()
+    {
+        static::saved(function () {
+            clearCmsCache('products');
+        });
+
+        static::deleted(function () {
+            clearCmsCache('products');
+        });
+    }
 
     public function product(): BelongsTo
     {

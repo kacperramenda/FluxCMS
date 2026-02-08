@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 class Product extends Model
@@ -35,6 +36,16 @@ class Product extends Model
             if (empty($product->slug)) {
                 $product->slug = Str::slug($product->title);
             }
+        });
+
+        static::saved(function () {
+            clearCmsCache('products');
+            Cache::forget('sitemap_xml');
+        });
+
+        static::deleted(function () {
+            clearCmsCache('products');
+            Cache::forget('sitemap_xml');
         });
     }
 

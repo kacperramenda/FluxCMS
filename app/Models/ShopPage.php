@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 class ShopPage extends Model
@@ -37,6 +38,14 @@ class ShopPage extends Model
             if (empty($shopPage->slug)) {
                 $shopPage->slug = Str::slug($shopPage->name);
             }
+        });
+
+        static::saved(function () {
+            clearCmsCache('shop_pages');
+        });
+
+        static::deleted(function () {
+            clearCmsCache('shop_pages');
         });
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 class Template extends Model
@@ -33,6 +34,14 @@ class Template extends Model
             if ($template->isDirty('name') && empty($template->slug)) {
                 $template->slug = Str::slug($template->name);
             }
+        });
+
+        static::saved(function () {
+            clearCmsCache('templates');
+        });
+
+        static::deleted(function () {
+            clearCmsCache('templates');
         });
     }
 

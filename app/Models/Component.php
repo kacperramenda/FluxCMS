@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 
 class Component extends Model
 {
@@ -17,4 +18,15 @@ class Component extends Model
         'image',
         'fields_definition',
     ];
+
+    protected static function booted()
+    {
+        static::saved(function () {
+            clearCmsCache('components');
+        });
+
+        static::deleted(function () {
+            clearCmsCache('components');
+        });
+    }
 }

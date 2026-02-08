@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Cache;
 
 use App\Models\Page;
 use App\Services\MediaResolver;
@@ -49,46 +50,48 @@ Route::get('/debug-menu', function () {
 });
 
 Route::get('/', function () {
-    $page = Page::where('slug', null)->firstOrFail();
-    
-    // Merge template components with page content
-    $content = [];
-    if ($page->template_id && $page->template) {
-        $templateComponents = $page->template->components ?? [];
+    return cmsCache('page', 'home', 3600, function () {
+        $page = Page::where('slug', null)->firstOrFail();
         
-        // Find ContentPlaceholder and replace it with page content
-        foreach ($templateComponents as $block) {
-            $componentName = $block['data']['component_name'] ?? ($block['type'] ?? null);
+        // Merge template components with page content
+        $content = [];
+        if ($page->template_id && $page->template) {
+            $templateComponents = $page->template->components ?? [];
             
-            if ($componentName === 'ContentPlaceholder') {
-                // Insert page content blocks here
-                foreach ($page->page_content ?? [] as $pageBlock) {
-                    $content[] = $pageBlock;
+            // Find ContentPlaceholder and replace it with page content
+            foreach ($templateComponents as $block) {
+                $componentName = $block['data']['component_name'] ?? ($block['type'] ?? null);
+                
+                if ($componentName === 'ContentPlaceholder') {
+                    // Insert page content blocks here
+                    foreach ($page->page_content ?? [] as $pageBlock) {
+                        $content[] = $pageBlock;
+                    }
+                } else {
+                    // Add template block
+                    $content[] = $block;
                 }
-            } else {
-                // Add template block
-                $content[] = $block;
             }
+        } else {
+            // No template, just use page content
+            $content = $page->page_content ?? [];
         }
-    } else {
-        // No template, just use page content
-        $content = $page->page_content ?? [];
-    }
-    
-    $content = collect($content)->map(function ($block) {
-        if ($block['type'] === 'component' && $block['data']['component_name'] === 'PostsGrid') {
-            $block['data']['posts_data'] = \App\Models\Post::where('is_published', true)->latest()->limit(3)->get();
-        }
-        return $block;
+        
+        $content = collect($content)->map(function ($block) {
+            if ($block['type'] === 'component' && $block['data']['component_name'] === 'PostsGrid') {
+                $block['data']['posts_data'] = \App\Models\Post::where('is_published', true)->latest()->limit(3)->get();
+            }
+            return $block;
+        });
+
+        // Resolve media IDs to URLs for frontend display
+        $content = MediaResolver::resolveContentMediaUrls($content->toArray());
+
+        return inertia('PageTemplate', [
+            'page' => $page,
+            'content' => $content
+        ]);
     });
-
-    // Resolve media IDs to URLs for frontend display
-    $content = MediaResolver::resolveContentMediaUrls($content->toArray());
-
-    return inertia('PageTemplate', [
-        'page' => $page,
-        'content' => $content
-    ]);
 });
 
 Route::post('/f/{handle}', [FormSubmissionController::class, 'store'])->name('forms.submit');
@@ -116,12 +119,14 @@ Route::get('/api/posts', function (Request $request) {
 
     $limit = $request->query('limit', 3);
 
-    $posts = Post::where('is_published', true)
-        ->latest('published_at')
-        ->limit($limit)
-        ->get();
+    return cmsCache('posts_api', $limit, 3600, function () use ($limit) {
+        $posts = Post::where('is_published', true)
+            ->latest('published_at')
+            ->limit($limit)
+            ->get();
 
-    return response()->json($posts);
+        return response()->json($posts);
+    });
 })->name('api.posts.index');
 
 Route::get('/api/products', function (Request $request) {
@@ -129,12 +134,14 @@ Route::get('/api/products', function (Request $request) {
         abort(404);
     }
 
-    $products = \App\Models\Product::with('category', 'variants')
-        ->where('is_active', true)
-        ->latest()
-        ->get();
+    return cmsCache('products_api', 'all', 3600, function () {
+        $products = \App\Models\Product::with('category', 'variants')
+            ->where('is_active', true)
+            ->latest()
+            ->get();
 
-    return response()->json($products);
+        return response()->json($products);
+    });
 })->name('api.products.index');
 
 // Delivery Methods API
@@ -199,12 +206,14 @@ Route::get('/api/products/{slug}', function ($slug) {
         abort(404);
     }
 
-    $product = \App\Models\Product::with('category', 'variants')
-        ->where('slug', $slug)
-        ->where('is_active', true)
-        ->firstOrFail();
+    return cmsCache('product_api', $slug, 3600, function () use ($slug) {
+        $product = \App\Models\Product::with('category', 'variants')
+            ->where('slug', $slug)
+            ->where('is_active', true)
+            ->firstOrFail();
 
-    return response()->json($product);
+        return response()->json($product);
+    });
 })->name('api.products.show');
 
 Route::get('/blog/{slug}', function ($slug) {
@@ -212,41 +221,43 @@ Route::get('/blog/{slug}', function ($slug) {
         abort(404);
     }
 
-    $post = Post::where('slug', $slug)
-        ->where('is_published', true)
-        ->firstOrFail();
+    return cmsCache('post', $slug, 3600, function () use ($slug) {
+        $post = Post::where('slug', $slug)
+            ->where('is_published', true)
+            ->firstOrFail();
 
-    // Merge template components with post content
-    $content = [];
-    if ($post->template_id && $post->template) {
-        $templateComponents = $post->template->components ?? [];
-        
-        // Find ContentPlaceholder and replace it with post content
-        foreach ($templateComponents as $block) {
-            $componentName = $block['data']['component_name'] ?? ($block['type'] ?? null);
+        // Merge template components with post content
+        $content = [];
+        if ($post->template_id && $post->template) {
+            $templateComponents = $post->template->components ?? [];
             
-            if ($componentName === 'ContentPlaceholder') {
-                // Insert post content blocks here
-                foreach ($post->page_content ?? [] as $postBlock) {
-                    $content[] = $postBlock;
+            // Find ContentPlaceholder and replace it with post content
+            foreach ($templateComponents as $block) {
+                $componentName = $block['data']['component_name'] ?? ($block['type'] ?? null);
+                
+                if ($componentName === 'ContentPlaceholder') {
+                    // Insert post content blocks here
+                    foreach ($post->page_content ?? [] as $postBlock) {
+                        $content[] = $postBlock;
+                    }
+                } else {
+                    // Add template block
+                    $content[] = $block;
                 }
-            } else {
-                // Add template block
-                $content[] = $block;
             }
+        } else {
+            // No template, just use post content
+            $content = $post->page_content ?? [];
         }
-    } else {
-        // No template, just use post content
-        $content = $post->page_content ?? [];
-    }
 
-    // Resolve media IDs to URLs for frontend display
-    $content = MediaResolver::resolveContentMediaUrls($content);
+        // Resolve media IDs to URLs for frontend display
+        $content = MediaResolver::resolveContentMediaUrls($content);
 
-    return inertia('PostView', [
-        'post' => $post,
-        'content' => $content
-    ]);
+        return inertia('PostView', [
+            'post' => $post,
+            'content' => $content
+        ]);
+    });
 })->name('posts.show');
 
 // Single product page (without category) - MUST be before /{categorySlug}/{productSlug}
@@ -421,37 +432,39 @@ Route::get('/kategoria/{slug}', function ($slug) {
         abort(404);
     }
 
-    $category = \App\Models\Category::where('slug', $slug)->where('is_active', true)->firstOrFail();
+    return cmsCache('category', $slug, 3600, function () use ($slug) {
+        $category = \App\Models\Category::where('slug', $slug)->where('is_active', true)->firstOrFail();
 
-    $products = \App\Models\Product::where('category_id', $category->id)
-        ->where('is_active', true)
-        ->latest()
-        ->get();
+        $products = \App\Models\Product::where('category_id', $category->id)
+            ->where('is_active', true)
+            ->latest()
+            ->get();
 
-    // Get child categories
-    $childCategories = $category->children()->where('is_active', true)->orderBy('order')->get();
+        // Get child categories
+        $childCategories = $category->children()->where('is_active', true)->orderBy('order')->get();
 
-    return inertia('PageTemplate', [
-        'page' => (object)[
-            'title' => $category->name,
-            'slug' => 'kategoria/' . $category->slug,
-            'meta_description' => $category->description,
-        ],
-        'content' => [[
-            'type' => 'component',
-            'data' => [
-                'component_name' => 'ProductGrid',
-                'fields_data' => [
-                    'title' => $category->name,
-                    'description' => $category->description,
-                ],
-                'uuid' => uniqid(),
-            ]
-        ]],
-        'category' => $category,
-        'products' => $products,
-        'childCategories' => $childCategories,
-    ]);
+        return inertia('PageTemplate', [
+            'page' => (object)[
+                'title' => $category->name,
+                'slug' => 'kategoria/' . $category->slug,
+                'meta_description' => $category->description,
+            ],
+            'content' => [[
+                'type' => 'component',
+                'data' => [
+                    'component_name' => 'ProductGrid',
+                    'fields_data' => [
+                        'title' => $category->name,
+                        'description' => $category->description,
+                    ],
+                    'uuid' => uniqid(),
+                ]
+            ]],
+            'category' => $category,
+            'products' => $products,
+            'childCategories' => $childCategories,
+        ]);
+    });
 })->name('category.show');
 
 // Shop pages routes
@@ -759,61 +772,63 @@ Route::get('/robots.txt', function () {
 
 // DYNAMIC SHOP PAGES ROUTE - before generic catch-all
 Route::get('/{slug}', function ($slug) {
-    // First, check if it's a shop page
-    if (settings('enable_ecommerce', false)) {
-        $shopPage = \App\Models\ShopPage::where('slug', $slug)->first();
+    return cmsCache('dynamic_page', $slug, 3600, function () use ($slug) {
+        // First, check if it's a shop page
+        if (settings('enable_ecommerce', false)) {
+            $shopPage = \App\Models\ShopPage::where('slug', $slug)->first();
 
-        if ($shopPage) {
-            // Convert to array to ensure all fields are included
-            $pageData = $shopPage->toArray();
-            $content = MediaResolver::resolveContentMediaUrls($shopPage->content ?? []);
+            if ($shopPage) {
+                // Convert to array to ensure all fields are included
+                $pageData = $shopPage->toArray();
+                $content = MediaResolver::resolveContentMediaUrls($shopPage->content ?? []);
 
-            return inertia('PageTemplate', [
-                'page' => $pageData,
-                'content' => $content
-            ]);
-        }
-    }
-
-    // Otherwise, treat it as a regular page
-    $page = Page::where('slug', $slug)->firstOrFail();
-
-    // Merge template components with page content
-    $content = [];
-    if ($page->template_id && $page->template) {
-        $templateComponents = $page->template->components ?? [];
-        
-        // Find ContentPlaceholder and replace it with page content
-        foreach ($templateComponents as $block) {
-            $componentName = $block['data']['component_name'] ?? ($block['type'] ?? null);
-            
-            if ($componentName === 'ContentPlaceholder') {
-                // Insert page content blocks here
-                foreach ($page->page_content ?? [] as $pageBlock) {
-                    $content[] = $pageBlock;
-                }
-            } else {
-                // Add template block
-                $content[] = $block;
+                return inertia('PageTemplate', [
+                    'page' => $pageData,
+                    'content' => $content
+                ]);
             }
         }
-    } else {
-        // No template, just use page content
-        $content = $page->page_content ?? [];
-    }
 
-    $content = collect($content)->map(function ($block) {
-        if ($block['type'] === 'component' && $block['data']['component_name'] === 'PostsGrid') {
-            $block['data']['posts_data'] = \App\Models\Post::where('is_published', true)->latest()->limit(3)->get();
+        // Otherwise, treat it as a regular page
+        $page = Page::where('slug', $slug)->firstOrFail();
+
+        // Merge template components with page content
+        $content = [];
+        if ($page->template_id && $page->template) {
+            $templateComponents = $page->template->components ?? [];
+            
+            // Find ContentPlaceholder and replace it with page content
+            foreach ($templateComponents as $block) {
+                $componentName = $block['data']['component_name'] ?? ($block['type'] ?? null);
+                
+                if ($componentName === 'ContentPlaceholder') {
+                    // Insert page content blocks here
+                    foreach ($page->page_content ?? [] as $pageBlock) {
+                        $content[] = $pageBlock;
+                    }
+                } else {
+                    // Add template block
+                    $content[] = $block;
+                }
+            }
+        } else {
+            // No template, just use page content
+            $content = $page->page_content ?? [];
         }
-        return $block;
+
+        $content = collect($content)->map(function ($block) {
+            if ($block['type'] === 'component' && $block['data']['component_name'] === 'PostsGrid') {
+                $block['data']['posts_data'] = \App\Models\Post::where('is_published', true)->latest()->limit(3)->get();
+            }
+            return $block;
+        });
+
+        // Resolve media IDs to URLs for frontend display
+        $content = MediaResolver::resolveContentMediaUrls($content->toArray());
+
+        return inertia('PageTemplate', [
+            'page' => $page,
+            'content' => $content
+        ]);
     });
-
-    // Resolve media IDs to URLs for frontend display
-    $content = MediaResolver::resolveContentMediaUrls($content->toArray());
-
-    return inertia('PageTemplate', [
-        'page' => $page,
-        'content' => $content
-    ]);
 })->where('slug', '[^/]+')->name('dynamic-page'); // Single segment only, no slashes

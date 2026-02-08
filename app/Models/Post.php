@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 
 class Post extends Model
 {
@@ -24,6 +25,19 @@ class Post extends Model
         'is_published' => 'boolean',
         'published_at' => 'datetime',
     ];
+
+    protected static function booted()
+    {
+        static::saved(function () {
+            clearCmsCache('posts');
+            Cache::forget('sitemap_xml');
+        });
+
+        static::deleted(function () {
+            clearCmsCache('posts');
+            Cache::forget('sitemap_xml');
+        });
+    }
 
     public function template()
     {

@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 class Category extends Model
@@ -32,6 +33,16 @@ class Category extends Model
             if (empty($category->slug)) {
                 $category->slug = Str::slug($category->name);
             }
+        });
+
+        static::saved(function () {
+            clearCmsCache('categories');
+            Cache::forget('sitemap_xml');
+        });
+
+        static::deleted(function () {
+            clearCmsCache('categories');
+            Cache::forget('sitemap_xml');
         });
     }
 

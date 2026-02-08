@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 
 class DeliveryMethod extends Model
 {
@@ -19,4 +20,15 @@ class DeliveryMethod extends Model
         'is_active' => 'boolean',
         'estimated_days' => 'integer',
     ];
+
+    protected static function booted()
+    {
+        static::saved(function () {
+            clearCmsCache('shop_pages');
+        });
+
+        static::deleted(function () {
+            clearCmsCache('shop_pages');
+        });
+    }
 }

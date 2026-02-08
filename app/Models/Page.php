@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 
 class Page extends Model
 {
@@ -20,6 +21,19 @@ class Page extends Model
     protected $casts = [
         'page_content' => 'array',
     ];
+
+    protected static function booted()
+    {
+        static::saved(function () {
+            clearCmsCache('pages');
+            Cache::forget('sitemap_xml');
+        });
+
+        static::deleted(function () {
+            clearCmsCache('pages');
+            Cache::forget('sitemap_xml');
+        });
+    }
 
     public function template()
     {
