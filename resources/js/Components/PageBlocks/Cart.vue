@@ -11,11 +11,7 @@
                         class="flex gap-4 p-4 border-b last:border-b-0"
                     >
                         <img
-                            :src="
-                                item.image
-                                    ? `/storage/${item.image}`
-                                    : '/images/placeholder.jpg'
-                            "
+                            :src="item.image || '/images/placeholder.jpg'"
                             :alt="item.title"
                             class="w-24 h-24 object-cover rounded"
                         />

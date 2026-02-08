@@ -63,7 +63,7 @@ export function useCart() {
                 title: product.title,
                 slug: product.slug,
                 price: parseFloat(product.price),
-                image: product.image,
+                image: product.image_url || product.image,
                 quantity: quantity,
             });
         }
