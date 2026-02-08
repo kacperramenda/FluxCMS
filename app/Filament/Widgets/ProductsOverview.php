@@ -5,12 +5,21 @@ namespace App\Filament\Widgets;
 use App\Models\Product;
 use Filament\Widgets\StatsOverviewWidget as BaseWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
+use Illuminate\Support\Facades\Auth;
 
 class ProductsOverview extends BaseWidget
 {
     protected static ?int $sort = 2;
 
     protected int | string | array $columnSpan = 1;
+
+    public static function canView(): bool
+    {
+        if (!settings('enable_ecommerce', false)) {
+            return false;
+        }
+        return Auth::user()?->role->canManageProducts() ?? false;
+    }
 
     protected function getColumns(): int
     {
