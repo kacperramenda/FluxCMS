@@ -22,7 +22,9 @@ const pageBlockModules = import.meta.glob("../Components/PageBlocks/*.vue", {
 const blockComponents = Object.entries(pageBlockModules).reduce(
     (acc, [path, module]) => {
         const componentName = path.split("/").pop().replace(".vue", "");
+        // Store with both original casing and lowercase for case-insensitive lookup
         acc[componentName] = module.default;
+        acc[componentName.toLowerCase()] = module.default;
         return acc;
     },
     {},
@@ -69,11 +71,11 @@ defineOptions({ layout: MainLayout });
         <template v-for="(block, index) in pageContent" :key="index">
             <!-- Handle shop page blocks (direct component format) -->
             <BlockWrapper
-                v-if="block.type && blockComponents[block.type]"
+                v-if="block.type && (blockComponents[block.type] || blockComponents[block.type?.toLowerCase()])"
                 :block-data="block.data || {}"
             >
                 <component
-                    :is="blockComponents[block.type]"
+                    :is="blockComponents[block.type] || blockComponents[block.type?.toLowerCase()]"
                     v-bind="block.data || {}"
                 />
             </BlockWrapper>

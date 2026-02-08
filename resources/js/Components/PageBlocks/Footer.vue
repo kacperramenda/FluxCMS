@@ -49,7 +49,7 @@ const currentYear = new Date().getFullYear();
                         v-if="props.logo"
                         :src="logoUrl"
                         :alt="props.company_name || 'Logo'"
-                        class="h-12 mb-4 brightness-0 invert"
+                        class="h-12 mb-4 object-contain"
                     />
                     <h3
                         v-else-if="props.company_name"
