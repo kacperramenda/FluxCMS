@@ -76,6 +76,9 @@ class HandleInertiaRequests extends Middleware
             'settings' => \Illuminate\Support\Facades\Cache::remember('global_settings', 3600, function () {
                 return \App\Models\Settings::get();
             }),
+            'theme' => \Illuminate\Support\Facades\Cache::remember('theme_settings', 3600, function () {
+                return \App\Models\ThemeSettings::first() ?? \App\Models\ThemeSettings::create([]);
+            }),
         ]);
     }
 }

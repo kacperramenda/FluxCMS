@@ -5,6 +5,7 @@ category: "Sekcje powitalne"
 <script setup>
 import { Link } from "@inertiajs/vue3";
 import { computed } from "vue";
+import { useTheme } from "@/composables/useTheme";
 
 const props = defineProps({
     label: String, // name: Etykieta
@@ -20,6 +21,8 @@ const props = defineProps({
     alignment: { type: String, default: "left" }, // name: Wyrównanie
 });
 
+const { buttonClasses, headingClasses, getColor } = useTheme();
+
 const sectionStyle = computed(() => ({
     color: props.textColor,
 }));
@@ -32,6 +35,16 @@ const alignmentClass = computed(
             right: "text-right items-end ml-auto",
         })[props.alignment] || "text-left items-start",
 );
+
+const primaryButtonStyle = computed(() => ({
+    backgroundColor: "#ffffff",
+    color: "#111827",
+}));
+
+const secondaryButtonStyle = computed(() => ({
+    borderColor: props.textColor,
+    color: props.textColor,
+}));
 </script>
 
 <template>
@@ -55,19 +68,27 @@ const alignmentClass = computed(
             <div :class="['flex flex-col max-w-3xl w-full', alignmentClass]">
                 <span
                     v-if="label"
-                    class="uppercase tracking-widest text-sm font-bold mb-4 opacity-80"
+                    class="uppercase tracking-widest text-sm mb-4 opacity-80"
+                    :style="{ fontWeight: headingClasses.fontWeight }"
                 >
                     {{ label }}
                 </span>
                 <h1
                     v-if="title"
-                    class="text-4xl md:text-6xl font-black tracking-tighter mb-6 leading-tight"
+                    class="mb-6 tracking-tighter"
+                    :style="{
+                        fontFamily: headingClasses.fontFamily,
+                        fontWeight: headingClasses.fontWeight,
+                        lineHeight: headingClasses.lineHeight,
+                        fontSize: 'var(--font-size-h1)',
+                    }"
                 >
                     {{ title }}
                 </h1>
                 <p
                     v-if="subtitle"
-                    class="text-lg md:text-xl mb-10 opacity-90 leading-relaxed"
+                    class="mb-10 opacity-90"
+                    :style="{ fontSize: 'var(--font-size-large)' }"
                 >
                     {{ subtitle }}
                 </p>
@@ -79,15 +100,18 @@ const alignmentClass = computed(
                     <Link
                         v-if="ctaText"
                         :href="ctaLink || '#'"
-                        class="px-8 py-4 bg-white text-zinc-900 font-bold rounded-lg hover:bg-zinc-200 transition shadow-lg"
+                        :class="buttonClasses"
+                        :style="primaryButtonStyle"
+                        class="hover:opacity-90 transition-opacity"
                     >
                         {{ ctaText }}
                     </Link>
                     <Link
                         v-if="ctaSecondaryText"
                         :href="ctaSecondaryLink || '#'"
-                        class="px-8 py-4 border-2 font-bold rounded-lg transition"
-                        :style="{ borderColor: textColor, color: textColor }"
+                        :class="buttonClasses"
+                        :style="secondaryButtonStyle"
+                        class="border-2 bg-transparent hover:opacity-75 transition-opacity"
                     >
                         {{ ctaSecondaryText }}
                     </Link>

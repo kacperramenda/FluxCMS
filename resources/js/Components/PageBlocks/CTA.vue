@@ -4,6 +4,8 @@ category: "Wezwanie do działania"
 -->
 <script setup>
 import { Link } from "@inertiajs/vue3";
+import { computed } from "vue";
+import { useTheme } from "@/composables/useTheme";
 
 const props = defineProps({
     title: String,
@@ -13,17 +15,39 @@ const props = defineProps({
     buttonSecondaryText: String,
     buttonSecondaryLink: String,
 });
+
+const { buttonClasses, headingClasses, getColor } = useTheme();
+
+const primaryButtonStyle = computed(() => ({
+    backgroundColor: getColor("primary"),
+    color: "#ffffff",
+}));
+
+const sectionStyle = computed(() => ({
+    paddingTop: "var(--spacing-section)",
+    paddingBottom: "var(--spacing-section)",
+}));
 </script>
 
 <template>
-    <section class="py-16 md:py-24">
+    <section :style="sectionStyle">
         <div class="text-center max-w-3xl mx-auto px-6">
-            <h2 v-if="title" class="text-3xl md:text-5xl font-bold mb-6">
+            <h2
+                v-if="title"
+                class="mb-6"
+                :style="{
+                    fontFamily: headingClasses.fontFamily,
+                    fontWeight: headingClasses.fontWeight,
+                    lineHeight: headingClasses.lineHeight,
+                    fontSize: 'var(--font-size-h2)',
+                }"
+            >
                 {{ title }}
             </h2>
             <p
                 v-if="description"
-                class="text-lg md:text-xl mb-8 leading-relaxed"
+                class="mb-8 leading-relaxed"
+                :style="{ fontSize: 'var(--font-size-large)' }"
             >
                 {{ description }}
             </p>
@@ -32,14 +56,21 @@ const props = defineProps({
                 <Link
                     v-if="buttonText"
                     :href="buttonLink || '#'"
-                    class="px-8 py-4 bg-white text-zinc-900 font-bold rounded-lg hover:bg-zinc-100 transition-colors shadow-lg"
+                    :class="buttonClasses"
+                    :style="primaryButtonStyle"
+                    class="hover:opacity-90 transition-opacity"
                 >
                     {{ buttonText }}
                 </Link>
                 <Link
                     v-if="buttonSecondaryText"
                     :href="buttonSecondaryLink || '#'"
-                    class="px-8 py-4 border-2 border-white text-white font-bold rounded-lg hover:bg-white hover:text-zinc-900 transition-colors"
+                    :class="buttonClasses"
+                    class="border-2 bg-transparent hover:opacity-75 transition-opacity"
+                    :style="{
+                        borderColor: getColor('primary'),
+                        color: getColor('text'),
+                    }"
                 >
                     {{ buttonSecondaryText }}
                 </Link>
