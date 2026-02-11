@@ -30,15 +30,53 @@ const blockComponents = Object.entries(pageBlockModules).reduce(
     {},
 );
 
-// Debug: log available components and page content
-console.log("Available blockComponents:", Object.keys(blockComponents));
-console.log(
-    "Page content blocks:",
-    pageContent.value.map((b) => ({
-        type: b.type,
-        hasComponent: !!blockComponents[b.type],
-    })),
-);
+// --- Helpery do normalizacji danych bloków ---
+
+// 1. Rozwiąż nazwę i znajdź komponent (obsługuje zarówno type jak i component_name)
+const resolveComponent = (block) => {
+    const name = block.data?.component_name || block.type;
+    if (!name) return null;
+    return blockComponents[name] || blockComponents[name.toLowerCase()];
+};
+
+// 2. Przygotuj dane dla wrappera (kontener, tło, paddingi)
+// Scalamy block.data, ale upewniamy się, że component_name jest ustawiony
+const resolveWrapperData = (block) => {
+    const name = block.data?.component_name || block.type;
+    return {
+        ...block.data,
+        component_name: name, // Zapewnia, że wrapper wie co renderuje (np. dla klas CSS)
+    };
+};
+
+// 3. Przygotuj propsy dla samego komponentu
+// Priorytet ma fields_data (struktura buildera), fallback do całego data (struktura prosta/sklepowa)
+const resolveComponentProps = (block) => {
+    const fieldsData = block.data?.fields_data;
+
+    // Jeśli fields_data jest obiektem z polami, użyj go
+    if (
+        fieldsData &&
+        typeof fieldsData === "object" &&
+        !Array.isArray(fieldsData) &&
+        Object.keys(fieldsData).length > 0
+    ) {
+        console.log("PageTemplate: Using fields_data");
+        return fieldsData;
+    }
+
+    // W przeciwnym razie użyj całego block.data (pomijając metadane)
+    console.log("PageTemplate: Using block.data directly");
+    const {
+        uuid,
+        component_id,
+        display_name,
+        component_name,
+        fields_data: _fd,
+        ...componentProps
+    } = block.data || {};
+    return componentProps;
+};
 
 defineOptions({ layout: MainLayout });
 </script>
@@ -67,37 +105,22 @@ defineOptions({ layout: MainLayout });
         />
     </Head>
 
-    <div class="flux-cms-page max-w-screen overflow-x-hidden flex-1 flex flex-col">
+    <div
+        class="flux-cms-page max-w-screen overflow-x-hidden flex-1 flex flex-col"
+    >
         <template v-for="(block, index) in pageContent" :key="index">
-            <!-- Handle shop page blocks (direct component format) -->
-            <BlockWrapper
-                v-if="block.type && (blockComponents[block.type] || blockComponents[block.type?.toLowerCase()])"
-                :block-data="{ ...block.data, component_name: block.type }"
-            >
-                <component
-                    :is="blockComponents[block.type] || blockComponents[block.type?.toLowerCase()]"
-                    v-bind="block.data || {}"
-                />
-            </BlockWrapper>
-
-            <!-- Handle custom code blocks -->
             <div
-                v-else-if="block.type === 'custom_code'"
+                v-if="block.type === 'custom_code'"
                 v-html="block.data.code"
             ></div>
 
-            <!-- Handle regular page blocks -->
             <BlockWrapper
-                v-else-if="
-                    block.data &&
-                    block.data.component_name &&
-                    blockComponents[block.data.component_name]
-                "
-                :block-data="block.data"
+                v-else-if="resolveComponent(block)"
+                :block-data="resolveWrapperData(block)"
             >
                 <component
-                    :is="blockComponents[block.data.component_name]"
-                    v-bind="block.data.fields_data || {}"
+                    :is="resolveComponent(block)"
+                    v-bind="resolveComponentProps(block)"
                 />
             </BlockWrapper>
 

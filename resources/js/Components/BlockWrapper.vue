@@ -8,10 +8,22 @@ const props = defineProps({
     },
 });
 
+// Helper function to get fields data (handles both old and new format)
+const getFieldsData = (data) => {
+    // Check if fields_data exists AND is not empty (object or array with items)
+    const hasFieldsData =
+        data.fields_data &&
+        typeof data.fields_data === "object" &&
+        (Array.isArray(data.fields_data)
+            ? data.fields_data.length > 0
+            : Object.keys(data.fields_data).length > 0);
+
+    return hasFieldsData ? data.fields_data : data;
+};
+
 const sectionStyle = computed(() => {
     const data = props.blockData || {};
-    // Support both formats: {fields_data: {...}} and direct {...}
-    const fieldsData = data.fields_data || data;
+    const fieldsData = getFieldsData(data);
     const style = {};
 
     // Margins
@@ -51,18 +63,18 @@ const sectionStyle = computed(() => {
 
 const containerClass = computed(() => {
     const data = props.blockData || {};
-    // Support both formats: {fields_data: {...}} and direct {...}
-    const fieldsData = data.fields_data || data;
+    const fieldsData = getFieldsData(data);
     const isContainer =
         fieldsData.is_container === true ||
         fieldsData.is_container === "true" ||
         fieldsData.is_container === 1;
+
     return isContainer ? "container mx-auto px-4 sm:px-6 lg:px-8" : "w-full";
 });
 
 const sectionClass = computed(() => {
     const data = props.blockData || {};
-    const fieldsData = data.fields_data || {};
+    const fieldsData = getFieldsData(data);
     const classes = ["relative"];
 
     if (fieldsData.shadow) {
@@ -77,8 +89,6 @@ const sectionClass = computed(() => {
 
     return classes.join(" ");
 });
-
-console.log(props.blockData);
 </script>
 
 <template>

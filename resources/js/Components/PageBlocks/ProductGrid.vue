@@ -1,77 +1,66 @@
 <template>
-    <section class="py-16 px-4">
-        <div class="container mx-auto">
-            <div class="mb-8" v-if="data.showFilters && !loading">
-                <input
-                    type="text"
-                    v-model="searchQuery"
-                    placeholder="Szukaj produktów..."
-                    class="w-full max-w-md px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
-                />
-            </div>
-
-            <div v-if="loading" class="text-center py-12">
-                <p class="text-gray-500 text-lg">Ładowanie produktów...</p>
-            </div>
-
-            <div
-                v-else-if="error"
-                class="text-center py-12 bg-red-50 rounded-lg p-6"
-            >
-                <p class="text-red-600 text-lg mb-2">
-                    Błąd podczas ładowania produktów
-                </p>
-                <p class="text-red-500 text-sm">{{ error }}</p>
-            </div>
-
-            <div v-else-if="filteredProducts.length > 0" :class="gridClass">
-                <Link
-                    v-for="product in filteredProducts"
-                    :key="product.id"
-                    :href="product.url || `/produkt/${product.slug}`"
-                    class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow block"
-                >
-                    <img
-                        :src="product.image_url || '/images/placeholder.jpg'"
-                        :alt="product.title"
-                        class="w-full h-48 object-contain"
-                    />
-                    <div class="p-4">
-                        <h3 class="text-xl font-bold mb-2">
-                            {{ product.title }}
-                        </h3>
-                        <div
-                            v-if="product.description"
-                            v-html="stripTags(product.description)"
-                            class="text-gray-600 mb-4 line-clamp-2"
-                        ></div>
-                        <div class="flex justify-between items-center">
-                            <span class="text-2xl font-bold text-green-600"
-                                >{{ product.price }} PLN</span
-                            >
-                            <span
-                                class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700"
-                            >
-                                Zobacz więcej
-                            </span>
-                        </div>
-                    </div>
-                </Link>
-            </div>
-
-            <div v-else class="text-center py-12">
-                <p class="text-gray-500 text-lg">
-                    Brak produktów do wyświetlenia
-                </p>
-            </div>
+    <div>
+        <h2 class="mb-8">Lista produktów</h2>
+        <div class="mb-8" v-if="data.showFilters && !loading">
+            <input
+                type="text"
+                v-model="searchQuery"
+                placeholder="Szukaj produktów..."
+                class="w-full max-w-md px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+            />
         </div>
-    </section>
+
+        <div v-if="loading" class="text-center py-12">
+            <p class="text-gray-500 text-lg">Ładowanie produktów...</p>
+        </div>
+
+        <div
+            v-else-if="error"
+            class="text-center py-12 bg-red-50 rounded-lg p-6"
+        >
+            <p class="text-red-600 text-lg mb-2">
+                Błąd podczas ładowania produktów
+            </p>
+            <p class="text-red-500 text-sm">{{ error }}</p>
+        </div>
+
+        <div v-else-if="filteredProducts.length > 0" :class="gridClass">
+            <Link
+                v-for="product in filteredProducts"
+                :key="product.id"
+                :href="product.url || `/produkt/${product.slug}`"
+                class="bg-white rounded-lg group flex flex-col gap-4"
+            >
+                <img
+                    :src="product.image_url"
+                    :alt="product.title"
+                    class="w-full aspect-square object-cover rounded-tr-2xl rounded-bl-2xl shadow-md transition-shadow group-hover:shadow-lg"
+                />
+                <div class="py-2 flex-1 flex flex-col">
+                    <h3 class="text-lg! font-semibold mb-2">
+                        {{ product.title }}
+                    </h3>
+                    <p
+                        class="mt-auto font-bold text-xl"
+                        :style="{ color: colorPrimary }"
+                    >
+                        {{ product.price }} PLN
+                    </p>
+                </div>
+            </Link>
+        </div>
+
+        <div v-else class="text-center py-12">
+            <p class="text-gray-500 text-lg">Brak produktów do wyświetlenia</p>
+        </div>
+    </div>
 </template>
 
 <script setup>
 import { ref, computed, onMounted } from "vue";
 import axios from "axios";
 import { Link } from "@inertiajs/vue3";
+import { useTheme } from "@/composables/useTheme";
 
 const props = defineProps({
     data: {
@@ -87,6 +76,8 @@ const products = ref([]);
 const searchQuery = ref("");
 const loading = ref(true);
 const error = ref(null);
+
+const { getColor } = useTheme();
 
 const stripTags = (html) => {
     const tmp = document.createElement("DIV");
@@ -180,4 +171,6 @@ onMounted(async () => {
         console.error("ProductGrid: Error details:", error.response);
     }
 });
+
+const colorPrimary = computed(() => getColor("primary"));
 </script>

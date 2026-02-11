@@ -23,18 +23,17 @@ const primaryButtonStyle = computed(() => ({
     color: "#ffffff",
 }));
 
-const sectionStyle = computed(() => ({
-    paddingTop: "var(--spacing-section)",
-    paddingBottom: "var(--spacing-section)",
+const secondaryButtonStyle = computed(() => ({
+    backgroundColor: getColor("secondary"),
+    color: "#ffffff",
 }));
 </script>
-
 <template>
-    <section :style="sectionStyle">
+    <section>
         <div class="text-center max-w-3xl mx-auto px-6">
             <h2
                 v-if="title"
-                class="mb-6"
+                class="mb-6 text-white!"
                 :style="{
                     fontFamily: headingClasses.fontFamily,
                     fontWeight: headingClasses.fontWeight,
@@ -66,11 +65,8 @@ const sectionStyle = computed(() => ({
                     v-if="buttonSecondaryText"
                     :href="buttonSecondaryLink || '#'"
                     :class="buttonClasses"
-                    class="border-2 bg-transparent hover:opacity-75 transition-opacity"
-                    :style="{
-                        borderColor: getColor('primary'),
-                        color: getColor('text'),
-                    }"
+                    class="hover:opacity-75 transition-opacity"
+                    :style="secondaryButtonStyle"
                 >
                     {{ buttonSecondaryText }}
                 </Link>

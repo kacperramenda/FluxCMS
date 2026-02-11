@@ -48,11 +48,22 @@ const formatDate = (date) => {
             ></div>
 
             <BlockWrapper
-                v-else-if="block.type === 'component' && (blockComponents[block.data.component_name] || blockComponents[block.data.component_name?.toLowerCase()])"
+                v-else-if="
+                    block.type === 'component' &&
+                    (blockComponents[block.data.component_name] ||
+                        blockComponents[
+                            block.data.component_name?.toLowerCase()
+                        ])
+                "
                 :block-data="block.data"
             >
                 <component
-                    :is="blockComponents[block.data.component_name] || blockComponents[block.data.component_name?.toLowerCase()]"
+                    :is="
+                        blockComponents[block.data.component_name] ||
+                        blockComponents[
+                            block.data.component_name?.toLowerCase()
+                        ]
+                    "
                     v-bind="block.data.fields_data"
                     :component-id="block.data.component_id"
                 />

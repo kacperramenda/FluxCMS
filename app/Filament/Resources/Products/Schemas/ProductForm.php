@@ -10,7 +10,9 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Forms\Components\Repeater;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
+use Illuminate\Support\Str;
 
 class ProductForm
 {
@@ -23,6 +25,8 @@ class ProductForm
                         TextInput::make('title')
                             ->label('Tytuł')
                             ->required()
+                            ->live(onBlur: true)
+                            ->afterStateUpdated(fn($state, Set $set) => $set('slug', Str::slug($state)))
                             ->maxLength(255),
                         TextInput::make('slug')
                             ->label('Slug')

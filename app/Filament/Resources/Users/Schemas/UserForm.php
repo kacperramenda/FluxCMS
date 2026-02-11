@@ -15,7 +15,7 @@ class UserForm
     public static function configure(Schema $schema): Schema
     {
         $roleOptions = Role::options();
-        
+
         // If current user is not super admin, remove super admin from options
         if (Auth::user()?->role !== Role::SUPER_ADMIN) {
             unset($roleOptions[Role::SUPER_ADMIN->value]);
@@ -29,14 +29,14 @@ class UserForm
                             ->label('Imię i nazwisko')
                             ->required()
                             ->maxLength(255),
-                        
+
                         TextInput::make('email')
                             ->label('Adres email')
                             ->email()
                             ->required()
                             ->unique(ignoreRecord: true)
                             ->maxLength(255),
-                        
+
                         Select::make('role')
                             ->label('Rola')
                             ->options($roleOptions)
@@ -44,7 +44,7 @@ class UserForm
                             ->required()
                             ->helperText('Super Admin ma pełny dostęp, Admin wszystko oprócz komponentów, Redaktor tylko wpisy i media.'),
                     ]),
-                
+
                 Section::make('Hasło')
                     ->schema([
                         TextInput::make('password')
@@ -55,17 +55,19 @@ class UserForm
                             ->required(fn(string $context): bool => $context === 'create')
                             ->minLength(8)
                             ->maxLength(255)
-                            ->helperText(fn(string $context): string => 
-                                $context === 'edit' 
-                                    ? 'Pozostaw puste, aby nie zmieniać hasła.' 
+                            ->helperText(
+                                fn(string $context): string =>
+                                $context === 'edit'
+                                    ? 'Pozostaw puste, aby nie zmieniać hasła.'
                                     : 'Minimum 8 znaków.'
                             ),
-                        
+
                         TextInput::make('password_confirmation')
                             ->label('Potwierdź hasło')
                             ->password()
                             ->dehydrated(false)
-                            ->required(fn(string $context, $get): bool => 
+                            ->required(
+                                fn(string $context, $get): bool =>
                                 $context === 'create' || filled($get('password'))
                             )
                             ->same('password')

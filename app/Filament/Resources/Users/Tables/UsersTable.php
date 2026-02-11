@@ -20,31 +20,31 @@ class UsersTable
                     ->label('Imię i nazwisko')
                     ->searchable()
                     ->sortable(),
-                
+
                 TextColumn::make('email')
                     ->label('Email')
                     ->searchable()
                     ->copyable()
                     ->sortable(),
-                
+
                 TextColumn::make('role')
                     ->label('Rola')
                     ->badge()
                     ->formatStateUsing(fn($state) => $state->label())
-                    ->color(fn($state) => match($state) {
+                    ->color(fn($state) => match ($state) {
                         Role::SUPER_ADMIN => 'danger',
                         Role::ADMIN => 'warning',
                         Role::WRITER => 'success',
                     })
                     ->sortable()
                     ->searchable(),
-                
+
                 TextColumn::make('created_at')
                     ->label('Data utworzenia')
                     ->dateTime('d.m.Y H:i')
                     ->sortable()
                     ->toggleable(),
-                
+
                 TextColumn::make('updated_at')
                     ->label('Data aktualizacji')
                     ->dateTime('d.m.Y H:i')

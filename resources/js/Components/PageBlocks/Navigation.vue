@@ -5,15 +5,18 @@ category: "Nawigacja"
 <script setup>
 import { computed } from "vue";
 import { Link, usePage } from "@inertiajs/vue3";
-import { useCart } from "@/composables/useCart";
+import { useTheme } from "@/composables/useTheme";
+import CartIcon from "@/Components/CartIcon.vue";
 
 const props = defineProps({
     handle: String, // name: Uchwyt menu
     logo: String, // type: image | name: Logo
+    contactText: String, // name: Tekst przycisku kontaktowego
+    contactLink: String, // name: Link przycisku kontaktowego
+    showCart: Boolean, // type: checkbox | name: Pokaż koszyk | helperText: Wyświetl ikonę koszyka w menu
 });
 
 const page = usePage();
-const { totalItems } = useCart();
 
 const rawMenuItems = computed(() => {
     return page.props.menus?.[props.handle] || [];
@@ -73,6 +76,13 @@ const logoUrl = computed(() => {
     // Backend should always provide full URLs
     return props.logo;
 });
+
+const { buttonClasses, getColor } = useTheme();
+
+const primaryButtonStyle = computed(() => ({
+    backgroundColor: getColor("primary"),
+    color: "#ffffff",
+}));
 </script>
 
 <template>
@@ -90,32 +100,7 @@ const logoUrl = computed(() => {
                         class="relative flex items-center gap-2 py-2 transition-colors hover:text-gray-600 dark:hover:text-gray-300"
                     >
                         <!-- Ikona koszyka -->
-                        <svg
-                            v-if="item.icon === 'cart'"
-                            class="w-5 h-5"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                        >
-                            <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                stroke-width="2"
-                                d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"
-                            />
-                        </svg>
-
-                        <!-- Cart badge -->
-                        <span
-                            v-if="item.icon === 'cart' && totalItems > 0"
-                            class="absolute -top-1 -right-2 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold pointer-events-none"
-                        >
-                            {{ totalItems }}
-                        </span>
-
-                        <span v-if="item.icon !== 'cart'">{{
-                            item.label
-                        }}</span>
+                        <span>{{ item.label }}</span>
 
                         <!-- Chevron down icon if has children -->
                         <svg
@@ -148,29 +133,26 @@ const logoUrl = computed(() => {
                                 :href="child.url"
                                 class="block px-4 py-3 hover:bg-gray-50 transition-colors text-sm"
                             >
-                                <span class="flex items-center gap-2">
-                                    <!-- Child icon if present -->
-                                    <svg
-                                        v-if="child.icon === 'cart'"
-                                        class="w-4 h-4"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        viewBox="0 0 24 24"
-                                    >
-                                        <path
-                                            stroke-linecap="round"
-                                            stroke-linejoin="round"
-                                            stroke-width="2"
-                                            d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"
-                                        />
-                                    </svg>
-                                    <span>{{ child.label }}</span>
-                                </span>
+                                <span>{{ child.label }}</span>
                             </Link>
                         </li>
                     </ul>
                 </li>
+
+                <!-- Cart Icon -->
+                <li v-if="showCart">
+                    <CartIcon />
+                </li>
             </ul>
+            <Link
+                v-if="contactText"
+                :href="contactLink || '#'"
+                :class="buttonClasses"
+                :style="primaryButtonStyle"
+                class="hover:opacity-90 transition-opacity px-4! py-2! flex items-center font-normal ml-6"
+            >
+                {{ contactText }}
+            </Link>
         </nav>
     </div>
 </template>

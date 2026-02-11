@@ -17,7 +17,7 @@ if (!function_exists('clearCmsCache')) {
             Cache::forget('global_settings');
             Cache::forget('theme_settings');
             Cache::forget('sitemap_xml');
-            
+
             // Clear all content caches
             $allKeys = [
                 'cms_page_home',
@@ -26,24 +26,24 @@ if (!function_exists('clearCmsCache')) {
                 'cms_posts_api_9',
                 'cms_products_api_all',
             ];
-            
+
             foreach ($allKeys as $key) {
                 Cache::forget($key);
             }
-            
+
             // Also flush by type
             clearCmsCache('pages');
             clearCmsCache('posts');
             clearCmsCache('products');
             clearCmsCache('categories');
             clearCmsCache('shop_pages');
-            
+
             return;
         }
 
         // Define specific cache keys to clear for each type
         $keysToDelete = [];
-        
+
         switch ($type) {
             case 'pages':
                 $keysToDelete = ['cms_page_home'];
@@ -71,7 +71,7 @@ if (!function_exists('clearCmsCache')) {
                 clearCmsCache();
                 return;
         }
-        
+
         foreach ($keysToDelete as $key) {
             Cache::forget($key);
         }
