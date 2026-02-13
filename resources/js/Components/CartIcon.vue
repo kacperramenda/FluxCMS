@@ -53,7 +53,7 @@ onUnmounted(() => {
         @mouseleave="handleMouseLeave"
     >
         <div
-            class="relative flex items-center gap-2 p-2 rounded-lg transition-colors cursor-pointer"
+            class="relative flex items-center gap-2 p-2 transition-colors cursor-pointer"
             :style="{ color: isOpen ? cartColor : 'inherit' }"
             aria-label="Koszyk"
         >
@@ -91,7 +91,7 @@ onUnmounted(() => {
         >
             <div
                 v-if="isOpen"
-                class="absolute right-0 top-full mt-2 w-80 bg-white rounded-lg shadow-xl border border-gray-200 z-50"
+                class="absolute right-0 top-full mt-2 w-80 bg-white shadow-xl border border-gray-200 z-50"
             >
                 <!-- Header -->
                 <div class="px-4 py-3 border-b border-gray-200">
@@ -140,7 +140,7 @@ onUnmounted(() => {
                                     v-if="item.image"
                                     :src="item.image"
                                     :alt="item.title"
-                                    class="w-16 h-16 object-cover rounded"
+                                    class="w-16 h-16 object-cover"
                                 />
                                 <div class="flex-1 min-w-0">
                                     <h4 class="text-sm! font-medium truncate">
@@ -197,7 +197,7 @@ onUnmounted(() => {
                     <Link
                         href="/koszyk"
                         @click="closeDropdown"
-                        class="block w-full text-center px-4 py-2 rounded-lg text-white font-medium transition-colors"
+                        class="block w-full text-center px-4 py-2 text-white font-medium transition-colors"
                         :style="{ backgroundColor: cartColor }"
                     >
                         Przejdź do koszyka
