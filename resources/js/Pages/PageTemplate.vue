@@ -16,7 +16,7 @@ const props = defineProps({
 const pageContent = computed(() => props.content || props.page?.content || []);
 
 const pageBlockModules = import.meta.glob(
-    ["../Components/PageBlocks/*.vue", "../Components/PageBlocks2/*.vue"],
+    ["../Components/PageBlocks/**/*.vue"],
     { eager: true },
 );
 

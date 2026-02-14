@@ -15,6 +15,7 @@ class Component extends Model
         'name',
         'component_name',
         'category',
+        'folder',
         'image',
         'fields_definition',
     ];

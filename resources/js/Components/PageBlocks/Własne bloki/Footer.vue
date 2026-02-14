@@ -48,7 +48,7 @@ const currentYear = new Date().getFullYear();
 <template>
     <footer>
         <div
-            class="py-10 flex items-center justify-between gap-10 border-b"
+            class="py-10 flex items-center justify-between gap-10 border-b max-md:flex-col"
             :style="{ borderColor: secondaryColor }"
         >
             <img
@@ -58,7 +58,7 @@ const currentYear = new Date().getFullYear();
                 class="h-12 mb-4 object-contain"
             />
             <div v-if="menu1Items.length > 0">
-                <ul class="flex gap-8 items-center">
+                <ul class="flex gap-8 items-center flex-wrap max-md:flex-col">
                     <li v-for="(item, index) in menu1Items" :key="index">
                         <Link
                             :href="item.url"
@@ -72,7 +72,7 @@ const currentYear = new Date().getFullYear();
                         :href="ctaLink || '#'"
                         :class="buttonClasses"
                         :style="secondaryButtonStyle"
-                        class="hover:opacity-90 transition-opacity"
+                        class="hover:opacity-90 transition-opacity ml-auto"
                     >
                         {{ ctaText }}
                     </Link>
@@ -82,7 +82,7 @@ const currentYear = new Date().getFullYear();
 
         <!-- Copyright -->
         <div
-            class="flex items-center justify-between py-8 text-center text-sm"
+            class="flex items-center justify-between py-8 text-center text-sm max-md:flex-col-reverse max-md:gap-9"
             :style="{
                 color: secondaryColor,
             }"
@@ -94,7 +94,9 @@ const currentYear = new Date().getFullYear();
                 }}
             </p>
             <div v-if="menu2Items.length > 0">
-                <ul class="flex gap-2 items-center">
+                <ul
+                    class="flex gap-2 items-center max-md:justify-between w-full"
+                >
                     <li v-for="(item, index) in menu2Items" :key="index">
                         <Link
                             :href="item.url"

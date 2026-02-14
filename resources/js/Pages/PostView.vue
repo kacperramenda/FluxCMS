@@ -9,7 +9,7 @@ const props = defineProps({
 
 // Automatyczne mapowanie Twoich komponentów (tak jak w PageTemplate)
 const pageBlockModules = import.meta.glob(
-    ["../Components/PageBlocks/*.vue", "../Components/PageBlocks2/*.vue"],
+    ["../Components/PageBlocks/**/*.vue"],
     { eager: true },
 );
 

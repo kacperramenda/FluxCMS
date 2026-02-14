@@ -14,79 +14,105 @@ class SyncCmsComponents extends Command
 
     public function handle()
     {
-        $vuePaths = [
-            resource_path('js/Components/PageBlocks'),
-            resource_path('js/Components/PageBlocks2'),
-        ];
+        $basePath = resource_path('js/Components/PageBlocks');
 
-        $files = [];
-        foreach ($vuePaths as $vuePath) {
-            if (!File::exists($vuePath)) {
-                $this->warn("Folder $vuePath nie istnieje, pomijam.");
-                continue;
-            }
-            $files = array_merge($files, File::files($vuePath));
-        }
-
-        if (empty($files)) {
-            $this->error('Nie znaleziono żadnych plików komponentów!');
+        if (!File::exists($basePath)) {
+            $this->error("Folder $basePath nie istnieje!");
             return;
         }
 
-        foreach ($files as $file) {
-            if ($file->getExtension() !== 'vue') continue;
+        // Ensure default subdirectories exist
+        $defaultDirs = [
+            $basePath . '/Własne bloki',
+            $basePath . '/Startowe bloki',
+        ];
+        foreach ($defaultDirs as $dir) {
+            if (!File::exists($dir)) {
+                File::makeDirectory($dir, 0755, true);
+                $this->info("Utworzono folder: $dir");
+            }
+        }
 
-            $content = File::get($file);
-            $filename = $file->getFilenameWithoutExtension();
+        // Scan all subdirectories within PageBlocks
+        $directories = File::directories($basePath);
 
-            // 1. Metadane (Nagłówek pliku)
-            $metadata = $this->parseMetadata($content);
-            $displayName = $metadata['name'] ?? Str::headline($filename);
-            $category = $metadata['category'] ?? 'content';
+        // Also scan root-level .vue files (backwards compat)
+        $rootFiles = collect(File::files($basePath))
+            ->filter(fn($f) => $f->getExtension() === 'vue');
 
-            // 2. Propsy z Magicznymi Komentarzami
-            $props = $this->parseVueProps($content);
+        if ($rootFiles->isNotEmpty()) {
+            $this->info("Skanowanie plików z katalogu głównego PageBlocks...");
+            foreach ($rootFiles as $file) {
+                $this->syncComponent($file, 'Własne bloki');
+            }
+        }
 
-            $generatedFields = [];
-            foreach ($props as $prop) {
-                $name = $prop['name'];
-                $vueType = $prop['vueType'];
-                $forcedType = $prop['forcedType']; // Typ z komentarza (np. 'rich_text')
-                $customLabel = $prop['customLabel']; // Polska nazwa z komentarza
+        foreach ($directories as $directory) {
+            $folderName = basename($directory);
+            $files = collect(File::files($directory))
+                ->filter(fn($f) => $f->getExtension() === 'vue');
 
-                // Logika wyboru typu pola:
-                // 1. Jeśli jest komentarz // type: rich_text -> Użyj go
-                // 2. Jeśli nie ma -> Zgaduj po nazwie (inferFieldType)
-                $finalType = $forcedType
-                    ? strtolower($forcedType)
-                    : $this->inferFieldType($name, $vueType);
-
-                // Użyj polskiej nazwy z komentarza lub wygeneruj z klucza
-                $finalLabel = $customLabel
-                    ? $customLabel
-                    : Str::title(Str::snake($name, ' '));
-
-                $generatedFields[] = [
-                    'name' => $name,
-                    'label' => $finalLabel,
-                    'type' => $finalType,
-                ];
+            if ($files->isEmpty()) {
+                $this->warn("Folder '$folderName' nie zawiera plików .vue, pomijam.");
+                continue;
             }
 
-            // 3. Zapis do bazy
-            Component::updateOrCreate(
-                ['component_name' => $filename],
-                [
-                    'name' => $displayName,
-                    'category' => $category,
-                    'fields_definition' => $generatedFields,
-                ]
-            );
-
-            $this->info("Zsynchronizowano: $displayName ($filename)");
+            $this->info("Skanowanie folderu: $folderName ({$files->count()} plików)");
+            foreach ($files as $file) {
+                $this->syncComponent($file, $folderName);
+            }
         }
 
         $this->info("Gotowe!");
+    }
+
+    private function syncComponent(\SplFileInfo $file, string $folder): void
+    {
+        $content = File::get($file);
+        $filename = $file->getFilenameWithoutExtension();
+
+        // 1. Metadane (Nagłówek pliku)
+        $metadata = $this->parseMetadata($content);
+        $displayName = $metadata['name'] ?? Str::headline($filename);
+        $category = $metadata['category'] ?? 'content';
+
+        // 2. Propsy z Magicznymi Komentarzami
+        $props = $this->parseVueProps($content);
+
+        $generatedFields = [];
+        foreach ($props as $prop) {
+            $name = $prop['name'];
+            $vueType = $prop['vueType'];
+            $forcedType = $prop['forcedType'];
+            $customLabel = $prop['customLabel'];
+
+            $finalType = $forcedType
+                ? strtolower($forcedType)
+                : $this->inferFieldType($name, $vueType);
+
+            $finalLabel = $customLabel
+                ? $customLabel
+                : Str::title(Str::snake($name, ' '));
+
+            $generatedFields[] = [
+                'name' => $name,
+                'label' => $finalLabel,
+                'type' => $finalType,
+            ];
+        }
+
+        // 3. Zapis do bazy
+        Component::updateOrCreate(
+            ['component_name' => $filename],
+            [
+                'name' => $displayName,
+                'category' => $category,
+                'folder' => $folder,
+                'fields_definition' => $generatedFields,
+            ]
+        );
+
+        $this->info("  Zsynchronizowano: $displayName ($filename) -> [$folder]");
     }
 
     private function parseMetadata(string $content): array

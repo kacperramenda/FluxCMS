@@ -22,6 +22,7 @@ const emit = defineEmits([
 
 const searchQuery = ref("");
 const activeTab = ref("blocks");
+const expandedFolders = ref({});
 
 const filteredComponents = computed(() => {
     if (!searchQuery.value) {
@@ -32,17 +33,37 @@ const filteredComponents = computed(() => {
     );
 });
 
-const groupedComponents = computed(() => {
-    const groups = {};
+// Group by folder first, then by category within each folder
+const groupedByFolder = computed(() => {
+    const folders = {};
     filteredComponents.value.forEach((component) => {
-        const category = component.category || "Other";
-        if (!groups[category]) {
-            groups[category] = [];
+        const folder = component.folder || "Własne bloki";
+        if (!folders[folder]) {
+            folders[folder] = {};
         }
-        groups[category].push(component);
+        const category = component.category || "Other";
+        if (!folders[folder][category]) {
+            folders[folder][category] = [];
+        }
+        folders[folder][category].push(component);
     });
-    return groups;
+    return folders;
 });
+
+const toggleFolder = (folder) => {
+    expandedFolders.value[folder] = !expandedFolders.value[folder];
+};
+
+const isFolderExpanded = (folder) => {
+    // Default: expanded if searching, or first folder expanded
+    if (searchQuery.value) return true;
+    if (expandedFolders.value[folder] !== undefined) {
+        return expandedFolders.value[folder];
+    }
+    // Default first folder to expanded
+    const folders = Object.keys(groupedByFolder.value);
+    return folders.indexOf(folder) === 0;
+};
 
 const handleAddComponent = (component) => {
     emit("add-component", component);
@@ -433,7 +454,8 @@ const colors = computed(() => ({
                                     :title="
                                         isTemplateBlock(block)
                                             ? 'Blok z szablonu'
-                                            : isBlockLocked && isBlockLocked(index)
+                                            : isBlockLocked &&
+                                                isBlockLocked(index)
                                               ? 'Sekcja zablokowana'
                                               : 'Przenieś w górę'
                                     "
@@ -465,7 +487,8 @@ const colors = computed(() => ({
                                     :title="
                                         isTemplateBlock(block)
                                             ? 'Blok z szablonu'
-                                            : isBlockLocked && isBlockLocked(index)
+                                            : isBlockLocked &&
+                                                isBlockLocked(index)
                                               ? 'Sekcja zablokowana'
                                               : 'Przenieś w dół'
                                     "
@@ -496,7 +519,8 @@ const colors = computed(() => ({
                                     :title="
                                         isTemplateBlock(block)
                                             ? 'Blok z szablonu'
-                                            : isBlockLocked && isBlockLocked(index)
+                                            : isBlockLocked &&
+                                                isBlockLocked(index)
                                               ? 'Sekcja zablokowana'
                                               : 'Usuń'
                                     "
@@ -544,82 +568,180 @@ const colors = computed(() => ({
 
             <div class="flex-1 overflow-y-auto p-4">
                 <div
-                    v-for="(components, category) in groupedComponents"
-                    :key="category"
-                    class="mb-6 last:mb-0"
+                    v-for="(categories, folder) in groupedByFolder"
+                    :key="folder"
+                    class="mb-4 last:mb-0"
                 >
-                    <h4
-                        class="text-xs font-semibold uppercase tracking-wider mb-2"
-                        :style="{ color: colors.textMuted }"
-                    >
-                        {{ category }}
-                    </h4>
-
-                    <div class="space-y-2">
-                        <button
-                            v-for="component in components"
-                            :key="component.id"
-                            @click="handleAddComponent(component)"
-                            class="w-full text-left p-3 border rounded-lg transition-all group"
-                            :style="{
-                                backgroundColor: colors.bg,
-                                borderColor: colors.border,
-                            }"
-                            @mouseenter="
-                                (e) => {
-                                    e.currentTarget.style.borderColor =
-                                        colors.primary;
+                    <!-- Folder Header -->
+                    <button
+                        @click="toggleFolder(folder)"
+                        class="w-full flex items-center gap-2 px-3 py-2.5 rounded-lg mb-2 transition-colors"
+                        :style="{
+                            backgroundColor: isFolderExpanded(folder)
+                                ? colors.primaryBg
+                                : colors.hoverBg,
+                            color: isFolderExpanded(folder)
+                                ? colors.primary
+                                : colors.text,
+                        }"
+                        @mouseenter="
+                            (e) => {
+                                if (!isFolderExpanded(folder))
                                     e.currentTarget.style.backgroundColor =
                                         colors.hoverBg;
-                                }
-                            "
-                            @mouseleave="
-                                (e) => {
-                                    e.currentTarget.style.borderColor =
-                                        colors.border;
+                            }
+                        "
+                        @mouseleave="
+                            (e) => {
+                                if (!isFolderExpanded(folder))
                                     e.currentTarget.style.backgroundColor =
-                                        colors.bg;
-                                }
-                            "
+                                        colors.hoverBg;
+                            }
+                        "
+                    >
+                        <svg
+                            class="w-4 h-4 transition-transform flex-shrink-0"
+                            :style="{
+                                transform: isFolderExpanded(folder)
+                                    ? 'rotate(90deg)'
+                                    : 'rotate(0deg)',
+                            }"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
                         >
-                            <div class="flex items-center gap-3">
-                                <div
-                                    class="flex-shrink-0 w-10 h-10 rounded-lg flex items-center justify-center transition-colors"
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="2"
+                                d="M9 5l7 7-7 7"
+                            />
+                        </svg>
+                        <svg
+                            class="w-5 h-5 flex-shrink-0"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                        >
+                            <path
+                                v-if="isFolderExpanded(folder)"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="2"
+                                d="M5 19a2 2 0 01-2-2V7a2 2 0 012-2h4l2 2h4a2 2 0 012 2v1M5 19h14a2 2 0 002-2v-5a2 2 0 00-2-2H9a2 2 0 00-2 2v5a2 2 0 01-2 2z"
+                            />
+                            <path
+                                v-else
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="2"
+                                d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"
+                            />
+                        </svg>
+                        <span class="text-sm font-semibold truncate">{{
+                            folder
+                        }}</span>
+                        <span
+                            class="ml-auto text-xs px-1.5 py-0.5 rounded-full"
+                            :style="{
+                                backgroundColor: isFolderExpanded(folder)
+                                    ? colors.primary + '20'
+                                    : colors.border,
+                                color: isFolderExpanded(folder)
+                                    ? colors.primary
+                                    : colors.textMuted,
+                            }"
+                        >
+                            {{ Object.values(categories).flat().length }}
+                        </span>
+                    </button>
+
+                    <!-- Folder Contents -->
+                    <div v-show="isFolderExpanded(folder)" class="pl-2">
+                        <div
+                            v-for="(components, category) in categories"
+                            :key="category"
+                            class="mb-4 last:mb-0"
+                        >
+                            <h4
+                                class="text-xs font-semibold uppercase tracking-wider mb-2 pl-2"
+                                :style="{ color: colors.textMuted }"
+                            >
+                                {{ category }}
+                            </h4>
+
+                            <div class="space-y-2">
+                                <button
+                                    v-for="component in components"
+                                    :key="component.id"
+                                    @click="handleAddComponent(component)"
+                                    class="w-full text-left p-3 border rounded-lg transition-all group"
                                     :style="{
-                                        backgroundColor: colors.primaryBg,
+                                        backgroundColor: colors.bg,
+                                        borderColor: colors.border,
                                     }"
+                                    @mouseenter="
+                                        (e) => {
+                                            e.currentTarget.style.borderColor =
+                                                colors.primary;
+                                            e.currentTarget.style.backgroundColor =
+                                                colors.hoverBg;
+                                        }
+                                    "
+                                    @mouseleave="
+                                        (e) => {
+                                            e.currentTarget.style.borderColor =
+                                                colors.border;
+                                            e.currentTarget.style.backgroundColor =
+                                                colors.bg;
+                                        }
+                                    "
                                 >
-                                    <svg
-                                        class="w-6 h-6"
-                                        :style="{ color: colors.primary }"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        viewBox="0 0 24 24"
-                                    >
-                                        <path
-                                            stroke-linecap="round"
-                                            stroke-linejoin="round"
-                                            stroke-width="2"
-                                            d="M12 6v6m0 0v6m0-6h6m-6 0H6"
-                                        />
-                                    </svg>
-                                </div>
-                                <div class="flex-1 min-w-0">
-                                    <p
-                                        class="text-sm font-medium"
-                                        :style="{ color: colors.text }"
-                                    >
-                                        {{ component.name }}
-                                    </p>
-                                    <p
-                                        class="text-xs truncate"
-                                        :style="{ color: colors.textMuted }"
-                                    >
-                                        {{ component.component_name }}
-                                    </p>
-                                </div>
+                                    <div class="flex items-center gap-3">
+                                        <div
+                                            class="flex-shrink-0 w-10 h-10 rounded-lg flex items-center justify-center transition-colors"
+                                            :style="{
+                                                backgroundColor:
+                                                    colors.primaryBg,
+                                            }"
+                                        >
+                                            <svg
+                                                class="w-6 h-6"
+                                                :style="{
+                                                    color: colors.primary,
+                                                }"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                viewBox="0 0 24 24"
+                                            >
+                                                <path
+                                                    stroke-linecap="round"
+                                                    stroke-linejoin="round"
+                                                    stroke-width="2"
+                                                    d="M12 6v6m0 0v6m0-6h6m-6 0H6"
+                                                />
+                                            </svg>
+                                        </div>
+                                        <div class="flex-1 min-w-0">
+                                            <p
+                                                class="text-sm font-medium"
+                                                :style="{ color: colors.text }"
+                                            >
+                                                {{ component.name }}
+                                            </p>
+                                            <p
+                                                class="text-xs truncate"
+                                                :style="{
+                                                    color: colors.textMuted,
+                                                }"
+                                            >
+                                                {{ component.component_name }}
+                                            </p>
+                                        </div>
+                                    </div>
+                                </button>
                             </div>
-                        </button>
+                        </div>
                     </div>
                 </div>
             </div>
