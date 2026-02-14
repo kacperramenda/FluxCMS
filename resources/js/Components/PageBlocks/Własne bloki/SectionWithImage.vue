@@ -40,7 +40,7 @@ const primaryButtonStyle = computed(() => ({
         class="container mx-auto flex gap-16 max-md:flex-col px-6"
         :style="sectionStyle"
     >
-        <div class="flex flex-col gap-8 w-1/2">
+        <div class="flex flex-col gap-8 md:w-1/2">
             <div class="flex flex-col">
                 <p
                     :style="{
@@ -80,11 +80,11 @@ const primaryButtonStyle = computed(() => ({
             </Link>
         </div>
 
-        <div class="w-1/2">
+        <div class="md:w-1/2">
             <img
                 :src="imageUrl"
                 alt=""
-                class="w-full h-auto max-w-[400px] ml-auto"
+                class="w-full h-auto md:max-w-[400px] ml-auto"
             />
         </div>
     </section>

@@ -41,7 +41,7 @@ const secondaryButtonStyle = computed(() => ({
 </script>
 
 <template>
-    <section class="relative min-h-screen flex items-center">
+    <section class="relative min-h-screen flex items-center max-md:my-12">
         <div class="flex gap-10 max-lg:flex-col">
             <div
                 class="flex flex-col gap-10 w-1/2 max-lg:w-full justify-center"
