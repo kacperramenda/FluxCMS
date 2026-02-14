@@ -71,7 +71,8 @@ const colsTablet = clamp(Number(props.kolumnyTablet ?? 3));
 const colsMobile = clamp(Number(props.kolumnyMobile ?? 1));
 
 const gridClass = computed(
-    () => `grid gap-6 grid-cols-${colsMobile} md:grid-cols-${colsTablet} lg:grid-cols-${colsDesktop}`,
+    () =>
+        `grid gap-6 grid-cols-${colsMobile} md:grid-cols-${colsTablet} lg:grid-cols-${colsDesktop}`,
 );
 
 const sectionStyle = computed(() => ({
@@ -98,12 +99,15 @@ onMounted(async () => {
     try {
         const [prodRes, catRes] = await Promise.all([
             axios.get("/api/products"),
-            props.pokazKategorie ? axios.get("/api/categories").catch(() => ({ data: [] })) : Promise.resolve({ data: [] }),
+            props.pokazKategorie
+                ? axios.get("/api/categories").catch(() => ({ data: [] }))
+                : Promise.resolve({ data: [] }),
         ]);
         products.value = prodRes.data;
         categories.value = catRes.data;
     } catch (err) {
-        error.value = err.response?.data?.message || err.message || "Nieznany błąd";
+        error.value =
+            err.response?.data?.message || err.message || "Nieznany błąd";
     } finally {
         loading.value = false;
     }
@@ -117,7 +121,11 @@ onMounted(async () => {
             <p
                 v-if="podtytul"
                 class="uppercase tracking-wide mb-3"
-                :style="{ fontSize: 'var(--font-size-small)', fontWeight: 500, color: getColor('text-secondary') }"
+                :style="{
+                    fontSize: 'var(--font-size-small)',
+                    fontWeight: 500,
+                    color: getColor('text-secondary'),
+                }"
             >
                 {{ podtytul }}
             </p>
@@ -162,7 +170,11 @@ onMounted(async () => {
                 }"
             >
                 <option value="">Wszystkie kategorie</option>
-                <option v-for="cat in categories" :key="cat.id" :value="cat.slug || cat.id">
+                <option
+                    v-for="cat in categories"
+                    :key="cat.id"
+                    :value="cat.slug || cat.id"
+                >
                     {{ cat.name }}
                 </option>
             </select>
@@ -172,15 +184,34 @@ onMounted(async () => {
         <div v-if="loading" class="text-center py-16">
             <div
                 class="inline-block w-10 h-10 border-4 border-t-transparent rounded-full animate-spin mb-4"
-                :style="{ borderColor: getColor('primary'), borderTopColor: 'transparent' }"
+                :style="{
+                    borderColor: getColor('primary'),
+                    borderTopColor: 'transparent',
+                }"
             ></div>
-            <p :style="{ color: getColor('text-secondary') }">Ładowanie produktów...</p>
+            <p :style="{ color: getColor('text-secondary') }">
+                Ładowanie produktów...
+            </p>
         </div>
 
         <!-- Error -->
-        <div v-else-if="error" class="text-center py-12 rounded-lg p-6" :style="{ backgroundColor: getColor('error') + '10' }">
-            <p class="text-lg mb-2" :style="{ color: getColor('error') || '#dc2626' }">Błąd podczas ładowania produktów</p>
-            <p class="text-sm" :style="{ color: getColor('error') || '#dc2626' }">{{ error }}</p>
+        <div
+            v-else-if="error"
+            class="text-center py-12 rounded-lg p-6"
+            :style="{ backgroundColor: getColor('error') + '10' }"
+        >
+            <p
+                class="text-lg! mb-2"
+                :style="{ color: getColor('error') || '#dc2626' }"
+            >
+                Błąd podczas ładowania produktów
+            </p>
+            <p
+                class="text-sm"
+                :style="{ color: getColor('error') || '#dc2626' }"
+            >
+                {{ error }}
+            </p>
         </div>
 
         <!-- Products Grid -->
@@ -191,7 +222,10 @@ onMounted(async () => {
                 :href="product.url || `/produkt/${product.slug}`"
                 class="group flex flex-col gap-4"
             >
-                <div class="aspect-square overflow-hidden shadow-md transition-shadow group-hover:shadow-lg" :style="{ borderRadius: getBorderRadius('lg') }">
+                <div
+                    class="aspect-square overflow-hidden shadow-md transition-shadow group-hover:shadow-lg"
+                    :style="{ borderRadius: getBorderRadius('lg') }"
+                >
                     <img
                         :src="product.image_url"
                         :alt="product.title"
@@ -200,12 +234,15 @@ onMounted(async () => {
                 </div>
                 <div class="py-2 flex-1 flex flex-col">
                     <h3
-                        class="text-lg font-semibold mb-2 transition-colors"
+                        class="text-lg! font-semibold mb-2 transition-colors"
                         :style="{ color: getColor('text') }"
                     >
                         {{ product.title }}
                     </h3>
-                    <p class="mt-auto font-bold text-xl" :style="{ color: primaryColor }">
+                    <p
+                        class="mt-auto font-bold text-xl"
+                        :style="{ color: primaryColor }"
+                    >
                         {{ product.price }} PLN
                     </p>
                 </div>
@@ -214,30 +251,57 @@ onMounted(async () => {
 
         <!-- Empty -->
         <div v-else class="text-center py-16">
-            <svg class="w-16 h-16 mx-auto mb-4" :style="{ color: getColor('text-secondary') + '66' }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+            <svg
+                class="w-16 h-16 mx-auto mb-4"
+                :style="{ color: getColor('text-secondary') + '66' }"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+            >
+                <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="1.5"
+                    d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"
+                />
             </svg>
-            <p :style="{ color: getColor('text-secondary') }">Brak produktów do wyświetlenia.</p>
+            <p :style="{ color: getColor('text-secondary') }">
+                Brak produktów do wyświetlenia.
+            </p>
         </div>
 
         <!-- Pagination -->
-        <div v-if="paginacja && totalPages > 1" class="mt-10 flex justify-center items-center gap-2">
+        <div
+            v-if="paginacja && totalPages > 1"
+            class="mt-10 flex justify-center items-center gap-2"
+        >
             <button
                 @click="currentPage--"
                 :disabled="currentPage <= 1"
                 class="px-4 py-2 text-sm font-medium transition-opacity disabled:opacity-40"
-                :style="{ backgroundColor: primaryColor, color: '#fff', borderRadius: getBorderRadius('md') }"
+                :style="{
+                    backgroundColor: primaryColor,
+                    color: '#fff',
+                    borderRadius: getBorderRadius('md'),
+                }"
             >
                 ← Poprzednia
             </button>
-            <span class="px-4 py-2 text-sm" :style="{ color: getColor('text-secondary') }">
+            <span
+                class="px-4 py-2 text-sm"
+                :style="{ color: getColor('text-secondary') }"
+            >
                 {{ currentPage }} z {{ totalPages }}
             </span>
             <button
                 @click="currentPage++"
                 :disabled="currentPage >= totalPages"
                 class="px-4 py-2 text-sm font-medium transition-opacity disabled:opacity-40"
-                :style="{ backgroundColor: primaryColor, color: '#fff', borderRadius: getBorderRadius('md') }"
+                :style="{
+                    backgroundColor: primaryColor,
+                    color: '#fff',
+                    borderRadius: getBorderRadius('md'),
+                }"
             >
                 Następna →
             </button>

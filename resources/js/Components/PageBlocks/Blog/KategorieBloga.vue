@@ -12,7 +12,7 @@ const props = defineProps({
     tytul: String, // name: Tytuł sekcji
     podtytul: String, // name: Podtytuł
     pokazIloscPostow: Boolean, // name: Pokaż ilość postów
-    uklad: String, // name: Układ (siatka/lista)
+    uklad: String, // name: Układ (siatka, lista)
 });
 
 const { headingClasses, getColor, getSpacing, getBorderRadius } = useTheme();
@@ -31,7 +31,12 @@ onMounted(async () => {
     const isVB = window.location.pathname.includes("/admin/visual-builder");
     if (isVB) {
         categories.value = [
-            { id: 1, name: "Technologia", slug: "technologia", posts_count: 12 },
+            {
+                id: 1,
+                name: "Technologia",
+                slug: "technologia",
+                posts_count: 12,
+            },
             { id: 2, name: "Lifestyle", slug: "lifestyle", posts_count: 8 },
             { id: 3, name: "Podróże", slug: "podroze", posts_count: 15 },
             { id: 4, name: "Biznes", slug: "biznes", posts_count: 6 },
@@ -66,7 +71,11 @@ onMounted(async () => {
             <p
                 v-if="podtytul"
                 class="uppercase tracking-wide mb-3"
-                :style="{ fontSize: 'var(--font-size-small)', fontWeight: 500, color: getColor('text-secondary') }"
+                :style="{
+                    fontSize: 'var(--font-size-small)',
+                    fontWeight: 500,
+                    color: getColor('text-secondary'),
+                }"
             >
                 {{ podtytul }}
             </p>
@@ -85,11 +94,18 @@ onMounted(async () => {
 
         <!-- Loading -->
         <div v-if="loading" class="flex flex-wrap gap-3 justify-center">
-            <div v-for="n in 4" :key="n" class="animate-pulse h-10 w-32 bg-gray-200 rounded-full"></div>
+            <div
+                v-for="n in 4"
+                :key="n"
+                class="animate-pulse h-10 w-32 bg-gray-200 rounded-full"
+            ></div>
         </div>
 
         <!-- Grid layout -->
-        <div v-else-if="isGrid && categories.length > 0" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+        <div
+            v-else-if="isGrid && categories.length > 0"
+            class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4"
+        >
             <Link
                 v-for="cat in categories"
                 :key="cat.id"
@@ -102,12 +118,18 @@ onMounted(async () => {
             >
                 <h3
                     class="font-semibold text-center mb-1 group-hover:opacity-80 transition-opacity"
-                    :style="{ color: getColor('text'), fontSize: 'var(--font-size-base)' }"
+                    :style="{
+                        color: getColor('text'),
+                        fontSize: 'var(--font-size-base)',
+                    }"
                 >
                     {{ cat.name }}
                 </h3>
                 <p
-                    v-if="pokazIloscPostow !== false && cat.posts_count !== undefined"
+                    v-if="
+                        pokazIloscPostow !== false &&
+                        cat.posts_count !== undefined
+                    "
                     class="text-sm"
                     :style="{ color: getColor('text-secondary') }"
                 >
@@ -117,7 +139,10 @@ onMounted(async () => {
         </div>
 
         <!-- List / Tags layout -->
-        <div v-else-if="!isGrid && categories.length > 0" class="flex flex-wrap gap-3 justify-center">
+        <div
+            v-else-if="!isGrid && categories.length > 0"
+            class="flex flex-wrap gap-3 justify-center"
+        >
             <Link
                 v-for="cat in categories"
                 :key="cat.id"
@@ -132,7 +157,10 @@ onMounted(async () => {
             >
                 {{ cat.name }}
                 <span
-                    v-if="pokazIloscPostow !== false && cat.posts_count !== undefined"
+                    v-if="
+                        pokazIloscPostow !== false &&
+                        cat.posts_count !== undefined
+                    "
                     class="opacity-60 ml-1"
                 >
                     ({{ cat.posts_count }})
@@ -142,7 +170,9 @@ onMounted(async () => {
 
         <!-- Empty -->
         <div v-else class="text-center py-8">
-            <p :style="{ color: getColor('text-secondary') }">Brak kategorii.</p>
+            <p :style="{ color: getColor('text-secondary') }">
+                Brak kategorii.
+            </p>
         </div>
     </div>
 </template>

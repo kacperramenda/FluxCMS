@@ -75,7 +75,11 @@ onMounted(async () => {
             <p
                 v-if="podtytul"
                 class="uppercase tracking-wide mb-3"
-                :style="{ fontSize: 'var(--font-size-small)', fontWeight: 500, color: getColor('text-secondary') }"
+                :style="{
+                    fontSize: 'var(--font-size-small)',
+                    fontWeight: 500,
+                    color: getColor('text-secondary'),
+                }"
             >
                 {{ podtytul }}
             </p>
@@ -95,7 +99,10 @@ onMounted(async () => {
         <!-- Loading -->
         <div v-if="loading" class="grid grid-cols-1 md:grid-cols-3 gap-8">
             <div v-for="n in count" :key="n" class="animate-pulse">
-                <div class="aspect-square bg-gray-200 mb-4" :style="{ borderRadius: getBorderRadius('lg') }"></div>
+                <div
+                    class="aspect-square bg-gray-200 mb-4"
+                    :style="{ borderRadius: getBorderRadius('lg') }"
+                ></div>
                 <div class="h-4 bg-gray-200 rounded w-2/3 mb-2"></div>
                 <div class="h-6 bg-gray-200 rounded w-1/3"></div>
             </div>
@@ -103,7 +110,9 @@ onMounted(async () => {
 
         <!-- Error -->
         <div v-else-if="error" class="text-center py-12">
-            <p :style="{ color: getColor('error') || '#dc2626' }">{{ error }}</p>
+            <p :style="{ color: getColor('error') || '#dc2626' }">
+                {{ error }}
+            </p>
         </div>
 
         <!-- Products -->
@@ -136,7 +145,7 @@ onMounted(async () => {
                 </div>
                 <div class="py-2 flex-1 flex flex-col">
                     <h3
-                        class="text-lg font-semibold mb-2 transition-colors"
+                        class="text-lg! font-semibold mb-2 transition-colors"
                         :style="{ color: getColor('text') }"
                     >
                         {{ product.title }}
@@ -147,7 +156,10 @@ onMounted(async () => {
                         :style="{ color: getColor('text-secondary') }"
                         v-html="product.description"
                     ></p>
-                    <p class="mt-auto font-bold text-2xl" :style="{ color: primaryColor }">
+                    <p
+                        class="mt-auto font-bold text-2xl"
+                        :style="{ color: primaryColor }"
+                    >
                         {{ product.price }} PLN
                     </p>
                 </div>
@@ -156,7 +168,9 @@ onMounted(async () => {
 
         <!-- Empty -->
         <div v-else class="text-center py-12">
-            <p :style="{ color: getColor('text-secondary') }">Wkrótce pojawią się nowe produkty.</p>
+            <p :style="{ color: getColor('text-secondary') }">
+                Wkrótce pojawią się nowe produkty.
+            </p>
         </div>
 
         <!-- CTA Button -->
@@ -164,7 +178,10 @@ onMounted(async () => {
             <Link
                 :href="przyciskLink || '/sklep'"
                 class="inline-block px-8 py-3 font-medium text-white hover:opacity-90 transition-opacity"
-                :style="{ backgroundColor: primaryColor, borderRadius: getBorderRadius('md') }"
+                :style="{
+                    backgroundColor: primaryColor,
+                    borderRadius: getBorderRadius('md'),
+                }"
             >
                 {{ przyciskTekst }}
             </Link>

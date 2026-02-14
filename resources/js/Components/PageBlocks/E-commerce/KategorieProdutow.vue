@@ -11,7 +11,7 @@ import { useTheme } from "@/composables/useTheme";
 const props = defineProps({
     tytul: String, // name: Tytuł sekcji
     podtytul: String, // name: Podtytuł
-    kolumny: String, // name: Liczba kolumn (2/3/4)
+    kolumny: String, // name: Liczba kolumn (2, 3, 4)
     linkSklep: String, // name: Bazowy link sklepu
 });
 
@@ -43,9 +43,27 @@ onMounted(async () => {
     const isVB = window.location.pathname.includes("/admin/visual-builder");
     if (isVB) {
         categories.value = [
-            { id: 1, name: "Elektronika", slug: "elektronika", image: "https://placehold.co/600x400", products_count: 24 },
-            { id: 2, name: "Moda", slug: "moda", image: "https://placehold.co/600x400", products_count: 18 },
-            { id: 3, name: "Dom i ogród", slug: "dom-i-ogrod", image: "https://placehold.co/600x400", products_count: 32 },
+            {
+                id: 1,
+                name: "Elektronika",
+                slug: "elektronika",
+                image: "https://placehold.co/600x400",
+                products_count: 24,
+            },
+            {
+                id: 2,
+                name: "Moda",
+                slug: "moda",
+                image: "https://placehold.co/600x400",
+                products_count: 18,
+            },
+            {
+                id: 3,
+                name: "Dom i ogród",
+                slug: "dom-i-ogrod",
+                image: "https://placehold.co/600x400",
+                products_count: 32,
+            },
         ];
         loading.value = false;
         return;
@@ -69,7 +87,11 @@ onMounted(async () => {
             <p
                 v-if="podtytul"
                 class="uppercase tracking-wide mb-3"
-                :style="{ fontSize: 'var(--font-size-small)', fontWeight: 500, color: getColor('text-secondary') }"
+                :style="{
+                    fontSize: 'var(--font-size-small)',
+                    fontWeight: 500,
+                    color: getColor('text-secondary'),
+                }"
             >
                 {{ podtytul }}
             </p>
@@ -89,13 +111,19 @@ onMounted(async () => {
         <!-- Loading -->
         <div v-if="loading" :class="['grid gap-8', gridClass]">
             <div v-for="n in cols" :key="n" class="animate-pulse">
-                <div class="aspect-video bg-gray-200 mb-3" :style="{ borderRadius: getBorderRadius('lg') }"></div>
+                <div
+                    class="aspect-video bg-gray-200 mb-3"
+                    :style="{ borderRadius: getBorderRadius('lg') }"
+                ></div>
                 <div class="h-5 bg-gray-200 rounded w-1/2 mx-auto"></div>
             </div>
         </div>
 
         <!-- Categories -->
-        <div v-else-if="categories.length > 0" :class="['grid gap-8', gridClass]">
+        <div
+            v-else-if="categories.length > 0"
+            :class="['grid gap-8', gridClass]"
+        >
             <Link
                 v-for="cat in categories"
                 :key="cat.id"
@@ -115,15 +143,33 @@ onMounted(async () => {
                         class="w-full h-full flex items-center justify-center"
                         :style="{ backgroundColor: getColor('primary') + '15' }"
                     >
-                        <svg class="w-12 h-12" :style="{ color: getColor('primary') }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                        <svg
+                            class="w-12 h-12"
+                            :style="{ color: getColor('primary') }"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                        >
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="1.5"
+                                d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"
+                            />
                         </svg>
                     </div>
                 </div>
-                <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end p-5">
+                <div
+                    class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end p-5"
+                >
                     <div>
-                        <h3 class="text-white text-lg font-semibold">{{ cat.name }}</h3>
-                        <p v-if="cat.products_count" class="text-white/70 text-sm">
+                        <h3 class="text-white text-lg font-semibold">
+                            {{ cat.name }}
+                        </h3>
+                        <p
+                            v-if="cat.products_count"
+                            class="text-white/70 text-sm"
+                        >
                             {{ cat.products_count }} produktów
                         </p>
                     </div>
@@ -133,7 +179,9 @@ onMounted(async () => {
 
         <!-- Empty -->
         <div v-else class="text-center py-12">
-            <p :style="{ color: getColor('text-secondary') }">Brak kategorii do wyświetlenia.</p>
+            <p :style="{ color: getColor('text-secondary') }">
+                Brak kategorii do wyświetlenia.
+            </p>
         </div>
     </div>
 </template>
