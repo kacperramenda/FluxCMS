@@ -1,16 +1,26 @@
 <script setup>
 import { ref, computed } from "vue";
 import BlockWrapper from "../BlockWrapper.vue";
+import RecursiveBlock from "./RecursiveBlock.vue";
 
 const props = defineProps({
     page: Object,
     content: Array,
+    selectedPath: {
+        type: Array,
+        default: () => [],
+    },
+    // Keep old prop for backward compatibility
     selectedIndex: Number,
     isDarkMode: Boolean,
     themeStyles: Object,
+    availableComponents: {
+        type: Array,
+        default: () => [],
+    },
 });
 
-const emit = defineEmits(["select-block"]);
+const emit = defineEmits(["select-block", "add-child"]);
 
 const scale = ref(100);
 const viewMode = ref("desktop"); // desktop, tablet, mobile
@@ -46,8 +56,12 @@ const viewportWidths = {
     mobile: "375px",
 };
 
-const handleBlockClick = (index) => {
-    emit("select-block", index);
+const handleBlockClick = (path) => {
+    emit("select-block", path);
+};
+
+const handleAddChild = (data) => {
+    emit("add-child", data);
 };
 
 const zoomIn = () => {
@@ -276,98 +290,16 @@ const resetZoom = () => {
                             v-for="(block, index) in content"
                             :key="block.data?.uuid || index"
                         >
-                            <div
-                                @click="handleBlockClick(index)"
-                                class="relative cursor-pointer transition-all"
-                                :style="{
-                                    boxShadow:
-                                        selectedIndex === index
-                                            ? `inset 0 0 0 2px ${colors.primary}`
-                                            : 'none',
-                                }"
-                                @mouseenter="
-                                    (e) => {
-                                        if (selectedIndex !== index)
-                                            e.currentTarget.style.boxShadow = `inset 0 0 0 2px ${colors.textMuted}`;
-                                    }
-                                "
-                                @mouseleave="
-                                    (e) => {
-                                        if (selectedIndex !== index)
-                                            e.currentTarget.style.boxShadow =
-                                                'none';
-                                    }
-                                "
-                            >
-                                <!-- Block Label -->
-                                <div
-                                    v-if="selectedIndex === index"
-                                    class="absolute top-0 left-0 text-white text-xs px-2 py-1 rounded-br z-10"
-                                    :style="{ backgroundColor: colors.primary }"
-                                >
-                                    {{
-                                        block.data?.component_name || block.type
-                                    }}
-                                </div>
-
-                                <!-- Custom Code Block -->
-                                <div
-                                    v-if="block.type === 'custom_code'"
-                                    v-html="block.data.code"
-                                ></div>
-
-                                <!-- Component Block -->
-                                <BlockWrapper
-                                    v-else-if="
-                                        blockComponents[
-                                            block.data?.component_name
-                                        ] ||
-                                        blockComponents[
-                                            block.data?.component_name?.toLowerCase()
-                                        ]
-                                    "
-                                    :block-data="block.data"
-                                >
-                                    <component
-                                        :is="
-                                            blockComponents[
-                                                block.data.component_name
-                                            ] ||
-                                            blockComponents[
-                                                block.data.component_name?.toLowerCase()
-                                            ]
-                                        "
-                                        v-bind="block.data.fields_data || {}"
-                                    />
-                                </BlockWrapper>
-
-                                <!-- Unknown Block -->
-                                <div
-                                    v-else
-                                    class="p-8 bg-gray-50 text-gray-500 text-center"
-                                >
-                                    <svg
-                                        class="mx-auto h-8 w-8 mb-2"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        viewBox="0 0 24 24"
-                                    >
-                                        <path
-                                            stroke-linecap="round"
-                                            stroke-linejoin="round"
-                                            stroke-width="2"
-                                            d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
-                                        />
-                                    </svg>
-                                    <p class="text-sm">Component not found:</p>
-                                    <p class="text-xs text-gray-400 mt-1">
-                                        {{
-                                            block.data?.component_name ||
-                                            block.type
-                                        }}
-                                    </p>
-                                </div>
-                            </div>
+                            <RecursiveBlock
+                                :block="block"
+                                :block-components="blockComponents"
+                                :selected-path="selectedPath"
+                                :current-path="[index]"
+                                :colors="colors"
+                                :available-components="availableComponents"
+                                @select-block="handleBlockClick"
+                                @add-child="handleAddChild"
+                            />
                         </template>
 
                         <!-- Empty State -->

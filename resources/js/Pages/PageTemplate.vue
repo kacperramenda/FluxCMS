@@ -2,6 +2,7 @@
 import { Head } from "@inertiajs/vue3";
 import MainLayout from "@/Layouts/MainLayout.vue";
 import BlockWrapper from "../Components/BlockWrapper.vue";
+import FrontendBlock from "../Components/FrontendBlock.vue";
 import { computed } from "vue";
 
 const props = defineProps({
@@ -110,25 +111,7 @@ defineOptions({ layout: MainLayout });
         class="flux-cms-page max-w-screen overflow-x-hidden flex-1 flex flex-col"
     >
         <template v-for="(block, index) in pageContent" :key="index">
-            <div
-                v-if="block.type === 'custom_code'"
-                v-html="block.data.code"
-            ></div>
-
-            <BlockWrapper
-                v-else-if="resolveComponent(block)"
-                :block-data="resolveWrapperData(block)"
-            >
-                <component
-                    :is="resolveComponent(block)"
-                    v-bind="resolveComponentProps(block)"
-                />
-            </BlockWrapper>
-
-            <div v-else class="p-4 bg-zinc-100 text-zinc-500 text-sm italic">
-                Brak komponentu dla typu:
-                {{ block.data?.component_name || block.type || "unknown" }}
-            </div>
+            <FrontendBlock :block="block" :block-components="blockComponents" />
         </template>
     </div>
 </template>

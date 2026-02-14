@@ -75,6 +75,7 @@ class SyncCmsComponents extends Command
         $metadata = $this->parseMetadata($content);
         $displayName = $metadata['name'] ?? Str::headline($filename);
         $category = $metadata['category'] ?? 'content';
+        $isLayout = $metadata['is_layout'] ?? false;
 
         // 2. Propsy z Magicznymi Komentarzami
         $props = $this->parseVueProps($content);
@@ -85,6 +86,7 @@ class SyncCmsComponents extends Command
             $vueType = $prop['vueType'];
             $forcedType = $prop['forcedType'];
             $customLabel = $prop['customLabel'];
+            $options = $prop['options'] ?? null;
 
             $finalType = $forcedType
                 ? strtolower($forcedType)
@@ -94,11 +96,22 @@ class SyncCmsComponents extends Command
                 ? $customLabel
                 : Str::title(Str::snake($name, ' '));
 
-            $generatedFields[] = [
+            $field = [
                 'name' => $name,
                 'label' => $finalLabel,
                 'type' => $finalType,
             ];
+
+            if ($options) {
+                $field['options'] = $options;
+            }
+
+            $placeholder = $prop['placeholder'] ?? null;
+            if ($placeholder) {
+                $field['placeholder'] = $placeholder;
+            }
+
+            $generatedFields[] = $field;
         }
 
         // 3. Zapis do bazy
@@ -108,6 +121,7 @@ class SyncCmsComponents extends Command
                 'name' => $displayName,
                 'category' => $category,
                 'folder' => $folder,
+                'is_layout' => $isLayout,
                 'fields_definition' => $generatedFields,
             ]
         );
@@ -131,6 +145,7 @@ class SyncCmsComponents extends Command
                     $value = trim($line[2]);
                     if (in_array($key, ['name', 'component_name'])) $metadata['name'] = $value;
                     if ($key === 'category') $metadata['category'] = $value;
+                    if ($key === 'is_layout') $metadata['is_layout'] = strtolower($value) === 'true';
                 }
             }
         }
@@ -184,11 +199,35 @@ class SyncCmsComponents extends Command
                 $customLabel = trim($labelMatch[1]);
             }
 
+            // Extract options from comment: // options: value1:Label1,value2:Label2
+            $options = null;
+            if (preg_match('/\/\/.*?options:\s*([^\n]+)/i', $line, $optionsMatch)) {
+                $optionsRaw = trim($optionsMatch[1]);
+                $options = [];
+                foreach (explode(',', $optionsRaw) as $opt) {
+                    $opt = trim($opt);
+                    if (str_contains($opt, ':')) {
+                        [$val, $label] = explode(':', $opt, 2);
+                        $options[] = ['value' => trim($val), 'label' => trim($label)];
+                    } else {
+                        $options[] = ['value' => $opt, 'label' => $opt];
+                    }
+                }
+            }
+
+            // Extract placeholder from comment: // placeholder: example text
+            $placeholder = null;
+            if (preg_match('/\/\/.*?placeholder:\s*([^\|\n]+)/i', $line, $phMatch)) {
+                $placeholder = trim($phMatch[1]);
+            }
+
             $results[] = [
                 'name' => $name,
                 'vueType' => $vueType,
                 'forcedType' => $forcedType,
                 'customLabel' => $customLabel,
+                'options' => $options,
+                'placeholder' => $placeholder,
             ];
         }
 

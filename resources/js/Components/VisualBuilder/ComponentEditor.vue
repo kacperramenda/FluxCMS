@@ -209,16 +209,10 @@ const handleMediaSelect = (fieldName, mediaData) => {
                         />
                     </svg>
                     <div>
-                        <h4
-                            class="text-sm font-medium"
-                            style="color: #8b5cf6"
-                        >
+                        <h4 class="text-sm font-medium" style="color: #8b5cf6">
                             Blok z szablonu
                         </h4>
-                        <p
-                            class="text-xs mt-1"
-                            style="color: #6b7280"
-                        >
+                        <p class="text-xs mt-1" style="color: #6b7280">
                             Ten blok pochodzi z szablonu i nie można go edytować
                             z poziomu tej strony. Aby zmienić ten blok, edytuj
                             szablon.
@@ -281,6 +275,7 @@ const handleMediaSelect = (fieldName, mediaData) => {
                             <label
                                 class="block text-sm font-medium mb-1"
                                 :style="{ color: colors.text }"
+                                :title="field.label"
                             >
                                 {{ field.label }}
                                 <span
@@ -303,7 +298,7 @@ const handleMediaSelect = (fieldName, mediaData) => {
                                 "
                                 v-model="formData[field.name]"
                                 :type="getFieldType(field)"
-                                :placeholder="field.placeholder"
+                                :placeholder="field.placeholder || field.label"
                                 @input="handleUpdate"
                                 class="w-full px-3 py-2 rounded-lg text-sm focus:outline-none focus:ring-2"
                                 :style="{
@@ -367,7 +362,7 @@ const handleMediaSelect = (fieldName, mediaData) => {
                             <textarea
                                 v-else-if="getFieldType(field) === 'textarea'"
                                 v-model="formData[field.name]"
-                                :placeholder="field.placeholder"
+                                :placeholder="field.placeholder || field.label"
                                 @input="handleUpdate"
                                 rows="4"
                                 class="w-full px-3 py-2 rounded-lg text-sm focus:outline-none focus:ring-2"

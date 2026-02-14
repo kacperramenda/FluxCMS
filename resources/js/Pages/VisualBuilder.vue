@@ -28,9 +28,10 @@ const itemType = computed(() => {
 });
 
 const pageContent = ref([...props.content]);
-const selectedBlockIndex = ref(null);
+const selectedBlockPath = ref(null);
 const isSaving = ref(false);
 const isDarkMode = ref(false);
+const addToLayoutPath = ref(null); // Path of parent layout to add child to
 
 // Theme settings for preview
 const { cssVariables } = useTheme();
@@ -52,11 +53,40 @@ const toggleDarkMode = () => {
 };
 
 const selectedBlock = computed(() => {
-    if (selectedBlockIndex.value !== null) {
-        return pageContent.value[selectedBlockIndex.value];
-    }
-    return null;
+    if (!selectedBlockPath.value || selectedBlockPath.value.length === 0)
+        return null;
+    return getBlockAtPath(pageContent.value, selectedBlockPath.value);
 });
+
+// Get the flat top-level index for backward compat
+const selectedBlockIndex = computed(() => {
+    if (!selectedBlockPath.value || selectedBlockPath.value.length === 0)
+        return null;
+    return selectedBlockPath.value[0];
+});
+
+// Helper: get a block by path
+function getBlockAtPath(content, path) {
+    if (!path || path.length === 0) return null;
+    let current = content[path[0]];
+    for (let i = 1; i < path.length; i++) {
+        if (!current?.data?.children) return null;
+        current = current.data.children[path[i]];
+    }
+    return current || null;
+}
+
+// Helper: get the children array and index for a path
+function getParentAndIndex(content, path) {
+    if (!path || path.length === 0) return null;
+    if (path.length === 1) {
+        return { parent: content, index: path[0] };
+    }
+    const parentPath = path.slice(0, -1);
+    const parentBlock = getBlockAtPath(content, parentPath);
+    if (!parentBlock?.data?.children) return null;
+    return { parent: parentBlock.data.children, index: path[path.length - 1] };
+}
 
 const addComponent = (component) => {
     const newBlock = {
@@ -67,41 +97,188 @@ const addComponent = (component) => {
             component_name: component.component_name,
             display_name: component.name,
             fields_data: {},
+            ...(component.is_layout ? { children: [] } : {}),
         },
     };
 
+    // Auto-create Kolumna children when adding Kolumny
+    if (component.component_name === "Kolumny") {
+        const kolumnaComp = props.availableComponents.find(
+            (c) => c.component_name === "Kolumna",
+        );
+        if (kolumnaComp) {
+            const defaultCols = 3;
+            newBlock.data.fields_data = { iloscKolumn: String(defaultCols) };
+            for (let i = 0; i < defaultCols; i++) {
+                newBlock.data.children.push({
+                    type: "component",
+                    data: {
+                        uuid: uuidv4(),
+                        component_id: kolumnaComp.id,
+                        component_name: kolumnaComp.component_name,
+                        display_name: `Kolumna ${i + 1}`,
+                        fields_data: {},
+                        children: [],
+                    },
+                });
+            }
+        }
+    }
+
+    // If we're adding into a specific layout container
+    if (addToLayoutPath.value) {
+        const parentBlock = getBlockAtPath(
+            pageContent.value,
+            addToLayoutPath.value,
+        );
+        if (parentBlock?.data) {
+            if (!parentBlock.data.children) parentBlock.data.children = [];
+            parentBlock.data.children.push(newBlock);
+            const childIndex = parentBlock.data.children.length - 1;
+            selectedBlockPath.value = [...addToLayoutPath.value, childIndex];
+        }
+        addToLayoutPath.value = null;
+        return;
+    }
+
     pageContent.value.push(newBlock);
-    selectedBlockIndex.value = pageContent.value.length - 1;
+    selectedBlockPath.value = [pageContent.value.length - 1];
 };
 
-const deleteBlock = (index) => {
-    pageContent.value.splice(index, 1);
-    if (selectedBlockIndex.value === index) {
-        selectedBlockIndex.value = null;
-    } else if (selectedBlockIndex.value > index) {
-        selectedBlockIndex.value--;
+const addChildToLayout = ({ parentPath }) => {
+    // Open component picker for this layout
+    addToLayoutPath.value = parentPath;
+};
+
+const deleteBlock = (path) => {
+    if (typeof path === "number") path = [path]; // backward compat
+    const info = getParentAndIndex(pageContent.value, path);
+    if (!info) return;
+    info.parent.splice(info.index, 1);
+
+    // Clear selection if deleted block was selected
+    if (
+        selectedBlockPath.value &&
+        selectedBlockPath.value.length >= path.length &&
+        path.every((v, i) => v === selectedBlockPath.value[i])
+    ) {
+        selectedBlockPath.value = null;
     }
 };
 
-const moveBlock = (fromIndex, toIndex) => {
-    const block = pageContent.value.splice(fromIndex, 1)[0];
-    pageContent.value.splice(toIndex, 0, block);
-
-    if (selectedBlockIndex.value === fromIndex) {
-        selectedBlockIndex.value = toIndex;
-    } else if (selectedBlockIndex.value === toIndex) {
-        selectedBlockIndex.value =
-            fromIndex < toIndex ? toIndex - 1 : toIndex + 1;
+const moveBlock = (fromPath, direction) => {
+    if (typeof fromPath === "number") {
+        // backward compat: (fromIndex, toIndex) style
+        const fromIndex = fromPath;
+        const toIndex = direction;
+        const block = pageContent.value.splice(fromIndex, 1)[0];
+        pageContent.value.splice(toIndex, 0, block);
+        if (selectedBlockPath.value && selectedBlockPath.value.length === 1) {
+            if (selectedBlockPath.value[0] === fromIndex) {
+                selectedBlockPath.value = [toIndex];
+            }
+        }
+        return;
     }
+    const info = getParentAndIndex(pageContent.value, fromPath);
+    if (!info) return;
+    const toIndex = direction === "up" ? info.index - 1 : info.index + 1;
+    if (toIndex < 0 || toIndex >= info.parent.length) return;
+
+    const block = info.parent.splice(info.index, 1)[0];
+    info.parent.splice(toIndex, 0, block);
+
+    // Update selection
+    const newPath = [...fromPath];
+    newPath[newPath.length - 1] = toIndex;
+    selectedBlockPath.value = newPath;
 };
 
-const selectBlock = (index) => {
-    selectedBlockIndex.value = index;
+// Extract block from container to parent level
+const extractFromContainer = (path) => {
+    if (!path || path.length < 2) return; // Must be nested
+
+    const info = getParentAndIndex(pageContent.value, path);
+    if (!info) return;
+
+    // Remove from current parent
+    const block = info.parent.splice(info.index, 1)[0];
+
+    // Insert into grandparent, right after the layout container
+    const parentPath = path.slice(0, -1);
+    const parentInfo = getParentAndIndex(pageContent.value, parentPath);
+    if (!parentInfo) return;
+
+    const insertIndex = parentInfo.index + 1;
+    parentInfo.parent.splice(insertIndex, 0, block);
+
+    // Update selection to new position
+    const newPath = [...parentPath];
+    newPath[newPath.length - 1] = insertIndex;
+    selectedBlockPath.value = newPath;
+};
+
+// Move block into an adjacent layout container
+const moveIntoLayout = (path, targetLayoutPath) => {
+    const info = getParentAndIndex(pageContent.value, path);
+    if (!info) return;
+
+    const targetBlock = getBlockAtPath(pageContent.value, targetLayoutPath);
+    if (!targetBlock?.data) return;
+
+    // Remove from current position
+    const block = info.parent.splice(info.index, 1)[0];
+
+    // Add to target layout's children
+    if (!targetBlock.data.children) targetBlock.data.children = [];
+    targetBlock.data.children.push(block);
+
+    // Update selection
+    const childIndex = targetBlock.data.children.length - 1;
+    selectedBlockPath.value = [...targetLayoutPath, childIndex];
+};
+
+const selectBlock = (path) => {
+    if (typeof path === "number") path = [path]; // backward compat
+    selectedBlockPath.value = path;
 };
 
 const updateBlockData = (data) => {
-    if (selectedBlockIndex.value !== null) {
-        pageContent.value[selectedBlockIndex.value].data.fields_data = data;
+    if (!selectedBlockPath.value) return;
+    const block = getBlockAtPath(pageContent.value, selectedBlockPath.value);
+    if (block) {
+        // Sync Kolumna children when iloscKolumn changes on a Kolumny block
+        if (block.data?.component_name === "Kolumny") {
+            const newCount = parseInt(data.iloscKolumn) || 3;
+            const currentCount = (block.data.children || []).length;
+
+            if (newCount > currentCount) {
+                const kolumnaComp = props.availableComponents.find(
+                    (c) => c.component_name === "Kolumna",
+                );
+                if (kolumnaComp) {
+                    if (!block.data.children) block.data.children = [];
+                    for (let i = currentCount; i < newCount; i++) {
+                        block.data.children.push({
+                            type: "component",
+                            data: {
+                                uuid: uuidv4(),
+                                component_id: kolumnaComp.id,
+                                component_name: kolumnaComp.component_name,
+                                display_name: `Kolumna ${i + 1}`,
+                                fields_data: {},
+                                children: [],
+                            },
+                        });
+                    }
+                }
+            } else if (newCount < currentCount) {
+                // Remove excess columns from the end
+                block.data.children.splice(newCount);
+            }
+        }
+
+        block.data.fields_data = data;
     }
 };
 
@@ -316,22 +493,30 @@ const getPreviewUrl = () => {
             <ComponentsList
                 :available-components="availableComponents"
                 :page-content="pageContent"
+                :selected-path="selectedBlockPath"
                 :selected-index="selectedBlockIndex"
                 :is-dark-mode="isDarkMode"
+                :add-to-layout-path="addToLayoutPath"
                 @add-component="addComponent"
                 @select-block="selectBlock"
                 @delete-block="deleteBlock"
                 @move-block="moveBlock"
+                @extract-from-container="extractFromContainer"
+                @move-into-layout="moveIntoLayout"
+                @add-child-to-layout="addChildToLayout"
             />
 
             <!-- Center - Preview -->
             <PreviewPanel
                 :page="page"
                 :content="pageContent"
+                :selected-path="selectedBlockPath"
                 :selected-index="selectedBlockIndex"
                 :is-dark-mode="isDarkMode"
                 :theme-styles="cssVariables"
+                :available-components="availableComponents"
                 @select-block="selectBlock"
+                @add-child="addChildToLayout"
             />
 
             <!-- Right Sidebar - Component Editor -->

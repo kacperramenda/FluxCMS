@@ -175,6 +175,7 @@ class VisualBuilderController extends Controller
                 'component_name' => $component->component_name,
                 'category' => $component->category,
                 'folder' => $component->folder ?? 'Własne bloki',
+                'is_layout' => $component->is_layout ?? false,
                 'icon' => $component->icon,
                 'schema' => array_merge($schema, $globalFields),
             ];
@@ -285,6 +286,7 @@ class VisualBuilderController extends Controller
                 'component_name' => $component->component_name,
                 'category' => $component->category,
                 'folder' => $component->folder ?? 'Własne bloki',
+                'is_layout' => $component->is_layout ?? false,
                 'icon' => $component->icon,
                 'schema' => array_merge($schema, $globalFields),
             ];
@@ -408,6 +410,7 @@ class VisualBuilderController extends Controller
                 'component_name' => $component->component_name,
                 'category' => $component->category,
                 'folder' => $component->folder ?? 'Własne bloki',
+                'is_layout' => $component->is_layout ?? false,
                 'icon' => $component->icon,
                 'schema' => array_merge($schema, $globalFields),
             ];
@@ -540,6 +543,7 @@ class VisualBuilderController extends Controller
                 'component_name' => $component->component_name,
                 'category' => $component->category,
                 'folder' => $component->folder ?? 'Własne bloki',
+                'is_layout' => $component->is_layout ?? false,
                 'icon' => $component->icon,
                 'schema' => array_merge($schema, $globalFields),
             ];

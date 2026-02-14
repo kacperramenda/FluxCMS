@@ -9,6 +9,7 @@ class Component extends Model
 {
     protected $casts = [
         'fields_definition' => 'array',
+        'is_layout' => 'boolean',
     ];
 
     protected $fillable = [
@@ -16,6 +17,7 @@ class Component extends Model
         'component_name',
         'category',
         'folder',
+        'is_layout',
         'image',
         'fields_definition',
     ];
