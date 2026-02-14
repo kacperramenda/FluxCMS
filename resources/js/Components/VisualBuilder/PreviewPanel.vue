@@ -25,9 +25,10 @@ const colors = computed(() => ({
     hoverBg: props.isDarkMode ? "#18181b" : "#f3f4f6",
 }));
 
-const pageBlockModules = import.meta.glob("../PageBlocks/*.vue", {
-    eager: true,
-});
+const pageBlockModules = import.meta.glob(
+    ["../PageBlocks/*.vue", "../PageBlocks2/*.vue"],
+    { eager: true },
+);
 
 const blockComponents = Object.entries(pageBlockModules).reduce(
     (acc, [path, module]) => {

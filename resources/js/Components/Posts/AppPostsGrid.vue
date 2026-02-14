@@ -23,6 +23,39 @@ onMounted(async () => {
     } finally {
         loading.value = false;
     }
+
+    // For visual builder, show placeholder posts
+    const isVisualBuilder = window.location.pathname.includes(
+        "/admin/visual-builder",
+    );
+    if (isVisualBuilder) {
+        posts.value = [
+            {
+                id: 1,
+                title: "Przykładowy wpis 1",
+                slug: "przykladowy-wpis-1",
+                excerpt:
+                    "To jest przykładowy wpis na blogu. Zobacz, jak będzie wyglądać siatka postów.",
+                published_at: "2024-01-01",
+            },
+            {
+                id: 2,
+                title: "Przykładowy wpis 2",
+                slug: "przykladowy-wpis-2",
+                excerpt:
+                    "To jest drugi przykładowy wpis na blogu. Idealny do testowania układu.",
+                published_at: "2024-02-01",
+            },
+            {
+                id: 3,
+                title: "Przykładowy wpis 3",
+                slug: "przykladowy-wpis-3",
+                excerpt:
+                    "Trzeci przykładowy wpis, który pomoże Ci zobaczyć, jak będzie wyglądać siatka postów z różnymi danymi.",
+                published_at: "2024-03-01",
+            },
+        ];
+    }
 });
 </script>
 
@@ -32,12 +65,6 @@ onMounted(async () => {
             <h2 class="text-3xl font-bold text-zinc-900 tracking-tight">
                 {{ title }}
             </h2>
-            <Link
-                href="/blog"
-                class="text-indigo-600 hover:text-indigo-500 font-medium"
-            >
-                Wszystkie wpisy &rarr;
-            </Link>
         </div>
 
         <div
@@ -54,7 +81,7 @@ onMounted(async () => {
 
         <div
             v-else
-            class="grid gap-8"
+            class="grid gap-6"
             :class="[
                 columns === 1 ? 'grid-cols-1' : '',
                 columns === 2 ? 'grid-cols-1 md:grid-cols-2' : '',

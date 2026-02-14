@@ -93,7 +93,21 @@ Field names containing: `description`, `subtitle`, `intro`, `summary`
 
 ### Toggle (auto → `toggle`)
 
-Vue type: `Boolean`
+**Vue type: `Boolean`** - automatically detected as checkbox/toggle
+
+Boolean props are automatically detected and rendered as checkboxes in the visual builder:
+
+```javascript
+showSearch: Boolean, // name: Pokaż wyszukiwarkę
+pagination: Boolean, // name: Paginacja
+isPublished: Boolean, // type: toggle (optional, already auto-detected)
+
+// Also works with array or object syntax:
+show_date: [Boolean, String, Number], // name: Pokaż datę
+isActive: { type: Boolean, default: false }, // name: Aktywny
+```
+
+**Note:** You don't need to add `// type: toggle` for Boolean props - it's automatic!
 
 ### Select (auto → `select`)
 

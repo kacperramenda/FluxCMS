@@ -68,12 +68,12 @@ class VisualBuilderController extends Controller
     {
         $data = $block['data'] ?? [];
         $type = $block['type'] ?? 'component';
-        
+
         // OLD FORMAT DETECTION: If type is not 'component' or 'custom_code', it's the component name
         if ($type !== 'component' && $type !== 'custom_code' && $type !== 'Unknown') {
             $componentName = $type;
             $component = Component::where('component_name', $componentName)->first();
-            
+
             $data['component_id'] = $component?->id;
             $data['component_name'] = $componentName;
             $data['display_name'] = $component?->name ?? $componentName;
@@ -81,17 +81,17 @@ class VisualBuilderController extends Controller
             $data['fields_data'] = array_diff_key($data, array_flip(['component_name', 'fields_data', 'component_id', 'display_name', 'uuid']));
             $block['type'] = 'component';
         }
-        
+
         // Ensure UUID exists for all blocks
         if (!isset($data['uuid'])) {
             $data['uuid'] = $block['id'] ?? uniqid();
         }
-        
+
         // Mark as template block if needed
         if ($isTemplateBlock) {
             $data['is_template_block'] = true;
         }
-        
+
         $fieldsData = $data['fields_data'] ?? [];
 
         // Global styling field names
@@ -182,14 +182,14 @@ class VisualBuilderController extends Controller
         // Merge template components with page content
         $contentToDisplay = [];
         $pageContentBlocks = $page->page_content ?? [];
-        
+
         if ($page->template_id && $page->template) {
             $templateComponents = $page->template->components ?? [];
-            
+
             // Find ContentPlaceholder and replace it with page content
             foreach ($templateComponents as $block) {
                 $componentName = $block['data']['component_name'] ?? ($block['type'] ?? null);
-                
+
                 if ($componentName === 'ContentPlaceholder') {
                     // Insert page content blocks here
                     foreach ($pageContentBlocks as $pageBlock) {
@@ -231,6 +231,13 @@ class VisualBuilderController extends Controller
         $page->update([
             'page_content' => $pageContentBlocks,
         ]);
+
+        // Clear cache for this specific page
+        if ($page->slug) {
+            clearCmsCache('pages', $page->slug);
+        } else {
+            clearCmsCache('pages'); // homepage
+        }
 
         return response()->json([
             'success' => true,
@@ -284,14 +291,14 @@ class VisualBuilderController extends Controller
         // Merge template components with page content
         $contentToDisplay = [];
         $pageContentBlocks = $post->page_content ?? [];
-        
+
         if ($post->template_id && $post->template) {
             $templateComponents = $post->template->components ?? [];
-            
+
             // Find ContentPlaceholder and replace it with page content
             foreach ($templateComponents as $block) {
                 $componentName = $block['data']['component_name'] ?? ($block['type'] ?? null);
-                
+
                 if ($componentName === 'ContentPlaceholder') {
                     // Insert page content blocks here
                     foreach ($pageContentBlocks as $pageBlock) {
@@ -333,6 +340,9 @@ class VisualBuilderController extends Controller
         $post->update([
             'page_content' => $pageContentBlocks,
         ]);
+
+        // Clear cache for this specific post
+        clearCmsCache('posts', $post->slug);
 
         return response()->json([
             'success' => true,
@@ -403,20 +413,22 @@ class VisualBuilderController extends Controller
         // Get template components if shop page has a template
         $templateBlocks = [];
         $contentPlaceholderIndex = -1;
-        
+
         if ($shopPage->template_id) {
             $template = \App\Models\Template::find($shopPage->template_id);
             if ($template && $template->components) {
-                $templateComponents = is_string($template->components) 
-                    ? json_decode($template->components, true) 
+                $templateComponents = is_string($template->components)
+                    ? json_decode($template->components, true)
                     : $template->components;
 
                 foreach ($templateComponents as $index => $block) {
                     $normalized = $this->normalizeBlock($block, $availableComponents, true);
-                    
+
                     // Check if this is the ContentPlaceholder
-                    if (isset($normalized['data']['component_name']) && 
-                        $normalized['data']['component_name'] === 'ContentPlaceholder') {
+                    if (
+                        isset($normalized['data']['component_name']) &&
+                        $normalized['data']['component_name'] === 'ContentPlaceholder'
+                    ) {
                         $contentPlaceholderIndex = $index;
                     } else {
                         $templateBlocks[] = $normalized;
@@ -479,6 +491,9 @@ class VisualBuilderController extends Controller
             'page_content' => $pageContent,
         ]);
 
+        // Clear cache for this specific shop page
+        clearCmsCache('shop_pages', $shopPage->slug);
+
         return response()->json([
             'success' => true,
             'message' => 'Strona sklepu zaktualizowana',
@@ -529,7 +544,7 @@ class VisualBuilderController extends Controller
         $normalizedContent = collect($template->components ?? [])->map(function ($block) use ($availableComponents) {
             $data = $block['data'] ?? [];
             $type = $block['type'] ?? 'component';
-            
+
             // OLD FORMAT DETECTION: If type is not 'component' or 'custom_code', it's the component name
             // Convert: [type => "Navigation", data => [...]] 
             // To:      [type => "component", data => [component_name => "Navigation", fields_data => [...]]]
@@ -537,7 +552,7 @@ class VisualBuilderController extends Controller
                 // Old format: type is the component name
                 $componentName = $type;
                 $component = Component::where('component_name', $componentName)->first();
-                
+
                 $data['component_id'] = $component?->id;
                 $data['component_name'] = $componentName;
                 $data['display_name'] = $component?->name ?? $componentName;
@@ -545,12 +560,12 @@ class VisualBuilderController extends Controller
                 $data['fields_data'] = array_diff_key($data, array_flip(['component_name', 'fields_data', 'component_id', 'display_name', 'uuid']));
                 $block['type'] = 'component';
             }
-            
+
             // Ensure UUID exists for all blocks
             if (!isset($data['uuid'])) {
                 $data['uuid'] = $block['id'] ?? uniqid();
             }
-            
+
             $fieldsData = $data['fields_data'] ?? [];
 
             $globalFields = [
@@ -610,6 +625,9 @@ class VisualBuilderController extends Controller
         $template->update([
             'components' => $validated['content'],
         ]);
+
+        // Templates affect all pages/posts that use them
+        clearCmsCache('templates');
 
         return response()->json([
             'success' => true,

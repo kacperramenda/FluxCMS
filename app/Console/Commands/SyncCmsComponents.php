@@ -14,14 +14,24 @@ class SyncCmsComponents extends Command
 
     public function handle()
     {
-        $vuePath = resource_path('js/Components/PageBlocks');
+        $vuePaths = [
+            resource_path('js/Components/PageBlocks'),
+            resource_path('js/Components/PageBlocks2'),
+        ];
 
-        if (!File::exists($vuePath)) {
-            $this->error("Folder $vuePath nie istnieje!");
-            return;
+        $files = [];
+        foreach ($vuePaths as $vuePath) {
+            if (!File::exists($vuePath)) {
+                $this->warn("Folder $vuePath nie istnieje, pomijam.");
+                continue;
+            }
+            $files = array_merge($files, File::files($vuePath));
         }
 
-        $files = File::files($vuePath);
+        if (empty($files)) {
+            $this->error('Nie znaleziono żadnych plików komponentów!');
+            return;
+        }
 
         foreach ($files as $file) {
             if ($file->getExtension() !== 'vue') continue;
@@ -110,19 +120,47 @@ class SyncCmsComponents extends Command
         $propsString = $matches[1];
         $results = [];
 
-        // Updated pattern to capture name and type from comments
-        $pattern = '/(\w+)\s*:\s*(?:{[^}]+}|[\w\[\]]+)(?:.*?\/\/\s*(?:type:\s*([a-zA-Z_]+))?\s*(?:\|\s*)?(?:name:\s*([^\|\/\n]+))?)?/i';
+        // Split by lines to process each prop separately
+        $lines = explode("\n", $propsString);
 
-        preg_match_all($pattern, $propsString, $matches, PREG_SET_ORDER);
+        foreach ($lines as $line) {
+            // Match prop definition: name: Type, // comments
+            // This pattern ensures we only match actual prop declarations
+            if (!preg_match('/^\s*(\w+)\s*:\s*/', $line, $nameMatch)) {
+                continue; // Skip lines without prop declarations
+            }
 
-        foreach ($matches as $match) {
-            $name = $match[1];
-            $forcedType = isset($match[2]) && $match[2] ? $match[2] : null;
-            $customLabel = isset($match[3]) && $match[3] ? trim($match[3]) : null;
+            $name = $nameMatch[1];
+            $vueType = 'String'; // default
+
+            // Extract Vue type (Boolean, String, {type: X}, [Type1, Type2], etc.)
+            if (preg_match('/:\s*\{\s*type\s*:\s*(\w+)/i', $line, $typeMatch)) {
+                // Object syntax: { type: String, default: ... }
+                $vueType = $typeMatch[1];
+            } elseif (preg_match('/:\s*\[([^\]]+)\]/i', $line, $arrayMatch)) {
+                // Array syntax: [Boolean, String, Number]
+                $types = preg_split('/\s*,\s*/', trim($arrayMatch[1]));
+                $vueType = trim($types[0]);
+            } elseif (preg_match('/:\s*(\w+)\s*(?:,|\/\/|$)/i', $line, $simpleMatch)) {
+                // Simple syntax: String, Boolean, etc.
+                $vueType = $simpleMatch[1];
+            }
+
+            // Extract forced type from comment: // type: rich_text
+            $forcedType = null;
+            if (preg_match('/\/\/.*?type:\s*([a-zA-Z_]+)/i', $line, $forceMatch)) {
+                $forcedType = $forceMatch[1];
+            }
+
+            // Extract custom label from comment: // name: Polish Label
+            $customLabel = null;
+            if (preg_match('/\/\/.*?name:\s*([^\|\/\n]+)/i', $line, $labelMatch)) {
+                $customLabel = trim($labelMatch[1]);
+            }
 
             $results[] = [
                 'name' => $name,
-                'vueType' => 'String',
+                'vueType' => $vueType,
                 'forcedType' => $forcedType,
                 'customLabel' => $customLabel,
             ];

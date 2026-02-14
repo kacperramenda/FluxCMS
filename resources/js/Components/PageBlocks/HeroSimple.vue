@@ -8,10 +8,10 @@ import { computed } from "vue";
 import { useTheme } from "@/composables/useTheme";
 
 const props = defineProps({
-    title: String, // name: "Tytuł H1",
-    subtitle: String, // name: "Podtytuł"
-    ctaText: String, // name: "Tekst przycisku"
-    ctaLink: String, // name: "Link przycisku"
+    title: String, // name: Tytuł H1
+    subtitle: String, // name: Podtytuł
+    ctaText: String, // name: Tekst przycisku
+    ctaLink: String, // name: Link przycisku
 });
 
 const { buttonClasses, headingClasses, getColor } = useTheme();
@@ -30,8 +30,8 @@ const secondaryButtonStyle = computed(() => ({
 </script>
 
 <template>
-    <section class="relative min-h-fit flex items-center overflow-hidden py-16">
-        <div class="container mx-auto relative z-10 px-4">
+    <div class="relative min-h-fit flex items-center overflow-hidden py-16">
+        <div class="relative z-10 w-full">
             <div class="flex flex-col max-w-3xl w-full">
                 <h1
                     v-if="title"
@@ -70,5 +70,5 @@ const secondaryButtonStyle = computed(() => ({
                 </div>
             </div>
         </div>
-    </section>
+    </div>
 </template>
