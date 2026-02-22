@@ -46,7 +46,8 @@ onMounted(async () => {
             id: 1,
             title: "Przykładowy wyróżniony produkt",
             slug: "przykladowy-produkt",
-            description: "<p>Opis wyróżnionego produktu. Tutaj pojawi się pełny opis z formatowaniem.</p>",
+            description:
+                "<p>Opis wyróżnionego produktu. Tutaj pojawi się pełny opis z formatowaniem.</p>",
             price: 249.99,
             image_url: "https://placehold.co/800x600",
             url: "/produkt/przykladowy-produkt",
@@ -74,7 +75,11 @@ onMounted(async () => {
             <p
                 v-if="podtytul"
                 class="uppercase tracking-wide mb-3"
-                :style="{ fontSize: 'var(--font-size-small)', fontWeight: 500, color: getColor('text-secondary') }"
+                :style="{
+                    fontSize: 'var(--font-size-small)',
+                    fontWeight: 500,
+                    color: getColor('text-secondary'),
+                }"
             >
                 {{ podtytul }}
             </p>
@@ -95,7 +100,10 @@ onMounted(async () => {
         <div v-if="isLoading" class="text-center py-16">
             <div
                 class="inline-block w-10 h-10 border-4 border-t-transparent rounded-full animate-spin"
-                :style="{ borderColor: getColor('primary'), borderTopColor: 'transparent' }"
+                :style="{
+                    borderColor: getColor('primary'),
+                    borderTopColor: 'transparent',
+                }"
             ></div>
         </div>
 
@@ -137,7 +145,10 @@ onMounted(async () => {
                     v-if="product.description"
                     v-html="product.description"
                     class="prose prose-lg max-w-none"
-                    :style="{ fontSize: 'var(--font-size-base)', color: getColor('text') }"
+                    :style="{
+                        fontSize: 'var(--font-size-base)',
+                        color: getColor('text'),
+                    }"
                 ></div>
 
                 <Transition name="fade">
@@ -145,7 +156,8 @@ onMounted(async () => {
                         v-if="showSuccess"
                         class="px-4 py-2 text-sm font-medium"
                         :style="{
-                            backgroundColor: (getColor('success') || '#16a34a') + '15',
+                            backgroundColor:
+                                (getColor('success') || '#16a34a') + '15',
                             color: getColor('success') || '#16a34a',
                             borderRadius: getBorderRadius('md'),
                         }"
@@ -158,9 +170,12 @@ onMounted(async () => {
                     <Link
                         :href="product.url || `/produkt/${product.slug}`"
                         class="px-6 py-3 font-medium text-white hover:opacity-90 transition-opacity"
-                        :style="{ backgroundColor: primaryColor, borderRadius: getBorderRadius('md') }"
+                        :style="{
+                            backgroundColor: primaryColor,
+                            borderRadius: getBorderRadius('md'),
+                        }"
                     >
-                        {{ przyciskTekst || 'Zobacz produkt' }}
+                        {{ przyciskTekst || "Zobacz produkt" }}
                     </Link>
                     <button
                         v-if="pokazDodajDoKoszyka"
@@ -181,6 +196,12 @@ onMounted(async () => {
 </template>
 
 <style scoped>
-.fade-enter-active, .fade-leave-active { transition: opacity 0.3s ease; }
-.fade-enter-from, .fade-leave-to { opacity: 0; }
+.fade-enter-active,
+.fade-leave-active {
+    transition: opacity 0.3s ease;
+}
+.fade-enter-from,
+.fade-leave-to {
+    opacity: 0;
+}
 </style>

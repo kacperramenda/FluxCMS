@@ -31,22 +31,31 @@ const primaryColor = computed(() => getColor("primary"));
     <div class="relative min-h-[50vh] flex items-center overflow-hidden">
         <div v-if="obraz" class="absolute inset-0 z-0">
             <img :src="obraz" class="w-full h-full object-cover" alt="" />
-            <div class="absolute inset-0 bg-black" :style="{ opacity: overlayOpacity }"></div>
+            <div
+                class="absolute inset-0 bg-black"
+                :style="{ opacity: overlayOpacity }"
+            ></div>
         </div>
         <div
             v-else
             class="absolute inset-0 z-0"
-            :style="{ backgroundColor: getColor('background-secondary') || '#f9fafb' }"
+            :style="{
+                backgroundColor: getColor('background-secondary') || '#f9fafb',
+            }"
         ></div>
 
         <div class="relative z-10 w-full py-16 px-6">
-            <div class="flex flex-col items-center text-center max-w-3xl mx-auto gap-5">
+            <div
+                class="flex flex-col items-center text-center max-w-3xl mx-auto gap-5"
+            >
                 <p
                     v-if="podtytul"
                     class="uppercase tracking-widest text-sm"
                     :style="{
                         fontWeight: headingClasses.fontWeight,
-                        color: obraz ? 'rgba(255,255,255,0.8)' : getColor('text-secondary'),
+                        color: obraz
+                            ? 'rgba(255,255,255,0.8)'
+                            : getColor('text-secondary'),
                     }"
                 >
                     {{ podtytul }}
@@ -61,14 +70,16 @@ const primaryColor = computed(() => getColor("primary"));
                         color: obraz ? '#ffffff' : getColor('text'),
                     }"
                 >
-                    {{ tytul || 'Blog' }}
+                    {{ tytul || "Blog" }}
                 </h1>
                 <p
                     v-if="opis"
                     class="max-w-xl"
                     :style="{
                         fontSize: 'var(--font-size-large)',
-                        color: obraz ? 'rgba(255,255,255,0.85)' : getColor('text-secondary'),
+                        color: obraz
+                            ? 'rgba(255,255,255,0.85)'
+                            : getColor('text-secondary'),
                     }"
                 >
                     {{ opis }}
@@ -77,7 +88,10 @@ const primaryColor = computed(() => getColor("primary"));
                     v-if="przyciskTekst"
                     :href="przyciskLink || '/blog'"
                     class="mt-2 px-8 py-3 font-medium text-white hover:opacity-90 transition-opacity"
-                    :style="{ backgroundColor: primaryColor, borderRadius: getBorderRadius('md') }"
+                    :style="{
+                        backgroundColor: primaryColor,
+                        borderRadius: getBorderRadius('md'),
+                    }"
                 >
                     {{ przyciskTekst }}
                 </Link>

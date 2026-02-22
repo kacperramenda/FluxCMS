@@ -36,7 +36,11 @@ const orderSuccess = ref(false);
 const orderNumber = ref("");
 const errorMessage = ref("");
 const deliveryMethods = ref([]);
-const stripeConfig = ref({ enabled: false, publishable_key: null, test_mode: false });
+const stripeConfig = ref({
+    enabled: false,
+    publishable_key: null,
+    test_mode: false,
+});
 
 const sectionStyle = computed(() => ({
     paddingTop: getSpacing("section"),
@@ -88,8 +92,17 @@ const submitOrder = async () => {
         errorMessage.value = "Twój koszyk jest pusty";
         return;
     }
-    const { firstName, lastName, email, phone, address, postalCode, city } = form.value;
-    if (!firstName || !lastName || !email || !phone || !address || !postalCode || !city) {
+    const { firstName, lastName, email, phone, address, postalCode, city } =
+        form.value;
+    if (
+        !firstName ||
+        !lastName ||
+        !email ||
+        !phone ||
+        !address ||
+        !postalCode ||
+        !city
+    ) {
         errorMessage.value = "Wypełnij wszystkie wymagane pola";
         return;
     }
@@ -119,20 +132,32 @@ const submitOrder = async () => {
         });
 
         if (res.data.success) {
-            if (form.value.paymentMethod === "stripe" && stripeConfig.value.enabled) {
+            if (
+                form.value.paymentMethod === "stripe" &&
+                stripeConfig.value.enabled
+            ) {
                 try {
-                    const stripeRes = await axios.post("/api/stripe/create-checkout-session", { order_id: res.data.order_id });
-                    if (stripeRes.data.url) { window.location.href = stripeRes.data.url; return; }
+                    const stripeRes = await axios.post(
+                        "/api/stripe/create-checkout-session",
+                        { order_id: res.data.order_id },
+                    );
+                    if (stripeRes.data.url) {
+                        window.location.href = stripeRes.data.url;
+                        return;
+                    }
                 } catch {
-                    errorMessage.value = "Nie udało się zainicjować płatności Stripe.";
+                    errorMessage.value =
+                        "Nie udało się zainicjować płatności Stripe.";
                     isSubmitting.value = false;
                     return;
                 }
             }
-            window.location.href = `${props.linkPodziekowanie || '/dziekujemy-za-zamowienie'}?order=${res.data.order_number}`;
+            window.location.href = `${props.linkPodziekowanie || "/dziekujemy-za-zamowienie"}?order=${res.data.order_number}`;
         }
     } catch (err) {
-        errorMessage.value = err.response?.data?.message || "Wystąpił błąd podczas składania zamówienia.";
+        errorMessage.value =
+            err.response?.data?.message ||
+            "Wystąpił błąd podczas składania zamówienia.";
     } finally {
         isSubmitting.value = false;
     }
@@ -155,7 +180,7 @@ onMounted(() => {
                 color: getColor('text'),
             }"
         >
-            {{ tytul || 'Zamówienie' }}
+            {{ tytul || "Zamówienie" }}
         </h1>
 
         <!-- Error -->
@@ -175,72 +200,214 @@ onMounted(() => {
         <div
             v-if="cartItems.length === 0"
             class="text-center py-16 border"
-            :style="{ borderRadius: getBorderRadius('lg'), borderColor: getColor('text-secondary') + '22' }"
+            :style="{
+                borderRadius: getBorderRadius('lg'),
+                borderColor: getColor('text-secondary') + '22',
+            }"
         >
-            <p class="text-lg mb-4" :style="{ color: getColor('text-secondary') }">Twój koszyk jest pusty</p>
+            <p
+                class="text-lg mb-4"
+                :style="{ color: getColor('text-secondary') }"
+            >
+                Twój koszyk jest pusty
+            </p>
             <a
                 :href="linkSklep || '/sklep'"
                 class="inline-block px-6 py-3 font-medium text-white hover:opacity-90 transition-opacity"
-                :style="{ backgroundColor: primaryColor, borderRadius: getBorderRadius('md') }"
+                :style="{
+                    backgroundColor: primaryColor,
+                    borderRadius: getBorderRadius('md'),
+                }"
             >
                 Przejdź do sklepu
             </a>
         </div>
 
         <!-- Checkout Form -->
-        <div v-if="cartItems.length > 0" class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div
+            v-if="cartItems.length > 0"
+            class="grid grid-cols-1 md:grid-cols-3 gap-8"
+        >
             <div class="md:col-span-2 flex flex-col gap-6">
                 <!-- Shipping -->
-                <div class="p-6 border" :style="{ borderRadius: getBorderRadius('lg'), borderColor: getColor('text-secondary') + '22' }">
+                <div
+                    class="p-6 border"
+                    :style="{
+                        borderRadius: getBorderRadius('lg'),
+                        borderColor: getColor('text-secondary') + '22',
+                    }"
+                >
                     <h2
                         class="text-xl font-semibold mb-4"
-                        :style="{ color: getColor('text'), fontFamily: headingClasses.fontFamily }"
+                        :style="{
+                            color: getColor('text'),
+                            fontFamily: headingClasses.fontFamily,
+                        }"
                     >
                         Dane do wysyłki
                     </h2>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
                         <div>
-                            <label class="block text-sm font-medium mb-1.5" :style="{ color: getColor('text') }">Imię</label>
-                            <input v-model="form.firstName" required class="w-full px-4 py-2.5 border outline-none" :style="{ borderColor: getColor('text-secondary') + '44', borderRadius: getBorderRadius('md'), color: getColor('text') }" />
+                            <label
+                                class="block text-sm font-medium mb-1.5"
+                                :style="{ color: getColor('text') }"
+                                >Imię</label
+                            >
+                            <input
+                                v-model="form.firstName"
+                                required
+                                class="w-full px-4 py-2.5 border outline-none"
+                                :style="{
+                                    borderColor:
+                                        getColor('text-secondary') + '44',
+                                    borderRadius: getBorderRadius('md'),
+                                    color: getColor('text'),
+                                }"
+                            />
                         </div>
                         <div>
-                            <label class="block text-sm font-medium mb-1.5" :style="{ color: getColor('text') }">Nazwisko</label>
-                            <input v-model="form.lastName" required class="w-full px-4 py-2.5 border outline-none" :style="{ borderColor: getColor('text-secondary') + '44', borderRadius: getBorderRadius('md'), color: getColor('text') }" />
+                            <label
+                                class="block text-sm font-medium mb-1.5"
+                                :style="{ color: getColor('text') }"
+                                >Nazwisko</label
+                            >
+                            <input
+                                v-model="form.lastName"
+                                required
+                                class="w-full px-4 py-2.5 border outline-none"
+                                :style="{
+                                    borderColor:
+                                        getColor('text-secondary') + '44',
+                                    borderRadius: getBorderRadius('md'),
+                                    color: getColor('text'),
+                                }"
+                            />
                         </div>
                     </div>
                     <div class="mb-4">
-                        <label class="block text-sm font-medium mb-1.5" :style="{ color: getColor('text') }">Email</label>
-                        <input v-model="form.email" type="email" required class="w-full px-4 py-2.5 border outline-none" :style="{ borderColor: getColor('text-secondary') + '44', borderRadius: getBorderRadius('md'), color: getColor('text') }" />
+                        <label
+                            class="block text-sm font-medium mb-1.5"
+                            :style="{ color: getColor('text') }"
+                            >Email</label
+                        >
+                        <input
+                            v-model="form.email"
+                            type="email"
+                            required
+                            class="w-full px-4 py-2.5 border outline-none"
+                            :style="{
+                                borderColor: getColor('text-secondary') + '44',
+                                borderRadius: getBorderRadius('md'),
+                                color: getColor('text'),
+                            }"
+                        />
                     </div>
                     <div class="mb-4">
-                        <label class="block text-sm font-medium mb-1.5" :style="{ color: getColor('text') }">Telefon</label>
-                        <input v-model="form.phone" type="tel" required class="w-full px-4 py-2.5 border outline-none" :style="{ borderColor: getColor('text-secondary') + '44', borderRadius: getBorderRadius('md'), color: getColor('text') }" />
+                        <label
+                            class="block text-sm font-medium mb-1.5"
+                            :style="{ color: getColor('text') }"
+                            >Telefon</label
+                        >
+                        <input
+                            v-model="form.phone"
+                            type="tel"
+                            required
+                            class="w-full px-4 py-2.5 border outline-none"
+                            :style="{
+                                borderColor: getColor('text-secondary') + '44',
+                                borderRadius: getBorderRadius('md'),
+                                color: getColor('text'),
+                            }"
+                        />
                     </div>
                     <div class="mb-4">
-                        <label class="block text-sm font-medium mb-1.5" :style="{ color: getColor('text') }">Adres</label>
-                        <input v-model="form.address" required class="w-full px-4 py-2.5 border outline-none" :style="{ borderColor: getColor('text-secondary') + '44', borderRadius: getBorderRadius('md'), color: getColor('text') }" />
+                        <label
+                            class="block text-sm font-medium mb-1.5"
+                            :style="{ color: getColor('text') }"
+                            >Adres</label
+                        >
+                        <input
+                            v-model="form.address"
+                            required
+                            class="w-full px-4 py-2.5 border outline-none"
+                            :style="{
+                                borderColor: getColor('text-secondary') + '44',
+                                borderRadius: getBorderRadius('md'),
+                                color: getColor('text'),
+                            }"
+                        />
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
                         <div>
-                            <label class="block text-sm font-medium mb-1.5" :style="{ color: getColor('text') }">Kod pocztowy</label>
-                            <input v-model="form.postalCode" required class="w-full px-4 py-2.5 border outline-none" :style="{ borderColor: getColor('text-secondary') + '44', borderRadius: getBorderRadius('md'), color: getColor('text') }" />
+                            <label
+                                class="block text-sm font-medium mb-1.5"
+                                :style="{ color: getColor('text') }"
+                                >Kod pocztowy</label
+                            >
+                            <input
+                                v-model="form.postalCode"
+                                required
+                                class="w-full px-4 py-2.5 border outline-none"
+                                :style="{
+                                    borderColor:
+                                        getColor('text-secondary') + '44',
+                                    borderRadius: getBorderRadius('md'),
+                                    color: getColor('text'),
+                                }"
+                            />
                         </div>
                         <div class="sm:col-span-2">
-                            <label class="block text-sm font-medium mb-1.5" :style="{ color: getColor('text') }">Miasto</label>
-                            <input v-model="form.city" required class="w-full px-4 py-2.5 border outline-none" :style="{ borderColor: getColor('text-secondary') + '44', borderRadius: getBorderRadius('md'), color: getColor('text') }" />
+                            <label
+                                class="block text-sm font-medium mb-1.5"
+                                :style="{ color: getColor('text') }"
+                                >Miasto</label
+                            >
+                            <input
+                                v-model="form.city"
+                                required
+                                class="w-full px-4 py-2.5 border outline-none"
+                                :style="{
+                                    borderColor:
+                                        getColor('text-secondary') + '44',
+                                    borderRadius: getBorderRadius('md'),
+                                    color: getColor('text'),
+                                }"
+                            />
                         </div>
                     </div>
                     <div>
-                        <label class="block text-sm font-medium mb-1.5" :style="{ color: getColor('text') }">Uwagi (opcjonalnie)</label>
-                        <textarea v-model="form.notes" rows="3" class="w-full px-4 py-2.5 border outline-none resize-none" :style="{ borderColor: getColor('text-secondary') + '44', borderRadius: getBorderRadius('md'), color: getColor('text') }"></textarea>
+                        <label
+                            class="block text-sm font-medium mb-1.5"
+                            :style="{ color: getColor('text') }"
+                            >Uwagi (opcjonalnie)</label
+                        >
+                        <textarea
+                            v-model="form.notes"
+                            rows="3"
+                            class="w-full px-4 py-2.5 border outline-none resize-none"
+                            :style="{
+                                borderColor: getColor('text-secondary') + '44',
+                                borderRadius: getBorderRadius('md'),
+                                color: getColor('text'),
+                            }"
+                        ></textarea>
                     </div>
                 </div>
 
                 <!-- Payment -->
-                <div class="p-6 border" :style="{ borderRadius: getBorderRadius('lg'), borderColor: getColor('text-secondary') + '22' }">
+                <div
+                    class="p-6 border"
+                    :style="{
+                        borderRadius: getBorderRadius('lg'),
+                        borderColor: getColor('text-secondary') + '22',
+                    }"
+                >
                     <h2
                         class="text-xl font-semibold mb-4"
-                        :style="{ color: getColor('text'), fontFamily: headingClasses.fontFamily }"
+                        :style="{
+                            color: getColor('text'),
+                            fontFamily: headingClasses.fontFamily,
+                        }"
                     >
                         Metoda płatności
                     </h2>
@@ -248,37 +415,106 @@ onMounted(() => {
                         <label
                             v-if="stripeConfig.enabled"
                             class="flex items-start gap-3 cursor-pointer p-3 border transition-colors"
-                            :style="{ borderRadius: getBorderRadius('md'), borderColor: form.paymentMethod === 'stripe' ? getColor('primary') : getColor('text-secondary') + '33' }"
+                            :style="{
+                                borderRadius: getBorderRadius('md'),
+                                borderColor:
+                                    form.paymentMethod === 'stripe'
+                                        ? getColor('primary')
+                                        : getColor('text-secondary') + '33',
+                            }"
                         >
-                            <input type="radio" v-model="form.paymentMethod" value="stripe" class="w-5 h-5 mt-0.5" />
+                            <input
+                                type="radio"
+                                v-model="form.paymentMethod"
+                                value="stripe"
+                                class="w-5 h-5 mt-0.5"
+                            />
                             <div>
-                                <span class="font-semibold" :style="{ color: getColor('text') }">Płatność kartą (Stripe)</span>
-                                <p class="text-sm" :style="{ color: getColor('text-secondary') }">Bezpieczna płatność online</p>
-                                <p v-if="stripeConfig.test_mode" class="text-xs mt-1" :style="{ color: getColor('warning') || '#d97706' }">⚠️ Tryb testowy</p>
+                                <span
+                                    class="font-semibold"
+                                    :style="{ color: getColor('text') }"
+                                    >Płatność kartą (Stripe)</span
+                                >
+                                <p
+                                    class="text-sm"
+                                    :style="{
+                                        color: getColor('text-secondary'),
+                                    }"
+                                >
+                                    Bezpieczna płatność online
+                                </p>
+                                <p
+                                    v-if="stripeConfig.test_mode"
+                                    class="text-xs mt-1"
+                                    :style="{
+                                        color: getColor('warning') || '#d97706',
+                                    }"
+                                >
+                                    ⚠️ Tryb testowy
+                                </p>
                             </div>
                         </label>
                         <label
                             class="flex items-center gap-3 cursor-pointer p-3 border transition-colors"
-                            :style="{ borderRadius: getBorderRadius('md'), borderColor: form.paymentMethod === 'transfer' ? getColor('primary') : getColor('text-secondary') + '33' }"
+                            :style="{
+                                borderRadius: getBorderRadius('md'),
+                                borderColor:
+                                    form.paymentMethod === 'transfer'
+                                        ? getColor('primary')
+                                        : getColor('text-secondary') + '33',
+                            }"
                         >
-                            <input type="radio" v-model="form.paymentMethod" value="transfer" class="w-5 h-5" />
-                            <span class="font-medium" :style="{ color: getColor('text') }">Przelew bankowy</span>
+                            <input
+                                type="radio"
+                                v-model="form.paymentMethod"
+                                value="transfer"
+                                class="w-5 h-5"
+                            />
+                            <span
+                                class="font-medium"
+                                :style="{ color: getColor('text') }"
+                                >Przelew bankowy</span
+                            >
                         </label>
                         <label
                             class="flex items-center gap-3 cursor-pointer p-3 border transition-colors"
-                            :style="{ borderRadius: getBorderRadius('md'), borderColor: form.paymentMethod === 'cod' ? getColor('primary') : getColor('text-secondary') + '33' }"
+                            :style="{
+                                borderRadius: getBorderRadius('md'),
+                                borderColor:
+                                    form.paymentMethod === 'cod'
+                                        ? getColor('primary')
+                                        : getColor('text-secondary') + '33',
+                            }"
                         >
-                            <input type="radio" v-model="form.paymentMethod" value="cod" class="w-5 h-5" />
-                            <span class="font-medium" :style="{ color: getColor('text') }">Płatność przy odbiorze</span>
+                            <input
+                                type="radio"
+                                v-model="form.paymentMethod"
+                                value="cod"
+                                class="w-5 h-5"
+                            />
+                            <span
+                                class="font-medium"
+                                :style="{ color: getColor('text') }"
+                                >Płatność przy odbiorze</span
+                            >
                         </label>
                     </div>
                 </div>
 
                 <!-- Delivery -->
-                <div class="p-6 border" :style="{ borderRadius: getBorderRadius('lg'), borderColor: getColor('text-secondary') + '22' }">
+                <div
+                    class="p-6 border"
+                    :style="{
+                        borderRadius: getBorderRadius('lg'),
+                        borderColor: getColor('text-secondary') + '22',
+                    }"
+                >
                     <h2
                         class="text-xl font-semibold mb-4"
-                        :style="{ color: getColor('text'), fontFamily: headingClasses.fontFamily }"
+                        :style="{
+                            color: getColor('text'),
+                            fontFamily: headingClasses.fontFamily,
+                        }"
                     >
                         Metoda dostawy
                     </h2>
@@ -289,21 +525,54 @@ onMounted(() => {
                             class="flex items-start gap-3 cursor-pointer p-3 border transition-colors"
                             :style="{
                                 borderRadius: getBorderRadius('md'),
-                                borderColor: form.deliveryMethodId === method.id ? getColor('primary') : getColor('text-secondary') + '33',
+                                borderColor:
+                                    form.deliveryMethodId === method.id
+                                        ? getColor('primary')
+                                        : getColor('text-secondary') + '33',
                             }"
                         >
-                            <input type="radio" v-model="form.deliveryMethodId" :value="method.id" class="w-5 h-5 mt-0.5" />
+                            <input
+                                type="radio"
+                                v-model="form.deliveryMethodId"
+                                :value="method.id"
+                                class="w-5 h-5 mt-0.5"
+                            />
                             <div class="flex-1">
-                                <p class="font-semibold" :style="{ color: getColor('text') }">{{ method.name }}</p>
-                                <p v-if="method.description" class="text-sm" :style="{ color: getColor('text-secondary') }">{{ stripHtml(method.description) }}</p>
-                                <p v-if="method.estimated_days" class="text-xs mt-0.5" :style="{ color: getColor('text-secondary') }">
+                                <p
+                                    class="font-semibold"
+                                    :style="{ color: getColor('text') }"
+                                >
+                                    {{ method.name }}
+                                </p>
+                                <p
+                                    v-if="method.description"
+                                    class="text-sm"
+                                    :style="{
+                                        color: getColor('text-secondary'),
+                                    }"
+                                >
+                                    {{ stripHtml(method.description) }}
+                                </p>
+                                <p
+                                    v-if="method.estimated_days"
+                                    class="text-xs mt-0.5"
+                                    :style="{
+                                        color: getColor('text-secondary'),
+                                    }"
+                                >
                                     Przesyłka w {{ method.estimated_days }} dniu
                                 </p>
                             </div>
-                            <span class="font-semibold flex-shrink-0" :style="{ color: getColor('primary') }">{{ method.price }} PLN</span>
+                            <span
+                                class="font-semibold flex-shrink-0"
+                                :style="{ color: getColor('primary') }"
+                                >{{ method.price }} PLN</span
+                            >
                         </label>
                     </div>
-                    <p v-else :style="{ color: getColor('text-secondary') }">Ładowanie metod dostawy...</p>
+                    <p v-else :style="{ color: getColor('text-secondary') }">
+                        Ładowanie metod dostawy...
+                    </p>
                 </div>
             </div>
 
@@ -311,38 +580,75 @@ onMounted(() => {
             <div>
                 <div
                     class="sticky top-4 p-6 border"
-                    :style="{ borderRadius: getBorderRadius('lg'), borderColor: getColor('text-secondary') + '22' }"
+                    :style="{
+                        borderRadius: getBorderRadius('lg'),
+                        borderColor: getColor('text-secondary') + '22',
+                    }"
                 >
                     <h2
                         class="text-xl font-semibold mb-4"
-                        :style="{ color: getColor('text'), fontFamily: headingClasses.fontFamily }"
+                        :style="{
+                            color: getColor('text'),
+                            fontFamily: headingClasses.fontFamily,
+                        }"
                     >
                         Podsumowanie
                     </h2>
-                    <div class="space-y-2 mb-4 pb-4 border-b" :style="{ borderColor: getColor('text-secondary') + '22' }">
+                    <div
+                        class="space-y-2 mb-4 pb-4 border-b"
+                        :style="{
+                            borderColor: getColor('text-secondary') + '22',
+                        }"
+                    >
                         <div
                             v-for="item in cartItems"
                             :key="item.id"
                             class="flex justify-between text-sm"
                             :style="{ color: getColor('text') }"
                         >
-                            <span class="truncate mr-2">{{ item.title }} × {{ item.quantity }}</span>
-                            <span class="flex-shrink-0">{{ (item.price * item.quantity).toFixed(2) }} PLN</span>
+                            <span class="truncate mr-2"
+                                >{{ item.title }} × {{ item.quantity }}</span
+                            >
+                            <span class="flex-shrink-0"
+                                >{{
+                                    (item.price * item.quantity).toFixed(2)
+                                }}
+                                PLN</span
+                            >
                         </div>
                     </div>
-                    <div class="flex justify-between items-center mb-2 text-sm" :style="{ color: getColor('text') }">
+                    <div
+                        class="flex justify-between items-center mb-2 text-sm"
+                        :style="{ color: getColor('text') }"
+                    >
                         <span>Wysyłka:</span>
                         <span>{{ deliveryPrice }} PLN</span>
                     </div>
-                    <div class="flex justify-between items-center mb-6 pt-4 border-t" :style="{ borderColor: getColor('text-secondary') + '22' }">
-                        <span class="text-lg font-semibold" :style="{ color: getColor('text') }">Suma:</span>
-                        <span class="text-2xl font-bold" :style="{ color: getColor('primary') }">{{ totalWithShipping }} PLN</span>
+                    <div
+                        class="flex justify-between items-center mb-6 pt-4 border-t"
+                        :style="{
+                            borderColor: getColor('text-secondary') + '22',
+                        }"
+                    >
+                        <span
+                            class="text-lg font-semibold"
+                            :style="{ color: getColor('text') }"
+                            >Suma:</span
+                        >
+                        <span
+                            class="text-2xl font-bold"
+                            :style="{ color: getColor('primary') }"
+                            >{{ totalWithShipping }} PLN</span
+                        >
                     </div>
                     <button
                         @click="submitOrder"
                         :disabled="isSubmitting || cartItems.length === 0"
                         class="w-full px-6 py-3 font-semibold text-white transition-all hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed"
-                        :style="{ backgroundColor: primaryColor, borderRadius: getBorderRadius('md') }"
+                        :style="{
+                            backgroundColor: primaryColor,
+                            borderRadius: getBorderRadius('md'),
+                        }"
                     >
                         <span v-if="isSubmitting">Przetwarzanie...</span>
                         <span v-else>Złóż zamówienie</span>

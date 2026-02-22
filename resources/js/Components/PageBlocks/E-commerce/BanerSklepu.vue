@@ -43,7 +43,10 @@ const primaryColor = computed(() => getColor("primary"));
     <div class="relative min-h-[60vh] flex items-center overflow-hidden">
         <div v-if="obraz" class="absolute inset-0 z-0">
             <img :src="obraz" class="w-full h-full object-cover" alt="" />
-            <div class="absolute inset-0 bg-black" :style="{ opacity: overlayOpacity }"></div>
+            <div
+                class="absolute inset-0 bg-black"
+                :style="{ opacity: overlayOpacity }"
+            ></div>
         </div>
         <div
             v-else
@@ -52,13 +55,20 @@ const primaryColor = computed(() => getColor("primary"));
         ></div>
 
         <div class="relative z-10 w-full py-20 px-6">
-            <div :class="['flex flex-col max-w-3xl w-full gap-6', alignmentClass]">
+            <div
+                :class="[
+                    'flex flex-col max-w-3xl w-full gap-6',
+                    alignmentClass,
+                ]"
+            >
                 <p
                     v-if="podtytul"
                     class="uppercase tracking-widest text-sm"
                     :style="{
                         fontWeight: headingClasses.fontWeight,
-                        color: obraz ? 'rgba(255,255,255,0.8)' : getColor('text-secondary'),
+                        color: obraz
+                            ? 'rgba(255,255,255,0.8)'
+                            : getColor('text-secondary'),
                     }"
                 >
                     {{ podtytul }}
@@ -73,23 +83,31 @@ const primaryColor = computed(() => getColor("primary"));
                         color: obraz ? '#ffffff' : getColor('text'),
                     }"
                 >
-                    {{ tytul || 'Twój sklep online' }}
+                    {{ tytul || "Twój sklep online" }}
                 </h1>
                 <p
                     v-if="opis"
                     :style="{
                         fontSize: 'var(--font-size-large)',
-                        color: obraz ? 'rgba(255,255,255,0.9)' : getColor('text-secondary'),
+                        color: obraz
+                            ? 'rgba(255,255,255,0.9)'
+                            : getColor('text-secondary'),
                     }"
                 >
                     {{ opis }}
                 </p>
-                <div v-if="przyciskTekst || drugiPrzyciskTekst" class="flex flex-wrap gap-4 mt-4">
+                <div
+                    v-if="przyciskTekst || drugiPrzyciskTekst"
+                    class="flex flex-wrap gap-4 mt-4"
+                >
                     <Link
                         v-if="przyciskTekst"
                         :href="przyciskLink || '/sklep'"
                         class="px-8 py-3 font-medium text-white hover:opacity-90 transition-opacity"
-                        :style="{ backgroundColor: primaryColor, borderRadius: getBorderRadius('md') }"
+                        :style="{
+                            backgroundColor: primaryColor,
+                            borderRadius: getBorderRadius('md'),
+                        }"
                     >
                         {{ przyciskTekst }}
                     </Link>

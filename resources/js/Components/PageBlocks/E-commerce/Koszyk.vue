@@ -45,14 +45,17 @@ const primaryColor = computed(() => getColor("primary"));
                 color: getColor('text'),
             }"
         >
-            {{ tytul || 'Koszyk' }}
+            {{ tytul || "Koszyk" }}
         </h1>
 
         <!-- Cart Items -->
         <div v-if="cartItems.length > 0">
             <div
                 class="overflow-hidden mb-6 border"
-                :style="{ borderRadius: getBorderRadius('lg'), borderColor: getColor('text-secondary') + '22' }"
+                :style="{
+                    borderRadius: getBorderRadius('lg'),
+                    borderColor: getColor('text-secondary') + '22',
+                }"
             >
                 <div
                     v-for="item in cartItems"
@@ -73,7 +76,10 @@ const primaryColor = computed(() => getColor("primary"));
                         >
                             {{ item.title }}
                         </h3>
-                        <p class="text-sm" :style="{ color: getColor('text-secondary') }">
+                        <p
+                            class="text-sm"
+                            :style="{ color: getColor('text-secondary') }"
+                        >
                             {{ item.price }} PLN / szt.
                         </p>
                     </div>
@@ -84,7 +90,8 @@ const primaryColor = computed(() => getColor("primary"));
                                 class="w-8 h-8 flex items-center justify-center border transition-colors hover:opacity-80"
                                 :style="{
                                     borderRadius: getBorderRadius('sm'),
-                                    borderColor: getColor('text-secondary') + '44',
+                                    borderColor:
+                                        getColor('text-secondary') + '44',
                                     color: getColor('text'),
                                 }"
                             >
@@ -101,7 +108,8 @@ const primaryColor = computed(() => getColor("primary"));
                                 class="w-8 h-8 flex items-center justify-center border transition-colors hover:opacity-80"
                                 :style="{
                                     borderRadius: getBorderRadius('sm'),
-                                    borderColor: getColor('text-secondary') + '44',
+                                    borderColor:
+                                        getColor('text-secondary') + '44',
                                     color: getColor('text'),
                                 }"
                             >
@@ -119,8 +127,18 @@ const primaryColor = computed(() => getColor("primary"));
                             class="p-1 transition-opacity hover:opacity-70"
                             :style="{ color: getColor('error') || '#dc2626' }"
                         >
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                            <svg
+                                class="w-5 h-5"
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                            >
+                                <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    stroke-width="2"
+                                    d="M6 18L18 6M6 6l12 12"
+                                />
                             </svg>
                         </button>
                     </div>
@@ -130,7 +148,10 @@ const primaryColor = computed(() => getColor("primary"));
             <!-- Summary -->
             <div
                 class="p-6 border"
-                :style="{ borderRadius: getBorderRadius('lg'), borderColor: getColor('text-secondary') + '22' }"
+                :style="{
+                    borderRadius: getBorderRadius('lg'),
+                    borderColor: getColor('text-secondary') + '22',
+                }"
             >
                 <div class="flex justify-between items-center mb-6">
                     <span
@@ -149,9 +170,12 @@ const primaryColor = computed(() => getColor("primary"));
                 <Link
                     :href="linkZamowienie || '/zamowienie'"
                     class="block w-full text-center px-6 py-3 font-semibold text-white transition-all hover:opacity-90"
-                    :style="{ backgroundColor: primaryColor, borderRadius: getBorderRadius('md') }"
+                    :style="{
+                        backgroundColor: primaryColor,
+                        borderRadius: getBorderRadius('md'),
+                    }"
                 >
-                    {{ przyciskZamowienie || 'Przejdź do zamówienia' }}
+                    {{ przyciskZamowienie || "Przejdź do zamówienia" }}
                 </Link>
             </div>
         </div>
@@ -160,20 +184,40 @@ const primaryColor = computed(() => getColor("primary"));
         <div
             v-else
             class="text-center py-16 border"
-            :style="{ borderRadius: getBorderRadius('lg'), borderColor: getColor('text-secondary') + '22' }"
+            :style="{
+                borderRadius: getBorderRadius('lg'),
+                borderColor: getColor('text-secondary') + '22',
+            }"
         >
-            <svg class="w-16 h-16 mx-auto mb-4" :style="{ color: getColor('text-secondary') + '66' }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 100 4 2 2 0 000-4z" />
+            <svg
+                class="w-16 h-16 mx-auto mb-4"
+                :style="{ color: getColor('text-secondary') + '66' }"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+            >
+                <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="1.5"
+                    d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 100 4 2 2 0 000-4z"
+                />
             </svg>
-            <p class="text-lg mb-4" :style="{ color: getColor('text-secondary') }">
+            <p
+                class="text-lg mb-4"
+                :style="{ color: getColor('text-secondary') }"
+            >
                 Twój koszyk jest pusty
             </p>
             <Link
                 :href="linkSklep || '/sklep'"
                 class="inline-block px-6 py-3 font-medium text-white transition-all hover:opacity-90"
-                :style="{ backgroundColor: primaryColor, borderRadius: getBorderRadius('md') }"
+                :style="{
+                    backgroundColor: primaryColor,
+                    borderRadius: getBorderRadius('md'),
+                }"
             >
-                {{ przyciskSklep || 'Przejdź do sklepu' }}
+                {{ przyciskSklep || "Przejdź do sklepu" }}
             </Link>
         </div>
     </div>

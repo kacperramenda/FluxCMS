@@ -73,7 +73,8 @@ const addToCart = () => {
               variant_id: selectedVariant.value.id,
               variant_name: selectedVariant.value.name,
               price: selectedVariant.value.price || product.value.price,
-              image_url: selectedVariant.value.image_url || product.value.image_url,
+              image_url:
+                  selectedVariant.value.image_url || product.value.image_url,
           }
         : product.value;
 
@@ -89,14 +90,29 @@ onMounted(async () => {
             id: 1,
             title: "Przykładowy Produkt",
             slug: "przykladowy-produkt",
-            description: "<p>To jest opis przykładowego produktu. Tutaj pojawi się pełny opis produktu z możliwością formatowania tekstu.</p>",
+            description:
+                "<p>To jest opis przykładowego produktu. Tutaj pojawi się pełny opis produktu z możliwością formatowania tekstu.</p>",
             price: 149.99,
             stock: 25,
             sku: "PRD-001",
             image_url: "https://placehold.co/600x600",
             variants: [
-                { id: 1, name: "Mały", price: 129.99, stock: 10, is_active: true, sku: "PRD-001-S" },
-                { id: 2, name: "Duży", price: 169.99, stock: 5, is_active: true, sku: "PRD-001-L" },
+                {
+                    id: 1,
+                    name: "Mały",
+                    price: 129.99,
+                    stock: 10,
+                    is_active: true,
+                    sku: "PRD-001-S",
+                },
+                {
+                    id: 2,
+                    name: "Duży",
+                    price: 169.99,
+                    stock: 5,
+                    is_active: true,
+                    sku: "PRD-001-L",
+                },
             ],
         };
         loading.value = false;
@@ -104,11 +120,14 @@ onMounted(async () => {
     }
 
     try {
-        const slug = page.props.product?.slug || window.location.pathname.split("/").pop();
+        const slug =
+            page.props.product?.slug ||
+            window.location.pathname.split("/").pop();
         const res = await axios.get(`/api/products/${slug}`);
         product.value = res.data;
     } catch (err) {
-        error.value = err.response?.data?.message || "Nie udało się załadować produktu";
+        error.value =
+            err.response?.data?.message || "Nie udało się załadować produktu";
     } finally {
         loading.value = false;
     }
@@ -121,31 +140,57 @@ onMounted(async () => {
         <div v-if="loading" class="text-center py-16">
             <div
                 class="inline-block w-10 h-10 border-4 border-t-transparent rounded-full animate-spin mb-4"
-                :style="{ borderColor: getColor('primary'), borderTopColor: 'transparent' }"
+                :style="{
+                    borderColor: getColor('primary'),
+                    borderTopColor: 'transparent',
+                }"
             ></div>
-            <p :style="{ color: getColor('text-secondary') }">Ładowanie produktu...</p>
+            <p :style="{ color: getColor('text-secondary') }">
+                Ładowanie produktu...
+            </p>
         </div>
 
         <!-- Error -->
         <div v-else-if="error" class="text-center py-12">
-            <p class="text-lg mb-4" :style="{ color: getColor('error') || '#dc2626' }">{{ error }}</p>
-            <a href="/sklep" class="inline-block px-6 py-3 font-medium text-white" :style="{ backgroundColor: getColor('primary'), borderRadius: getBorderRadius('md') }">
+            <p
+                class="text-lg mb-4"
+                :style="{ color: getColor('error') || '#dc2626' }"
+            >
+                {{ error }}
+            </p>
+            <a
+                href="/sklep"
+                class="inline-block px-6 py-3 font-medium text-white"
+                :style="{
+                    backgroundColor: getColor('primary'),
+                    borderRadius: getBorderRadius('md'),
+                }"
+            >
                 Wróć do sklepu
             </a>
         </div>
 
         <!-- Product -->
-        <div v-else-if="product" class="grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-16">
+        <div
+            v-else-if="product"
+            class="grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-16"
+        >
             <!-- Gallery -->
             <div class="flex flex-col gap-4">
-                <div class="aspect-square overflow-hidden" :style="{ borderRadius: getBorderRadius('lg') }">
+                <div
+                    class="aspect-square overflow-hidden"
+                    :style="{ borderRadius: getBorderRadius('lg') }"
+                >
                     <img
                         :src="productImages[selectedImage]"
                         :alt="product.title"
                         class="w-full h-full object-cover shadow-lg"
                     />
                 </div>
-                <div v-if="productImages.length > 1" class="flex gap-3 overflow-x-auto">
+                <div
+                    v-if="productImages.length > 1"
+                    class="flex gap-3 overflow-x-auto"
+                >
                     <button
                         v-for="(img, idx) in productImages"
                         :key="idx"
@@ -153,10 +198,17 @@ onMounted(async () => {
                         class="w-20 h-20 flex-shrink-0 overflow-hidden border-2 transition-all"
                         :style="{
                             borderRadius: getBorderRadius('md'),
-                            borderColor: selectedImage === idx ? getColor('primary') : getColor('text-secondary') + '33',
+                            borderColor:
+                                selectedImage === idx
+                                    ? getColor('primary')
+                                    : getColor('text-secondary') + '33',
                         }"
                     >
-                        <img :src="img" alt="" class="w-full h-full object-cover" />
+                        <img
+                            :src="img"
+                            alt=""
+                            class="w-full h-full object-cover"
+                        />
                     </button>
                 </div>
             </div>
@@ -175,8 +227,13 @@ onMounted(async () => {
                 </h1>
 
                 <!-- Variants -->
-                <div v-if="pokazWarianty !== false && activeVariants.length > 0">
-                    <p class="text-sm font-semibold mb-3" :style="{ color: getColor('text-secondary') }">
+                <div
+                    v-if="pokazWarianty !== false && activeVariants.length > 0"
+                >
+                    <p
+                        class="text-sm font-semibold mb-3"
+                        :style="{ color: getColor('text-secondary') }"
+                    >
                         Dostępne warianty:
                     </p>
                     <div class="flex flex-wrap gap-2">
@@ -187,9 +244,18 @@ onMounted(async () => {
                             class="px-4 py-2 border-2 font-medium transition-all"
                             :style="{
                                 borderRadius: getBorderRadius('md'),
-                                borderColor: selectedVariant?.id === variant.id ? getColor('primary') : getColor('text-secondary') + '44',
-                                backgroundColor: selectedVariant?.id === variant.id ? getColor('primary') + '10' : 'transparent',
-                                color: selectedVariant?.id === variant.id ? getColor('primary') : getColor('text'),
+                                borderColor:
+                                    selectedVariant?.id === variant.id
+                                        ? getColor('primary')
+                                        : getColor('text-secondary') + '44',
+                                backgroundColor:
+                                    selectedVariant?.id === variant.id
+                                        ? getColor('primary') + '10'
+                                        : 'transparent',
+                                color:
+                                    selectedVariant?.id === variant.id
+                                        ? getColor('primary')
+                                        : getColor('text'),
                             }"
                         >
                             {{ variant.name }}
@@ -199,11 +265,17 @@ onMounted(async () => {
 
                 <!-- Price -->
                 <div>
-                    <p class="text-3xl font-bold" :style="{ color: getColor('primary') }">
+                    <p
+                        class="text-3xl font-bold"
+                        :style="{ color: getColor('primary') }"
+                    >
                         {{ currentPrice }} PLN
                     </p>
                     <p
-                        v-if="(pokazSKU !== false) && (selectedVariant?.sku || product.sku)"
+                        v-if="
+                            pokazSKU !== false &&
+                            (selectedVariant?.sku || product.sku)
+                        "
                         class="text-sm mt-1"
                         :style="{ color: getColor('text-secondary') }"
                     >
@@ -216,17 +288,33 @@ onMounted(async () => {
                     v-if="selectedVariant?.description || product.description"
                     v-html="selectedVariant?.description || product.description"
                     class="prose prose-lg max-w-none"
-                    :style="{ color: getColor('text'), fontSize: 'var(--font-size-base)' }"
+                    :style="{
+                        color: getColor('text'),
+                        fontSize: 'var(--font-size-base)',
+                    }"
                 ></div>
 
                 <!-- Stock -->
                 <div v-if="pokazStan !== false" class="flex items-center gap-2">
-                    <span class="text-sm" :style="{ color: getColor('text-secondary') }">Stan magazynowy:</span>
+                    <span
+                        class="text-sm"
+                        :style="{ color: getColor('text-secondary') }"
+                        >Stan magazynowy:</span
+                    >
                     <span
                         class="text-sm font-semibold"
-                        :style="{ color: currentStock > 0 ? (getColor('success') || '#16a34a') : (getColor('error') || '#dc2626') }"
+                        :style="{
+                            color:
+                                currentStock > 0
+                                    ? getColor('success') || '#16a34a'
+                                    : getColor('error') || '#dc2626',
+                        }"
                     >
-                        {{ currentStock > 0 ? `${currentStock} szt.` : "Brak na stanie" }}
+                        {{
+                            currentStock > 0
+                                ? `${currentStock} szt.`
+                                : "Brak na stanie"
+                        }}
                     </span>
                 </div>
 
@@ -236,7 +324,8 @@ onMounted(async () => {
                         v-if="showSuccess"
                         class="px-4 py-3 text-sm font-medium"
                         :style="{
-                            backgroundColor: (getColor('success') || '#16a34a') + '15',
+                            backgroundColor:
+                                (getColor('success') || '#16a34a') + '15',
                             color: getColor('success') || '#16a34a',
                             borderRadius: getBorderRadius('md'),
                         }"
@@ -268,7 +357,7 @@ onMounted(async () => {
                             borderRadius: getBorderRadius('md'),
                         }"
                     >
-                        {{ przyciskTekst || 'Dodaj do koszyka' }}
+                        {{ przyciskTekst || "Dodaj do koszyka" }}
                     </button>
                 </div>
             </div>
@@ -276,12 +365,20 @@ onMounted(async () => {
 
         <!-- Not found -->
         <div v-else class="text-center py-16">
-            <p :style="{ color: getColor('text-secondary') }">Nie znaleziono produktu.</p>
+            <p :style="{ color: getColor('text-secondary') }">
+                Nie znaleziono produktu.
+            </p>
         </div>
     </div>
 </template>
 
 <style scoped>
-.fade-enter-active, .fade-leave-active { transition: opacity 0.3s ease; }
-.fade-enter-from, .fade-leave-to { opacity: 0; }
+.fade-enter-active,
+.fade-leave-active {
+    transition: opacity 0.3s ease;
+}
+.fade-enter-from,
+.fade-leave-to {
+    opacity: 0;
+}
 </style>
